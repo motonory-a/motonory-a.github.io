@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "jp.co.ryuride.powerspots",
+        "sha256_cert_fingerprints": ["F3:5B:1D:45:8A:BB:68:93:3A:80:33:60:D4:3F:BB:59:19:E6:AB:3F:38:17:60:14:95:30:DE:78:67:C8:2A:03"]
+      }
+    }]
