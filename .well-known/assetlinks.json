@@ -1,8 +1,15 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "jp.co.ryuride.powerspots",
-        "sha256_cert_fingerprints": ["F3:5B:1D:45:8A:BB:68:93:3A:80:33:60:D4:3F:BB:59:19:E6:AB:3F:38:17:60:14:95:30:DE:78:67:C8:2A:03"]
-      }
-    }]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "jp.co.ryuride.powerspots",
+      "sha256_cert_fingerprints": [
+        "20:36:F2:82:90:32:39:8D:52:10:BC:2C:76:45:78:DD:04:81:BF:CA:08:73:87:72:83:9A:FB:B7:FA:CB:68:C7",
+        "F3:5B:1D:45:8A:BB:68:93:3A:80:33:60:D4:3F:BB:59:19:E6:AB:3F:38:17:60:14:95:30:DE:78:67:C8:2A:03"
+      ]
+    }
+  }
+]
