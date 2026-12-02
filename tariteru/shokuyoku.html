@@ -2041,6 +2041,27 @@ header.site-header .size{min-height:44px;min-width:44px;padding:0 12px;border:1p
 header.site-header .size::before{content:none!important}
 header.site-header .size[aria-pressed="true"]{background:#fff;color:var(--g)}
 @media (max-width:340px){.brand-name strong{font-size:21px!important}.brand-logo{width:42px;height:42px}}
+/* ===== 常時表示のボタン(魂の系統鑑定にならう) ===== */
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.ctabar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:8px;padding:10px max(10px,calc((100% - 42rem)/2)) calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(247,248,243,0),rgba(247,248,243,.96) 28%);}
+.ctabar a{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;border-radius:999px;text-decoration:none;font-weight:700;line-height:1.25;box-shadow:0 6px 16px rgba(16,50,31,.25)}
+.cta-check{flex:1.45;background:linear-gradient(135deg,#1f6e44,#174f31);color:#fff;font-size:19px;border:2px solid #e6cf98}
+.cta-check small{display:block;font-size:13px;font-weight:700;color:#e6cf98;letter-spacing:.04em}
+.cta-check .ci{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#e6cf98;color:#174f31;font-size:17px;flex-shrink:0}
+.cta-talk{flex:1;background:#fff;color:var(--g);font-size:16px;border:2px solid var(--g)}
+.cta-talk img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);flex-shrink:0}
+.shine::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%{left:-60%}35%,100%{left:130%}}
+.cta-talk{animation:talkpulse 3.2s ease-in-out 1.6s infinite}
+@keyframes talkpulse{0%,80%,100%{box-shadow:0 6px 16px rgba(16,50,31,.25)}90%{box-shadow:0 0 0 6px rgba(180,154,101,.35),0 6px 16px rgba(16,50,31,.25)}}
+#start .btn.start-btn,#result [data-talk],#start .ai-btn{position:relative;overflow:hidden}
+#start .btn.start-btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out .8s infinite;pointer-events:none}
+body[data-view="quiz"] .ctabar,body[data-view="talk"] .ctabar{display:none}
+body[data-view="quiz"],body[data-view="talk"]{padding-bottom:0}
+body[data-view="result"] .cta-check small::after{content:""}
+html.big .cta-check{font-size:18px}html.big .cta-talk{font-size:15px}
+@media (max-width:340px){.cta-check{font-size:17px}.cta-talk{font-size:14px}.cta-talk img{width:32px;height:32px}.cta-check .ci{display:none}}
+@media (prefers-reduced-motion:reduce){.shine::after,#start .btn.start-btn::after{display:none}.cta-talk{animation:none}}
 </style>
 <link rel="icon" type="image/png" sizes="192x192" href="img/logo-192.png"><link rel="apple-touch-icon" href="img/logo-192.png">
 </head>
@@ -2068,7 +2089,7 @@ header.site-header .size[aria-pressed="true"]{background:#fff;color:var(--g)}
 <div class="tiles"><a class="tile" href="ketsuatsu.html"><span>血圧が気になる方の 食べ物と飲み物</span><small>塩分のとり方・野菜や果物のとり方</small><i aria-hidden="true"></i></a><a class="tile" href="kettou.html"><span>血糖値が気になる方の 食べ方のコツ</span><small>食べる順番・甘い飲み物・食物繊維</small><i aria-hidden="true"></i></a><a class="tile" href="hone.html"><span>骨を丈夫にしたい方の 食べ物</span><small>カルシウム・ビタミンD・日光</small><i aria-hidden="true"></i></a><a class="tile" href="kinniku.html"><span>筋肉・体力が落ちてきた方の 食べ物</span><small>たんぱく質のとり方(フレイル予防)</small><i aria-hidden="true"></i></a><a class="tile" href="onaka.html"><span>おなかの調子が気になる方の 食べ物</span><small>食物繊維・水分・発酵食品</small><i aria-hidden="true"></i></a></div>
 <a class="btn ghost" href="./">トップにもどる</a>
 </main>
-<footer>運営:<a href="https://ryuride.co.jp/">リュウライド株式会社</a><br>「PR」と書いた商品は、紹介料・掲載料をいただいている商品です<br>目安の値は、厚生労働省「<a href="https://www.mhlw.go.jp/stf/newpage_44138.html">日本人の食事摂取基準(2025年版)</a>」によります</footer>
+<footer>運営:<a href="https://ryuride.co.jp/">リュウライド株式会社</a><br>「PR」と書いた商品は、紹介料・掲載料をいただいている商品です<br>目安の値は、厚生労働省「<a href="https://www.mhlw.go.jp/stf/newpage_44138.html">日本人の食事摂取基準(2025年版)</a>」によります</footer><nav class="ctabar" aria-label="すぐに使う"><a class="cta-check shine" href="./#check"><span class="ci" aria-hidden="true">✓</span><span>食生活チェック<small>約2分・無料</small></span></a><a class="cta-talk" href="./#talk"><img src="img/ch/face/smile.webp" width="40" height="40" alt=""><span>アイ先生に<br>相談</span></a></nav>
 <script>{const d=document.documentElement,b=document.getElementById('size');try{if(localStorage.getItem('tariteru-big')==='1'){d.classList.add('big');b.setAttribute('aria-pressed','true');b.textContent='文字 もと'}}catch(x){}
 b.addEventListener('click',()=>{const on=d.classList.toggle('big');b.setAttribute('aria-pressed',on);b.textContent=on?'文字 もと':'文字 大';try{localStorage.setItem('tariteru-big',on?'1':'0')}catch(x){}})}</script>
 </body>
