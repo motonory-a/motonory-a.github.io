@@ -1968,6 +1968,20 @@ html.big #start .steps li+li::before{display:none}
 #start h1 .qt{font-feature-settings:"palt";letter-spacing:-.05em}
 #start h1 .qt:first-child{margin-left:-.1em}
 #start h1 .qm{font-family:"Noto Serif JP",serif;margin-left:-.25em}
+#start .worry{margin:0 0 22px;padding:16px 16px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+#start .worry-kicker{margin:0 0 2px;font-size:21px!important;font-family:"Noto Serif JP",serif;font-size:19px;font-weight:700;color:var(--g);line-height:1.5}
+#start .worry-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#start .worry-list a{position:relative;display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;min-height:56px;padding:8px 12px 8px 8px;border-radius:12px;background:var(--soft2);color:var(--ink);text-decoration:none;overflow:hidden}
+#start .worry-list a i{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gold),#d4bd8a);border-radius:0 4px 4px 0}
+#start .worry-list .wr{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--g);color:#fff;font-weight:700;font-size:17px;font-family:"Noto Serif JP",serif}
+#start .worry-list li:first-child .wr{background:var(--gold)}
+#start .worry-list .wt{word-break:keep-all;font-size:17px;font-weight:700;line-height:1.45}
+#start .worry-list .wp{font-family:"Noto Serif JP",serif;font-size:22px;font-weight:700;color:var(--g);white-space:nowrap}
+#start .worry-list .wp small{font-size:14px;margin-left:1px}
+#start .worry-sub{margin:0 0 10px;font-size:15px;font-weight:700;color:var(--gold)}#start .worry-list a::after{content:"›";color:var(--gold);font-size:22px;margin-left:-2px}#start .worry-list a{grid-template-columns:34px 1fr auto auto!important}#start .worry-msg{margin:12px 0 4px;font-size:18px;line-height:1.7;color:var(--ink)}
+#start .worry-msg b{color:var(--g);background:linear-gradient(transparent 62%,var(--gold-light) 62%)}
+#start .worry-src{margin:0;font-size:13px;color:var(--sub)}#start .worry-src a{color:var(--sub)}
+html.big #start .worry-list .wt{font-size:19px}
 </style>
 </head>
 <body>
@@ -1976,6 +1990,17 @@ html.big #start .steps li+li::before{display:none}
 <section id="start">
 <figure class="hero"><img src="img/hero-1200.webp" srcset="img/hero-720.webp 720w, img/hero-1200.webp 1200w" sizes="(max-width: 760px) 100vw, 720px" width="1200" height="800" alt="朝の光が入るテラスで、新鮮な野菜の朝食を前にほほえむ女性" fetchpriority="high"></figure>
 <div class="hero-content">
+<section class="worry" aria-labelledby="worry-t">
+<p class="worry-kicker" id="worry-t">こんなこと、<br>気になっていませんか?</p>
+<p class="worry-sub">50歳以上の方の「体の気がかり」TOP3</p>
+<ol class="worry-list">
+<li><a href="ketsuatsu.html"><span class="wr">1</span><span class="wt">血圧・<wbr>血糖値・<wbr>コレステロール</span><span class="wp">49.5<small>%</small></span><i style="width:49.5%"></i></a></li>
+<li><a href="hone.html"><span class="wr">2</span><span class="wt">ひざ・<wbr>腰・<wbr>関節の違和感</span><span class="wp">46.2<small>%</small></span><i style="width:46.2%"></i></a></li>
+<li><a href="#check"><span class="wr">3</span><span class="wt">目のかすみ・<wbr>疲れ・<wbr>見えにくさ</span><span class="wp">42.6<small>%</small></span><i style="width:42.6%"></i></a></li>
+</ol>
+<p class="worry-msg">ひとつでも当てはまったら、<b>毎日の食事</b>から見直してみませんか。気になるものを押すと、食べ方のコツが見られます。</p>
+<p class="worry-src">出典:<a href="https://prtimes.jp/main/html/rd/p/000000134.000135585.html" rel="noopener">コスモヘルス株式会社「コスモラボ」のシニア調査</a>(50歳以上1,211人、複数回答)</p>
+</section>
 <h1>毎日のごはん、<br>栄養は<span class="qt">“</span>たりてる<span class="qt">”</span><span class="qm">？</span></h1>
 <div class="gold-line" aria-hidden="true"></div>
 <p class="lead">やさしい質問に答えるだけで、とりにくくなっていそうな栄養がわかります。</p>
