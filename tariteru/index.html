@@ -1998,8 +1998,6 @@ html.big #start .worry-list .wt{font-size:19px}
 .talk-head h1{margin:0!important;font-size:1.45rem!important}
 .talk-head h1::after{display:none!important}
 .talk-head .ai-role{margin:4px 0 0}
-.talklog .msg.ai{position:relative;margin-left:48px!important}
-.talklog .msg.ai::before{content:"";position:absolute;left:-48px;top:0;width:40px;height:40px;border-radius:50%;background:url(img/ch/ai-face.webp) center/cover;border:1.5px solid var(--gold)}
 #start .usagi-head h2{word-break:keep-all;font-size:22px!important}#start .ai-card .free{display:inline-block;vertical-align:middle;padding:2px 10px;border-radius:999px;background:var(--g);color:#fff;font-family:inherit;font-size:14px;line-height:1.6}
 .gonote{margin:6px 0 0;font-size:14px;color:var(--sub);line-height:1.6}
 .foodimg{display:block;width:100%;max-width:360px;height:auto;margin:6px auto 12px;border-radius:14px;background:#f7f8f3}
@@ -2012,9 +2010,10 @@ html.big #start .worry-list .wt{font-size:19px}
 #talk .ai-role{display:block;margin:0 0 8px}
 .talk-note{margin:0 0 16px;font-size:15px;line-height:1.7;color:var(--sub)}
 .talklog:empty{display:none}
-.talklog .msg.ai{margin-left:64px!important}
-.talklog .msg.ai::before{left:-64px!important;width:56px!important;height:56px!important}
 html.big .talk-hero{flex-direction:column;align-items:stretch}html.big .talk-hero img{width:70%;margin:0 auto}html.big .talk-bubble::before{display:none}
+.talklog .msg{white-space:pre-wrap}
+.talklog .msg.ai{margin-left:0!important;margin-right:0!important;max-width:100%!important}
+.talklog .msg.ai::before{content:"アイ先生";display:block;position:static;margin:0 0 6px;font-size:15px;font-weight:700;color:var(--g);background:none;border:0;width:auto;height:auto}
 </style>
 </head>
 <body>
@@ -2265,7 +2264,7 @@ async function sendTalk(text){
  const wait=addMsg('assistant','ちょっと待ってくださいね…');$('tsend').disabled=true;
  try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:talk.slice(-10)})});
   const j=await r.json().catch(()=>({}));
-  if(r.ok&&j.reply){j.reply=j.reply.replace(/\*\*/g,'').replace(/^#+\s*/gm,'').replace(/饭/g,'飯');wait.textContent=j.reply;talk.push({role:'assistant',content:j.reply})}
+  if(r.ok&&j.reply){j.reply=j.reply.replace(/\*\*/g,'').replace(/^#+\s*/gm,'').replace(/饭/g,'飯').replace(/^\s*[-*]\s+/gm,'・');wait.textContent=j.reply;talk.push({role:'assistant',content:j.reply})}
   else if(j.error==='limit'){wait.textContent='今日の相談の回数(20回)を使いきりました。また明日どうぞ。';talk.pop()}
   else if(j.error==='not_ready'){wait.textContent='AI相談はただいま準備中です。もうしばらくお待ちください。';talk.pop()}
   else{wait.textContent='うまくつながりませんでした。少し時間をおいて、もう一度お試しください。';talk.pop()}
