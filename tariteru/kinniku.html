@@ -2018,6 +2018,12 @@ html.big .talk-hero{flex-direction:column;align-items:stretch}html.big .talk-her
 .aiwrap .face{position:absolute;left:0;width:118px;height:118px;border-radius:16px;background:#f6f7f1;border:2px solid var(--gold-light);object-fit:cover;box-shadow:var(--shadow)}
 .talklog .msg.me{max-width:calc(100% - 132px)!important;margin-left:auto!important}
 html.big .aiwrap .face{width:110px;height:110px}
+.usagi-tip{display:flex;align-items:center;gap:10px;margin:18px 0}
+.usagi-tip img{width:74px;height:auto;flex-shrink:0}
+.usagi-tip p{position:relative;margin:0;padding:12px 14px;border-radius:16px;background:var(--gold-light);color:var(--ink);font-size:17px;font-weight:700;line-height:1.6}
+.usagi-tip p::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-right-color:var(--gold-light);border-left:0}
+.usagi-tip.r{flex-direction:row-reverse}
+.usagi-tip.r p::before{left:auto;right:-9px;border-right:0;border-left-color:var(--gold-light);border-right-color:transparent;border-left-width:9px}
 </style>
 </head>
 <body>
@@ -2027,14 +2033,17 @@ html.big .aiwrap .face{width:110px;height:110px}
 <article>
 <h1>筋肉・体力が落ちてきた方の 食べ物</h1>
 <p class="lead">年齢とともに筋肉は落ちやすくなります。体力が落ちて弱っていく状態を「フレイル」といい、予防には食事(特にたんぱく質)と体を動かすことが大切です。</p>
-<div class="sec"><div class="hd"><h2>とりたい食べ物</h2></div><div class="bd"><ul class="list"><li>毎食、肉・魚・卵・大豆製品のどれかを手のひら1枚分</li><li>朝ごはんにも卵・納豆・ヨーグルトを</li><li>おやつに牛乳・ヨーグルト・チーズ・ゆで卵</li><li>豆腐や魚など、やわらかくて食べやすいものも</li></ul></div></div>
+<div class="sec"><div class="hd"><h2>とりたい食べ物</h2></div><div class="bd"><img class="foodimg" src="img/food/t-kinniku.webp" width="480" height="480" loading="lazy" alt="筋肉・体力が落ちてきた方の 食べ物におすすめの食べ物のイラスト"><ul class="list"><li>毎食、肉・魚・卵・大豆製品のどれかを手のひら1枚分</li><li>朝ごはんにも卵・納豆・ヨーグルトを</li><li>おやつに牛乳・ヨーグルト・チーズ・ゆで卵</li><li>豆腐や魚など、やわらかくて食べやすいものも</li></ul></div></div>
+<div class="usagi-tip"><img src="img/ch/usagi/guide.webp" width="150" height="300" loading="lazy" alt="健康うさぎ"><p>ぜんぶ一度にじゃなくて、<br>ひとつずつで大丈夫だよ!</p></div>
 <div class="sec"><div class="hd"><h2>ひかえめにしたいこと</h2></div><div class="bd"><ul class="list"><li>ごはんやパン、麺だけの食事</li><li>食事を1日2回以下にすること</li></ul></div></div>
 <div class="sec"><div class="hd"><h2>飲み物は</h2></div><div class="bd"><p>牛乳や豆乳は、飲み物でたんぱく質がとれる手軽な方法です。</p></div></div>
+<div class="usagi-tip r"><img src="img/ch/usagi/memo.webp" width="150" height="300" loading="lazy" alt="健康うさぎ"><p>できたことをメモすると、<br>続けやすいよ!</p></div>
 <div class="box"><h3>ひと工夫</h3><p>65歳以上の方の、たんぱく質の1日の目安は女性50g・男性60gです(国の推奨量)。</p></div>
 <div class="notice"><b>ご注意:</b>腎臓の病気がある方は、たんぱく質の量を医師に相談してください。体重が急に減ったときは病院へ。</div>
 
+<div class="usagi-tip"><img src="img/ch/usagi/run.webp" width="150" height="300" loading="lazy" alt="健康うさぎ"><p>チェックは約2分!<br>いっしょにやってみよう!</p></div>
 <div class="box"><h3>あなたの食生活では、どの栄養が足りていない?</h3><p>やさしい質問に答えるだけで、とりにくくなっていそうな栄養がわかります。</p><a class="btn go" href="./#check">食生活チェックをはじめる(約2分)</a></div>
-<div class="box"><h3>食事のこと、AIに相談できます</h3><p>献立や食べ物の選び方を、気軽にきいてください(無料)。</p><a class="btn ghost" href="./#talk">AIに相談する</a></div>
+<div class="box"><h3>食事のこと、アイ先生に相談できます</h3><p>献立や食べ物の選び方を、気軽にきいてください(無料)。アイ先生はAIの案内役です。</p><a class="btn ghost" href="./#talk">アイ先生に相談する</a></div>
 </article>
 <h2>ほかの気になること</h2>
 <div class="tiles"><a class="tile" href="ketsuatsu.html"><span>血圧が気になる方の 食べ物と飲み物</span><small>塩分のとり方・野菜や果物のとり方</small><i aria-hidden="true"></i></a><a class="tile" href="kettou.html"><span>血糖値が気になる方の 食べ方のコツ</span><small>食べる順番・甘い飲み物・食物繊維</small><i aria-hidden="true"></i></a><a class="tile" href="hone.html"><span>骨を丈夫にしたい方の 食べ物</span><small>カルシウム・ビタミンD・日光</small><i aria-hidden="true"></i></a><a class="tile" href="onaka.html"><span>おなかの調子が気になる方の 食べ物</span><small>食物繊維・水分・発酵食品</small><i aria-hidden="true"></i></a><a class="tile" href="shokuyoku.html"><span>食が細くなった方の 食事の工夫</span><small>少ない量で栄養をとるコツ</small><i aria-hidden="true"></i></a></div>

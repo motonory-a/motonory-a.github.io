@@ -2018,6 +2018,12 @@ html.big .talk-hero{flex-direction:column;align-items:stretch}html.big .talk-her
 .aiwrap .face{position:absolute;left:0;width:118px;height:118px;border-radius:16px;background:#f6f7f1;border:2px solid var(--gold-light);object-fit:cover;box-shadow:var(--shadow)}
 .talklog .msg.me{max-width:calc(100% - 132px)!important;margin-left:auto!important}
 html.big .aiwrap .face{width:110px;height:110px}
+.usagi-tip{display:flex;align-items:center;gap:10px;margin:18px 0}
+.usagi-tip img{width:74px;height:auto;flex-shrink:0}
+.usagi-tip p{position:relative;margin:0;padding:12px 14px;border-radius:16px;background:var(--gold-light);color:var(--ink);font-size:17px;font-weight:700;line-height:1.6}
+.usagi-tip p::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-right-color:var(--gold-light);border-left:0}
+.usagi-tip.r{flex-direction:row-reverse}
+.usagi-tip.r p::before{left:auto;right:-9px;border-right:0;border-left-color:var(--gold-light);border-right-color:transparent;border-left-width:9px}
 </style>
 </head>
 <body>
@@ -2234,7 +2240,8 @@ function renderResult(){
   const joined=names.join('・');
   h+=`<h1>あなたの食生活では、<br>${esc(joined)}がとりにくくなっていそうです</h1>
   <p>答えてもらった食生活を、国の「日本人の食事摂取基準(2025年版)」の目安とくらべました。まずは食べ物から、足りない分をおぎなう方法を見てみましょう。</p>`+noteH;
-  h+=top.map(k=>nutrientSec(k,s[k],flags)).join('');
+  const ut=[['nod','どれかひとつから、<br>ためしてみてね!'],['memo','食べたものを書いておくと、<br>見直しやすいよ!',' r'],['guide','少しずつで<br>大丈夫だよ!']];
+  h+=top.map((k,j)=>nutrientSec(k,s[k],flags)+(ut[j]?`<div class="usagi-tip${ut[j][2]||''}"><img src="img/ch/usagi/${ut[j][0]}.webp" width="150" height="300" loading="lazy" alt="健康うさぎ"><p>${ut[j][1]}</p></div>`:'')).join('');
  }else{
   h+=`<h1>いまの食生活は、<br>バランスがよさそうです</h1><p>答えてもらった食生活では、目立ってとりにくい栄養は見つかりませんでした。この調子を続けてください。</p>`+noteH;
   if(keys.length)h+=nutrientSec(keys[0],s[keys[0]],flags,'もう一歩:');
