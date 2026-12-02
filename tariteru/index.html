@@ -2285,7 +2285,7 @@ async function sendTalk(text){
  text=(text||'').trim();if(!text)return;
  $('tin').value='';addMsg('user',text);talk.push({role:'user',content:text});
  const wait=addMsg('assistant','ちょっと待ってくださいね…');$('tsend').disabled=true;
- try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:talk.slice(-10)})});
+ try{const call=()=>fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:talk.slice(-10)})});let r;try{r=await call()}catch(x){r=null}if(!r||(!r.ok&&r.status!==429&&r.status!==503&&r.status!==403)){await new Promise(z=>setTimeout(z,1500));r=await call()}
   const j=await r.json().catch(()=>({}));
   if(r.ok&&j.reply){j.reply=j.reply.replace(/\*\*/g,'').replace(/^#+\s*/gm,'').replace(/饭/g,'飯').replace(/^\s*[-*]\s+/gm,'・');wait.textContent=j.reply;setFace(wait,j.reply,null,text);placeFace(wait.parentNode);talk.push({role:'assistant',content:j.reply})}
   else if(j.error==='limit'){setFace(wait,'','sorry');wait.textContent='今日の相談の回数(20回)を使いきりました。また明日どうぞ。';talk.pop()}
