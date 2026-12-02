@@ -129,6 +129,14 @@ button.inline,a.inline{min-height:max(64px,3rem)}
 #theme>h1,#result>h1,article>h1{padding-bottom:.85rem;border-bottom:3px solid var(--g);font-size:1.55rem;line-height:1.55}
 #theme>.btn,#result>.btn{margin:1rem 0}
 .crumb{font-size:1rem;margin:0 0 1rem}.crumb a{display:inline-flex;align-items:center;min-height:44px}
+.talklog{display:grid;gap:.7rem;margin:1rem 0}
+.msg{max-width:92%;padding:.8rem 1rem;border-radius:var(--radius);line-height:1.8;white-space:pre-wrap;box-shadow:var(--shadow)}
+.msg.ai{justify-self:start;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.msg.me{justify-self:end;background:var(--g);color:var(--on-g)}
+#tsug button{min-height:56px;cursor:pointer;text-align:left}
+.tlabel{display:block;font-weight:700;color:var(--g);margin:.6rem 0 .3rem}
+#tin{width:100%;min-height:6rem;padding:.8rem;border:2px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink);font-size:1.05rem;line-height:1.7}
+#tin:focus{outline:3px solid var(--focus);outline-offset:2px}
 footer{padding:1.35rem 1rem 1.6rem;border-top:3px solid var(--g);background:var(--soft);color:var(--ink);font-size:1rem;font-weight:500;line-height:1.85;text-align:center}
 footer a{display:inline-flex;align-items:center;min-height:44px}
 @media (max-width:480px){header{padding:.7rem .8rem .85rem;gap:.55rem}header>b,header>a.logo{flex:1 1 100%;text-align:center;font-size:1.12rem}.size{width:100%}main{padding:1.2rem .8rem 2rem}h1{font-size:1.5rem}h2{font-size:1.25rem}.box,.bd,.prod,.notice{padding:.85rem}.tile{padding:.8rem}.row>.btn{flex:1 1 100%}.price{font-size:1.4rem}footer{padding-inline:.8rem}}
@@ -153,6 +161,7 @@ html.big .row>.btn{flex-basis:100%}
 <div class="notice"><b>ご注意:</b>急にお通じが変わったとき、血が混じるとき、おなかの痛みが続くときは、すぐ病院で相談してください。</div>
 
 <div class="box"><h3>あなたの食生活では、どの栄養が足りていない?</h3><p>やさしい質問に答えるだけで、とりにくくなっていそうな栄養がわかります。</p><a class="btn go" href="./#check">食生活チェックをはじめる(約2分)</a></div>
+<div class="box"><h3>食事のこと、AIに相談できます</h3><p>献立や食べ物の選び方を、気軽にきいてください(無料)。</p><a class="btn ghost" href="./#talk">AIに相談する</a></div>
 </article>
 <h2>ほかの気になること</h2>
 <div class="tiles"><a class="tile" href="ketsuatsu.html"><span>血圧が気になる方の 食べ物と飲み物</span><small>塩分のとり方・野菜や果物のとり方</small><i aria-hidden="true"></i></a><a class="tile" href="kettou.html"><span>血糖値が気になる方の 食べ方のコツ</span><small>食べる順番・甘い飲み物・食物繊維</small><i aria-hidden="true"></i></a><a class="tile" href="hone.html"><span>骨を丈夫にしたい方の 食べ物</span><small>カルシウム・ビタミンD・日光</small><i aria-hidden="true"></i></a><a class="tile" href="kinniku.html"><span>筋肉・体力が落ちてきた方の 食べ物</span><small>たんぱく質のとり方(フレイル予防)</small><i aria-hidden="true"></i></a><a class="tile" href="shokuyoku.html"><span>食が細くなった方の 食事の工夫</span><small>少ない量で栄養をとるコツ</small><i aria-hidden="true"></i></a></div>
