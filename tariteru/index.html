@@ -1982,6 +1982,25 @@ html.big #start .steps li+li::before{display:none}
 #start .worry-msg b{color:var(--g);background:linear-gradient(transparent 62%,var(--gold-light) 62%)}
 #start .worry-src{margin:0;font-size:13px;color:var(--sub)}#start .worry-src a{color:var(--sub)}
 html.big #start .worry-list .wt{font-size:19px}
+#start .ai-hero{position:relative;display:flex;align-items:flex-end;margin:-6px -6px 10px}
+#start .ai-hero img{width:52%;max-width:260px;height:auto;border-radius:16px;background:#f6f7f1}
+#start .ai-bubble{position:relative;flex:1;margin:0 0 30px 12px;padding:12px 14px;border-radius:16px;background:var(--soft);color:var(--g);font-family:"Noto Serif JP",serif;font-size:16px;font-weight:700;line-height:1.6;white-space:nowrap;padding:10px 12px!important}
+#start .ai-bubble::before{content:"";position:absolute;left:-10px;bottom:18px;border:10px solid transparent;border-right-color:var(--soft);border-left:0}
+#start .ai-card h2{font-family:"Noto Serif JP",serif;font-size:22px;line-height:1.5;margin:2px 0 6px}
+.ai-role{margin:0 0 10px;font-size:15px!important;color:var(--sub);background:var(--gold-light);display:inline-block;padding:4px 10px;border-radius:8px;line-height:1.6}
+#start .usagi-head{display:flex;align-items:flex-end;gap:8px}
+#start .usagi-head>div{flex:1}
+#start .usagi{margin:0;width:84px;flex-shrink:0;text-align:center}
+#start .usagi img{width:72px;height:auto;display:block;margin:0 auto}
+#start .usagi figcaption{font-size:13px;font-weight:700;color:var(--g);line-height:1.4;margin-top:2px}
+.talk-head{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.talk-head img{width:72px;height:72px;border-radius:50%;border:2px solid var(--gold);flex-shrink:0;object-fit:cover}
+.talk-head h1{margin:0!important;font-size:1.45rem!important}
+.talk-head h1::after{display:none!important}
+.talk-head .ai-role{margin:4px 0 0}
+.talklog .msg.ai{position:relative;margin-left:48px!important}
+.talklog .msg.ai::before{content:"";position:absolute;left:-48px;top:0;width:40px;height:40px;border-radius:50%;background:url(img/ch/ai-face.webp) center/cover;border:1.5px solid var(--gold)}
+#start .usagi-head h2{word-break:keep-all;font-size:22px!important}#start .ai-card .free{display:inline-block;vertical-align:middle;padding:2px 10px;border-radius:999px;background:var(--g);color:#fff;font-family:inherit;font-size:14px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -2009,13 +2028,16 @@ html.big #start .worry-list .wt{font-size:19px}
 <ol class="steps" aria-label="チェックの流れ"><li><span class="step-no">1</span>質問に答える</li><li><span class="step-no">2</span>結果を見る</li><li><span class="step-no">3</span>コツを知る</li></ol>
 </div>
 <section class="topic-section" aria-labelledby="topic-title">
-<div class="section-heading"><span class="section-kicker">THEME</span><h2 id="topic-title">気になることから選ぶ</h2><p>知りたいテーマを選んで、食べ物・飲み物のコツを見てみましょう。</p></div>
+<div class="section-heading usagi-head"><div><span class="section-kicker">THEME</span><h2 id="topic-title">気になることから選ぶ</h2><p>知りたいテーマを選んで、食べ物・飲み物のコツを見てみましょう。</p></div><figure class="usagi"><img src="img/ch/usagi.webp" width="194" height="360" loading="lazy" alt="健康うさぎのイラスト"><figcaption>気になるのは<br>どれかな?</figcaption></figure></div>
 <div class="tiles" id="tiles"><a class="tile" href="ketsuatsu.html"><span>血圧が気になる方の 食べ物と飲み物</span><small>塩分のとり方・野菜や果物のとり方</small><i aria-hidden="true"></i></a><a class="tile" href="kettou.html"><span>血糖値が気になる方の 食べ方のコツ</span><small>食べる順番・甘い飲み物・食物繊維</small><i aria-hidden="true"></i></a><a class="tile" href="hone.html"><span>骨を丈夫にしたい方の 食べ物</span><small>カルシウム・ビタミンD・日光</small><i aria-hidden="true"></i></a><a class="tile" href="kinniku.html"><span>筋肉・体力が落ちてきた方の 食べ物</span><small>たんぱく質のとり方(フレイル予防)</small><i aria-hidden="true"></i></a><a class="tile" href="onaka.html"><span>おなかの調子が気になる方の 食べ物</span><small>食物繊維・水分・発酵食品</small><i aria-hidden="true"></i></a><a class="tile" href="shokuyoku.html"><span>食が細くなった方の 食事の工夫</span><small>少ない量で栄養をとるコツ</small><i aria-hidden="true"></i></a></div>
 </section>
 <section class="ai-card">
-<div class="ai-heading"><span class="ai-mark" aria-hidden="true">AI</span><div><span class="section-kicker">FREE TALK</span><h2>食事のこと、気軽にきいてみませんか</h2></div></div>
-<p>「朝ごはんは何を食べたらいい?」「ひとり分の献立は?」など、食事と栄養のことを、いつでも無料できけます。</p>
-<button class="btn ai-btn" type="button" data-talk>AIに相談してみる</button>
+<div class="ai-hero"><img src="img/ch/ai-bust.webp" width="480" height="480" loading="lazy" alt="アイ先生のイラスト"><p class="ai-bubble">食事のこと、<br>なんでも<br>きいて<br>くださいね。</p></div>
+<span class="section-kicker">FREE TALK</span>
+<h2>アイ先生に<br>食事の相談 <span class="free">無料</span></h2>
+<p class="ai-role">アイ先生は、このサイトのAIの案内役です。医師や管理栄養士ではありません。</p>
+<p>「朝ごはんは何を食べたらいい?」「ひとり分の献立は?」など、食事と栄養のことを、いつでも気軽にきけます。</p>
+<button class="btn ai-btn" type="button" data-talk>アイ先生に相談する</button>
 <p class="ai-note">病気の診断や、薬についての相談はできません。医師・薬剤師にご相談ください。</p>
 </section>
 <div class="bottom-note"><span class="bottom-note-mark" aria-hidden="true">i</span><p>このチェックは食生活の目安で、病気の診断ではありません。国の「日本人の食事摂取基準(2025年版)」の目安とくらべています。体の不調が強いとき・続くときは、まず病院で相談してください。</p></div>
@@ -2034,8 +2056,8 @@ html.big #start .worry-list .wt{font-size:19px}
 </section>
 <section id="result" hidden></section>
 <section id="talk" hidden>
-<h1>AIに食事の相談</h1>
-<p class="lead">食事と栄養のことを、AIがやさしくお答えします。1日20回まで、無料です。</p>
+<div class="talk-head"><img src="img/ch/ai-face.webp" width="200" height="200" alt="アイ先生"><div><h1>アイ先生に<br>食事の相談</h1><p class="ai-role">AIの案内役です(医師ではありません)</p></div></div>
+<p class="lead">食事と栄養のことを、アイ先生がやさしくお答えします。1日20回まで、無料です。</p>
 <div class="notice">AIの答えは目安です。病気の診断はできません。体の不調が強いとき・続くとき、薬のことは、医師・薬剤師にご相談ください。お名前や病名などは書かないでください。会話の内容は保存しません。</div>
 <div class="talklog" id="tlog" aria-live="polite"></div>
 <div class="chips" id="tsug"><button type="button">朝ごはんは何を食べたらいい?</button><button type="button">ひとり分の簡単な献立は?</button><button type="button">たんぱく質をとるコツは?</button></div>
@@ -2219,7 +2241,7 @@ function renderResult(){
 const API='https://tariteru-talk.motonory.workers.dev/chat';
 let talk=[];
 const addMsg=(role,text)=>{const d=document.createElement('div');d.className='msg '+(role==='user'?'me':'ai');d.textContent=text;$('tlog').appendChild(d);d.scrollIntoView({block:'nearest'});return d};
-function openTalk(){show('talk');if(!talk.length&&!$('tlog').children.length)addMsg('assistant','こんにちは。食事や栄養のことで、気になることを気軽に書いてください。');}
+function openTalk(){show('talk');if(!talk.length&&!$('tlog').children.length)addMsg('assistant','こんにちは、アイ先生です。食事や栄養のことで、気になることを気軽に書いてくださいね。');}
 async function sendTalk(text){
  text=(text||'').trim();if(!text)return;
  $('tin').value='';addMsg('user',text);talk.push({role:'user',content:text});
