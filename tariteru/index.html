@@ -2052,7 +2052,7 @@ article>h1{margin-bottom:12px!important}
 <div class="gold-line" aria-hidden="true"></div>
 <p class="lead">やさしい質問に答えるだけで、とりにくくなっていそうな栄養がわかります。</p>
 <button class="btn start-btn" id="go" type="button"><span>食生活チェックをはじめる</span><span class="cta-time">約2分</span></button>
-<p class="privacy-note">お名前・連絡先は不要。無料で使えます。</p>
+<p class="privacy-note">お名前や連絡先はききません。</p>
 <ul class="trust-points"><li>国の基準(2025年版)とくらべます</li><li>無料・登録なし</li></ul>
 <ol class="steps" aria-label="チェックの流れ"><li><span class="step-no">1</span>質問に答える</li><li><span class="step-no">2</span>結果を見る</li><li><span class="step-no">3</span>コツを知る</li></ol>
 </div>
@@ -2144,7 +2144,7 @@ const prTag=(lim)=>`<div class="tags"><span class="pr">PR</span><span>提携メ�
 const seikoCards={
 fiber:(flags)=>{
  if(flags.preg)return '<div class="plain">妊娠中・授乳中の方に向けた商品は、いまは紹介していません。食べ物からとるのがおすすめです。</div>';
- let h='';
+ let h=flags.med?'<div class="notice"><b>薬を飲んでいる方・通院中の方へ:</b>血糖値の薬などと重なることがあります。使う前に、必ず主治医か薬剤師に相談してください。</div>':'';
  if(ellagicOn())h+=`<div class="prod">${prTag(1)}<div class="pname">菊芋のおかげ+エラグ酸</div><img class="pimg" onerror="this.remove()" src="img/p/kiku-ellagic.webp" width="480" height="480" loading="lazy" alt="菊芋のおかげ+エラグ酸の商品写真"><div>菊芋エキス末と、水溶性食物繊維のイヌリンを使った粒タイプ。180粒入り、1日6粒が目安です。</div><div class="plain"><b>機能性表示食品(届出番号:I32)届出表示</b><br>本品にはイヌリン、エラグ酸が含まれます。イヌリンには食後の血糖値の上昇を抑える機能があることが報告されています。エラグ酸には肥満気味の方の体重、体脂肪、血中中性脂肪、内臓脂肪、ウエスト周囲径の減少をサポートし、高めBMI値の改善に役立つことが報告されています。</div><p class="small">機能性表示食品です。本品は、事業者の責任において特定の保健の目的が期待できる旨を表示するものとして、消費者庁長官に届出されたものです。ただし、特定保健用食品と異なり、消費者庁長官による個別審査を受けたものではありません。本品は、疾病の診断、治療、予防を目的としたものではありません。食生活は、主食、主菜、副菜を基本に、食事のバランスを。</p><div class="row"><div class="price">2,138円(税込) <s>7,128円</s></div><a class="btn" href="https://seiko-pocket.com/?pid=189406930">SeikoPocketで見る</a><p class="gonote">提携メーカーのお店(SeikoPocket)に移ります。見終わったら、画面の「←」でこのページに戻れます。</p></div><p class="small">賞味期限2026年12月のため特別価格です。未成年、妊娠中・授乳中の方向けには作られていません。病気の方、薬を飲んでいる方は医師・薬剤師にご相談ください。</p></div>`;
  h+=`<div class="prod">${ellagicOn()?'<div class="tags"><span class="pr">PR</span><span>定番タイプ</span></div>':prTag()}<div class="row"><div class="pname">菊芋のおかげ(粒)</div><div class="price">3,888円(税込)</div></div><img class="pimg" onerror="this.remove()" src="img/p/kiku.webp" width="480" height="480" loading="lazy" alt="菊芋のおかげ(粒)の商品写真"><div class="row"><span class="small">菊芋粉末・イヌリンを使った粒タイプ。150粒入り、1日5粒が目安です。未成年、妊娠中・授乳中の方向けではありません。</span><a class="btn ghost" href="https://seiko-pocket.com/?pid=189406652">見る</a><p class="gonote">提携メーカーのお店(SeikoPocket)に移ります。見終わったら、画面の「←」でこのページに戻れます。</p></div><div class="plain"><b>機能性表示食品(届出番号:I1317)届出表示</b><br>本品にはイヌリンが含まれます。イヌリンには食後の血糖値の上昇を抑える機能があることが報告されています。</div><p class="small">機能性表示食品です。本品は、事業者の責任において特定の保健の目的が期待できる旨を表示するものとして、消費者庁長官に届出されたものです。ただし、特定保健用食品と異なり、消費者庁長官による個別審査を受けたものではありません。本品は、疾病の診断、治療、予防を目的としたものではありません。食生活は、主食、主菜、副菜を基本に、食事のバランスを。</p><p class="small">病気の治療中の方は医師に、薬を飲んでいる方は医師・薬剤師にご相談ください。</p></div>`;
  return h;},
@@ -2182,7 +2182,7 @@ $('opts').addEventListener('click',e=>{
  }else{ans[q.id]=k;step(1)}
 });
 $('next').addEventListener('click',()=>step(1));
-$('back').addEventListener('click',()=>{if(i===0)show('start');else step(-1)});
+$('back').addEventListener('click',()=>{if(i===0){try{history.replaceState(null,'',location.pathname)}catch(x){}show('start');return}else step(-1)});
 $('go').addEventListener('click',()=>{i=0;ans={};show('quiz');renderQ()});
 
 function step(d){
@@ -2297,7 +2297,7 @@ async function sendTalk(text){
 document.addEventListener('click',e=>{if(e.target.closest('[data-talk]'))openTalk()});
 $('tsend').addEventListener('click',()=>sendTalk($('tin').value));
 $('tsug').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sendTalk(b.textContent)});
-$('tback').addEventListener('click',()=>show('start'));
+$('tback').addEventListener('click',()=>{try{history.replaceState(null,'',location.pathname)}catch(x){}show('start')});
 const startHash=()=>{if(location.hash==='#result'){try{const sv=JSON.parse(sessionStorage.getItem('tariteru-ans')||'null');if(sv){ans=sv;renderResult();return}}catch(x){}}if(location.hash==='#check'){i=0;ans={};show('quiz');renderQ()}else if(location.hash==='#talk'){openTalk()}};startHash();addEventListener('hashchange',startHash);
 }
 </script>
