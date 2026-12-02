@@ -2,6 +2,7 @@
 // - AIの鍵(ANTHROPIC_API_KEY)はここだけが持つ。サイトには入れない
 // - 会話の中身は保存しない。1日の回数だけ数える(KVがあるとき)
 const MODEL = "claude-haiku-5-5";
+const CF_MODEL = "@cf/qwen/qwen3.8-27b"; // Claudeの鍵が入るまでの代わり(Cloudflare Workers AI・無料枠)
 const DAILY_LIMIT = 20;          // 1人(IPごと)1日の回数
 const MAX_HISTORY = 10;          // 送る会話の数
 const MAX_USER_CHARS = 400;      // 1回の文字数
@@ -58,7 +59,7 @@ export default {
     if (url.pathname === "/" && req.method === "GET") return json({ ok: true, name: "tariteru-talk" });
     if (url.pathname !== "/chat" || req.method !== "POST") return json({ error: "not_found" }, 404, okOrigin);
     if (!okOrigin) return json({ error: "origin" }, 403);
-    if (!env.ANTHROPIC_API_KEY) return json({ error: "not_ready" }, 503, okOrigin);
+    if (!env.ANTHROPIC_API_KEY && !env.AI) return json({ error: "not_ready" }, 503, okOrigin);
 
     let body;
     try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400, okOrigin); }
@@ -80,19 +81,35 @@ export default {
       left = DAILY_LIMIT - n - 1;
     }
 
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 700,
-        system: [{ type: "text", text: RULES, cache_control: { type: "ephemeral" } }],
-        messages: hist
-      })
-    });
-    if (!res.ok) return json({ error: "ai_error", code: res.status }, 502, okOrigin);
-    const data = await res.json();
-    const reply = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("").trim();
+    let reply = "";
+    if (env.ANTHROPIC_API_KEY) {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({
+          model: MODEL,
+          max_tokens: 700,
+          system: [{ type: "text", text: RULES, cache_control: { type: "ephemeral" } }],
+          messages: hist
+        })
+      });
+      if (!res.ok) return json({ error: "ai_error", code: res.status }, 502, okOrigin);
+      const data = await res.json();
+      reply = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("").trim();
+    } else {
+      try {
+        const out = await env.AI.run(CF_MODEL, {
+          messages: [{ role: "system", content: RULES + "\n\n必ず日本語で答える。考えた過程は書かず、答えだけを書く。" }, ...hist],
+          max_tokens: 900,
+          reasoning_effort: "low"
+        });
+        reply = typeof out === "string" ? out
+          : (out && (out.response ?? out.choices?.[0]?.message?.content ?? out.result?.response)) || "";
+        reply = String(reply).replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+      } catch (e) {
+        return json({ error: "ai_error", code: "cf", detail: String(e && e.message || e).slice(0, 120) }, 502, okOrigin);
+      }
+    }
     if (!reply) return json({ error: "ai_empty" }, 502, okOrigin);
     return json({ reply, left }, 200, okOrigin);
   }

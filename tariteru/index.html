@@ -375,7 +375,7 @@ async function sendTalk(text){
  const wait=addMsg('assistant','考えています…');$('tsend').disabled=true;
  try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:talk.slice(-10)})});
   const j=await r.json().catch(()=>({}));
-  if(r.ok&&j.reply){wait.textContent=j.reply;talk.push({role:'assistant',content:j.reply})}
+  if(r.ok&&j.reply){j.reply=j.reply.replace(/\*\*/g,'').replace(/^#+\s*/gm,'').replace(/饭/g,'飯');wait.textContent=j.reply;talk.push({role:'assistant',content:j.reply})}
   else if(j.error==='limit'){wait.textContent='今日の相談の回数(20回)を使いきりました。また明日どうぞ。';talk.pop()}
   else if(j.error==='not_ready'){wait.textContent='AI相談はただいま準備中です。もうしばらくお待ちください。';talk.pop()}
   else{wait.textContent='うまくつながりませんでした。少し時間をおいて、もう一度お試しください。';talk.pop()}
