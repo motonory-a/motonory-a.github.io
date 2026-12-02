@@ -2033,7 +2033,7 @@ html.big #start .worry-list .wt{font-size:19px}
 <div class="tiles" id="tiles"><a class="tile" href="ketsuatsu.html"><span>血圧が気になる方の 食べ物と飲み物</span><small>塩分のとり方・野菜や果物のとり方</small><i aria-hidden="true"></i></a><a class="tile" href="kettou.html"><span>血糖値が気になる方の 食べ方のコツ</span><small>食べる順番・甘い飲み物・食物繊維</small><i aria-hidden="true"></i></a><a class="tile" href="hone.html"><span>骨を丈夫にしたい方の 食べ物</span><small>カルシウム・ビタミンD・日光</small><i aria-hidden="true"></i></a><a class="tile" href="kinniku.html"><span>筋肉・体力が落ちてきた方の 食べ物</span><small>たんぱく質のとり方(フレイル予防)</small><i aria-hidden="true"></i></a><a class="tile" href="onaka.html"><span>おなかの調子が気になる方の 食べ物</span><small>食物繊維・水分・発酵食品</small><i aria-hidden="true"></i></a><a class="tile" href="shokuyoku.html"><span>食が細くなった方の 食事の工夫</span><small>少ない量で栄養をとるコツ</small><i aria-hidden="true"></i></a></div>
 </section>
 <section class="ai-card">
-<div class="ai-hero"><img src="img/ch/ai-bust.webp" width="480" height="480" loading="lazy" alt="アイ先生のイラスト"><p class="ai-bubble">食事のこと、<br>なんでも<br>きいて<br>くださいね。</p></div>
+<div class="ai-hero"><img src="img/ch/ai-bust.webp" width="480" height="480" loading="lazy" alt="アイ先生のイラスト"><p class="ai-bubble">食事のこと、<br>気軽に<br>話しかけて<br>くださいね!</p></div>
 <span class="section-kicker">FREE TALK</span>
 <h2>アイ先生に<br>食事の相談 <span class="free">無料</span></h2>
 <p class="ai-role">アイ先生は、このサイトのAIの案内役です。医師や管理栄養士ではありません。</p>
@@ -2242,11 +2242,11 @@ function renderResult(){
 const API='https://tariteru-talk.motonory.workers.dev/chat';
 let talk=[];
 const addMsg=(role,text)=>{const d=document.createElement('div');d.className='msg '+(role==='user'?'me':'ai');d.textContent=text;$('tlog').appendChild(d);d.scrollIntoView({block:'nearest'});return d};
-function openTalk(){show('talk');if(!talk.length&&!$('tlog').children.length)addMsg('assistant','こんにちは、アイ先生です。食事や栄養のことで、気になることを気軽に書いてくださいね。');}
+function openTalk(){show('talk');if(!talk.length&&!$('tlog').children.length)addMsg('assistant','こんにちは!アイ先生です。食事や栄養のことで気になることがあれば、気軽に話しかけてくださいね。一緒に考えましょう!');}
 async function sendTalk(text){
  text=(text||'').trim();if(!text)return;
  $('tin').value='';addMsg('user',text);talk.push({role:'user',content:text});
- const wait=addMsg('assistant','考えています…');$('tsend').disabled=true;
+ const wait=addMsg('assistant','ちょっと待ってくださいね…');$('tsend').disabled=true;
  try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:talk.slice(-10)})});
   const j=await r.json().catch(()=>({}));
   if(r.ok&&j.reply){j.reply=j.reply.replace(/\*\*/g,'').replace(/^#+\s*/gm,'').replace(/饭/g,'飯');wait.textContent=j.reply;talk.push({role:'assistant',content:j.reply})}
