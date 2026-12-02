@@ -2024,7 +2024,7 @@ html.big .aiwrap .face{width:110px;height:110px}
 <header class="site-header"><b class="brand"><span class="brand-mark" aria-hidden="true">栄</span><span class="brand-name">たりてる?<strong>栄養チェック</strong></span></b><button class="size" id="size" type="button" aria-pressed="false" aria-label="文字の大きさを切りかえる">大きく</button></header>
 <main>
 <section id="start">
-<figure class="hero"><img src="img/hero-1200.webp" srcset="img/hero-720.webp 720w, img/hero-1200.webp 1200w" sizes="(max-width: 760px) 100vw, 720px" width="1200" height="800" alt="野菜やくだものが並ぶテラスのテーブルで、アイ先生と健康うさぎがほほえんでいるイラスト" fetchpriority="high"></figure>
+<figure class="hero"><img src="img/hero-1200.webp" srcset="img/hero-720.webp 720w, img/hero-1200.webp 1200w" sizes="(max-width: 760px) 100vw, 720px" width="1200" height="800" alt="和の朝ごはんが並ぶテラスのテーブルで、アイ先生と健康うさぎがほほえんでいるイラスト" fetchpriority="high"></figure>
 <div class="hero-content">
 <section class="worry" aria-labelledby="worry-t">
 <p class="worry-kicker" id="worry-t">こんなこと、<br>気になっていませんか?</p>
@@ -2261,9 +2261,9 @@ function renderResult(){
 const API='https://tariteru-talk.motonory.workers.dev/chat';
 let talk=[];
 const FACE=k=>'img/ch/face/'+k+'.webp';
-const pickFace=s=>{s=s||'';if(/119|救急|すぐに?病院|すぐ受診/.test(s))return 'serious';if(/つら|辛|大変|心配|不安|痛|悲し|さみし|寂し|苦し/.test(s))return 'nod';if(/医師|主治医|薬剤師|お医者/.test(s))return 'serious';if(/一緒に|応援|がんば|できるところから/.test(s))return 'cheer';if(/いいですね|すばらしい|素晴らしい|すてき|素敵|えらい|ばっちり/.test(s))return 'smile';if(/なるほど|そうなんですね/.test(s))return 'wow';return 'normal'};
+const pickFace=s=>{s=s||'';if(/119|救急|すぐに?病院|すぐ受診/.test(s))return 'worry';if(/お答えでき|わかりかね|答えられ|むずかしい質問|難しい質問/.test(s))return 'trouble';if(/つら|辛|大変|悲し|さみし|寂し/.test(s))return 'nod';if(/心配|不安|痛|苦し|医師|主治医|薬剤師|お医者/.test(s))return 'worry';if(/一緒に|応援|がんば|できるところから/.test(s))return 'cheer';if(/なるほど|そうなんですね|ポイント|コツは/.test(s))return 'wow';if(/いいですね|すばらしい|素晴らしい|すてき|素敵|えらい|ばっちり|よく気/.test(s))return 'smile';return 'normal'};
 const placeFace=w=>{const prev=w.previousElementSibling;const h=prev&&prev.classList.contains('me')?prev.offsetHeight:0;const gap=12;const img=w.querySelector('.face');img.style.top=(-(h+gap))+'px';w.style.paddingTop=Math.max(0,118-h-gap)+'px'};
-const setFace=(d,s,k)=>{const img=d.parentNode.querySelector('.face');if(!img)return;const f=k||pickFace(s);img.src=FACE(f);img.alt='アイ先生('+({nod:'うなずく顔',serious:'真剣な顔',cheer:'応援する顔',smile:'笑顔',wow:'なるほどという顔',think:'考えている顔',normal:'ふつうの顔'}[f]||'')+')'};
+const setFace=(d,s,k)=>{const img=d.parentNode.querySelector('.face');if(!img)return;const f=k||pickFace(s);img.src=FACE(f);img.alt='アイ先生('+({nod:'うなずく顔',worry:'心配そうな顔',trouble:'困った顔',sorry:'ごめんなさいの顔',cheer:'応援する顔',smile:'笑顔',wow:'なるほどという顔',think:'考えている顔',greet:'あいさつの顔',normal:'ふつうの顔'}[f]||'')+')'};
 const addMsg=(role,text)=>{const d=document.createElement('div');d.className='msg '+(role==='user'?'me':'ai');d.textContent=text;
  if(role==='user'){$('tlog').appendChild(d)}else{const w=document.createElement('div');w.className='aiwrap';const img=document.createElement('img');img.className='face';img.width=120;img.height=120;w.appendChild(img);w.appendChild(d);$('tlog').appendChild(w);setFace(d,text,'think');placeFace(w)}
  d.scrollIntoView({block:'nearest'});return d};
@@ -2275,10 +2275,10 @@ async function sendTalk(text){
  try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:talk.slice(-10)})});
   const j=await r.json().catch(()=>({}));
   if(r.ok&&j.reply){j.reply=j.reply.replace(/\*\*/g,'').replace(/^#+\s*/gm,'').replace(/饭/g,'飯').replace(/^\s*[-*]\s+/gm,'・');wait.textContent=j.reply;setFace(wait,j.reply);placeFace(wait.parentNode);talk.push({role:'assistant',content:j.reply})}
-  else if(j.error==='limit'){setFace(wait,'','nod');wait.textContent='今日の相談の回数(20回)を使いきりました。また明日どうぞ。';talk.pop()}
-  else if(j.error==='not_ready'){setFace(wait,'','nod');wait.textContent='AI相談はただいま準備中です。もうしばらくお待ちください。';talk.pop()}
-  else{setFace(wait,'','nod');wait.textContent='うまくつながりませんでした。少し時間をおいて、もう一度お試しください。';talk.pop()}
- }catch(e){setFace(wait,'','nod');wait.textContent='うまくつながりませんでした。通信の状態を確かめて、もう一度お試しください。';talk.pop()}
+  else if(j.error==='limit'){setFace(wait,'','sorry');wait.textContent='今日の相談の回数(20回)を使いきりました。また明日どうぞ。';talk.pop()}
+  else if(j.error==='not_ready'){setFace(wait,'','sorry');wait.textContent='AI相談はただいま準備中です。もうしばらくお待ちください。';talk.pop()}
+  else{setFace(wait,'','sorry');wait.textContent='うまくつながりませんでした。少し時間をおいて、もう一度お試しください。';talk.pop()}
+ }catch(e){setFace(wait,'','sorry');wait.textContent='うまくつながりませんでした。通信の状態を確かめて、もう一度お試しください。';talk.pop()}
  $('tsend').disabled=false;
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-talk]'))openTalk()});
