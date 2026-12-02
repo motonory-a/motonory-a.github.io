@@ -1922,7 +1922,7 @@ header.site-header .brand{flex:1 1 auto;display:flex;align-items:center;gap:.65r
 .brand-name strong{display:block;font-family:"Noto Serif JP",serif;font-size:19px;letter-spacing:.04em;opacity:1}
 header.site-header .size{width:auto;flex:0 0 auto;min-width:48px;min-height:48px;padding:0 14px;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;font-size:15px;gap:.3rem}
 header.site-header .size::before{font-size:17px}
-#start{padding-top:14px}
+#start{padding-top:0}
 #start .hero{margin:0 0 18px;border-radius:var(--radius);aspect-ratio:2/1;overflow:hidden;box-shadow:var(--shadow)}
 #start .hero img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
 #start .trust-label{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:var(--g);font-size:16px;font-weight:700}
@@ -1963,6 +1963,11 @@ html.big #start .steps li{flex-direction:row;justify-content:flex-start}
 html.big #start .steps li+li::before{display:none}
 @media (max-width:480px){header.site-header .brand{flex:1 1 auto;justify-content:flex-start;text-align:left}header.site-header .size{width:auto}}
 @media (prefers-reduced-motion:reduce){#start .btn.start-btn:active{transform:none}}
+@media (max-width:760px){#start .hero{width:100vw;max-width:none;margin:-1rem 0 22px calc(50% - 50vw);border-radius:0;box-shadow:none;aspect-ratio:3/2}}
+#start .hero img{object-position:center 35%}
+#start h1 .qt{font-feature-settings:"palt";letter-spacing:-.05em}
+#start h1 .qt:first-child{margin-left:-.1em}
+#start h1 .qm{font-family:"Noto Serif JP",serif;margin-left:-.25em}
 </style>
 </head>
 <body>
@@ -1971,7 +1976,7 @@ html.big #start .steps li+li::before{display:none}
 <section id="start">
 <figure class="hero"><img src="img/hero-1200.webp" srcset="img/hero-720.webp 720w, img/hero-1200.webp 1200w" sizes="(max-width: 760px) 100vw, 720px" width="1200" height="800" alt="朝の光が入るテラスで、新鮮な野菜の朝食を前にほほえむ女性" fetchpriority="high"></figure>
 <div class="hero-content">
-<h1>毎日のごはん、<br>栄養は“たりてる”?</h1>
+<h1>毎日のごはん、<br>栄養は<span class="qt">“</span>たりてる<span class="qt">”</span><span class="qm">？</span></h1>
 <div class="gold-line" aria-hidden="true"></div>
 <p class="lead">やさしい質問に答えるだけで、とりにくくなっていそうな栄養がわかります。</p>
 <button class="btn start-btn" id="go" type="button"><span>食生活チェックをはじめる</span><span class="cta-time">約2分</span></button>
