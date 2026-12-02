@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>たりてる?栄養チェック|いつもの食事に足りない栄養を、やさしい質問でチェック</title>
+<meta name="description" content="血圧・血糖値・骨・筋肉・おなかの調子が気になる方へ。いつもの食事に足りない栄養を、やさしい質問でチェック。50代・60代・70代・80代の方にも見やすい大きな文字。まずは食べ物から、わかりやすくご案内します。">
+<link rel="canonical" href="https://motonory-a.github.io/tariteru/">
+<meta property="og:title" content="たりてる?栄養チェック|いつもの食事に足りない栄養を、やさしい質問でチェック">
+<meta property="og:description" content="血圧・血糖値・骨・筋肉・おなかの調子が気になる方へ。いつもの食事に足りない栄養を、やさしい質問でチェック。50代・60代・70代・80代の方にも見やすい大きな文字。まずは食べ物から、わかりやすくご案内します。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://motonory-a.github.io/tariteru/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* デザイン:ChatGPT(2026-12-02)。つなぎ込み:Claude */
+:root{color-scheme:light;--bg:#f4f7f2;--ink:#18271e;--sub:#35483b;--g:#1a5e3a;--g-hover:#12482b;--on-g:#ffffff;--soft:#e8f2e9;--chip:#edf3ec;--line:#8ba692;--card:#ffffff;--pr:#a94308;--pr-text:#ffffff;--warn:#fff2df;--warnink:#55351b;--warnline:#c88b43;--header:#1a5e3a;--header-ink:#ffffff;--selected:#dceee0;--focus:#ba761b;--shadow:0 3px 10px rgba(26,70,40,.07);--radius:.65rem}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101913;--ink:#f1f7f2;--sub:#d2e1d6;--g:#8bd7a6;--g-hover:#a9e6bd;--on-g:#102c1b;--soft:#20382a;--chip:#24372a;--line:#789681;--card:#19251d;--pr:#ffb16c;--pr-text:#3d200b;--warn:#36281b;--warnink:#ffe3c1;--warnline:#d9a065;--header:#173d28;--header-ink:#ffffff;--selected:#294c35;--focus:#ffd090;--shadow:none}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:19px;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:1rem}
+html.big{font-size:23px}
+body{margin:0;min-width:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:1rem;font-weight:500;line-height:1.85;letter-spacing:.015em;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+button,a{overflow-wrap:anywhere}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+button:disabled{opacity:.65;cursor:not-allowed}
+a{color:var(--g);text-underline-offset:.2em;text-decoration-thickness:2px}
+img,svg{max-width:100%}
+p{margin:0 0 1rem}
+strong,b{font-weight:700}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.6rem 1rem;padding:.9rem max(.85rem,calc((100% - 38rem)/2));background:var(--header);color:var(--header-ink);border-bottom:4px solid rgba(0,0,0,.12)}
+header>b,header>a.logo{flex:1 1 12rem;font-size:1.12rem;line-height:1.5;letter-spacing:.025em;font-weight:700;color:var(--header-ink);text-decoration:none}
+.size{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:max(64px,3rem);max-width:100%;padding:.55rem .85rem;border:2px solid #ffffff;border-radius:.4rem;background:transparent;color:#ffffff;font-size:1rem;font-weight:700;line-height:1.5}
+.size::before{content:"";flex-shrink:0;width:.9rem;height:.9rem;background:linear-gradient(currentColor,currentColor) center/2px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 2px no-repeat}
+.size[aria-pressed="true"]{background:#ffffff;color:#1a5e3a}
+.size[aria-pressed="true"]::before{background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat}
+main{width:100%;max-width:38rem;min-width:0;min-height:65vh;margin:0 auto;padding:1.5rem 1rem 2.5rem}
+main>section{min-width:0}
+h1,h2,h3,h4{color:var(--g);font-weight:700;overflow-wrap:anywhere}
+h1{margin:0 0 1rem;font-size:1.65rem;line-height:1.55;letter-spacing:.025em}
+h2{margin:1.8rem 0 .85rem;padding-left:.7rem;border-left:.25rem solid var(--g);font-size:1.3rem;line-height:1.55}
+h3{margin:0 0 .65rem;font-size:1.15rem;line-height:1.6}
+h4{margin:0 0 .6rem;font-size:1.05rem;line-height:1.6}
+.lead{margin:0 0 1.4rem;color:var(--ink);font-size:1.05rem;line-height:1.9}
+.small,small{color:var(--sub);font-size:1rem;line-height:1.75}
+#start>h1{position:relative;padding-top:3.5rem}
+#start>h1::before{content:"";position:absolute;top:.15rem;left:.35rem;width:1.45rem;height:2.5rem;border:2px solid var(--g);border-radius:100% 0 100% 0;background:var(--soft);transform:rotate(-38deg)}
+#start>h1::after{content:"";position:absolute;top:.4rem;left:1.65rem;width:1.15rem;height:1.9rem;border:2px solid var(--g);border-radius:0 100% 0 100%;background:var(--g);transform:rotate(75deg)}
+#start>.small{text-align:left}
+#start>h2+.small{margin-top:.5rem}
+.btn{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-width:0;min-height:max(64px,3.5rem);padding:.85rem 1rem;border:2px solid var(--g);border-radius:var(--radius);background:var(--g);color:var(--on-g);font-size:1.1rem;font-weight:700;line-height:1.5;text-align:center;text-decoration:none;box-shadow:var(--shadow);transition:background-color .15s ease}
+@media (hover:hover){.btn:hover:not(:disabled){background:var(--g-hover);border-color:var(--g-hover)}}
+.btn:active:not(:disabled){box-shadow:none}
+#go,.go{position:relative;padding-right:2.25rem}
+#go::after,.go::after{content:"";position:absolute;right:.85rem;top:50%;width:.55rem;height:.55rem;border-top:3px solid currentColor;border-right:3px solid currentColor;transform:translateY(-50%) rotate(45deg)}
+.ghost,.btn.ghost{background:var(--card);color:var(--g);border:2px solid var(--g);box-shadow:none}
+@media (hover:hover){.ghost:hover:not(:disabled),.btn.ghost:hover:not(:disabled){background:var(--soft);border-color:var(--g)}}
+.inline{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;width:auto;max-width:100%;min-height:64px;padding:.6rem .9rem;font-size:1rem;font-weight:700;line-height:1.6}
+button.inline,a.inline{min-height:max(64px,3rem)}
+.tiles,#tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;margin:.85rem 0 1.6rem}
+.tile{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.2rem .7rem;width:100%;min-width:0;min-height:max(80px,4rem);padding:.85rem 1rem .85rem .9rem;border:1px solid var(--line);border-left:.25rem solid var(--g);border-radius:var(--radius);background:var(--card);color:var(--ink);text-align:left;text-decoration:none;box-shadow:var(--shadow)}
+.tile>span{grid-column:1;font-size:1.15rem;font-weight:700;color:var(--g);line-height:1.55}
+.tile>small{grid-column:1;font-size:1rem;font-weight:500;color:var(--sub);line-height:1.65}
+.tile>i{grid-column:2;grid-row:1/span 2;display:flex;align-items:center;justify-content:center;min-width:1rem;min-height:1rem;color:var(--g);font-size:1.15rem;font-style:normal;font-weight:700}
+.tile>i:empty::after{content:"";width:.5rem;height:.5rem;border-top:3px solid currentColor;border-right:3px solid currentColor;transform:rotate(45deg)}
+@media (hover:hover){.tile:hover{background:var(--soft);border-color:var(--g)}}
+.box{min-width:0;margin:1.25rem 0;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow)}
+#start>.box{background:var(--soft);border-color:var(--line);box-shadow:none}
+.box>:last-child{margin-bottom:0}
+.box h2:first-child{margin-top:0}
+.sec{min-width:0;margin:1rem 0 1.5rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow)}
+.hd{padding:.85rem 1rem;border-bottom:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0;background:var(--soft);color:var(--g);font-size:1.15rem;font-weight:700;line-height:1.6}
+.hd h2,.hd h3,.hd h4{margin:0;padding:0;border:none;color:inherit;font-size:inherit}
+.hd span{display:block;color:var(--sub);font-size:1rem;font-weight:500}
+.bd{min-width:0;padding:1rem}
+.bd>:last-child{margin-bottom:0}
+.notice{margin:1.1rem 0;padding:1rem;border:1px solid var(--warnline);border-left:.25rem solid var(--warnline);border-radius:.4rem;background:var(--warn);color:var(--warnink);font-size:1rem;line-height:1.8}
+.notice h2,.notice h3,.notice h4,.notice .small,.notice small,.notice a{color:var(--warnink)}
+.notice>:last-child{margin-bottom:0}
+.list{margin:.7rem 0 1rem;padding-left:1.4rem;color:var(--ink)}
+.list li{margin:.55rem 0;padding-left:.15rem;line-height:1.8}
+.list li::marker{color:var(--g)}
+.chips{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.7rem 0 1rem}
+.chips>*{display:inline-flex;align-items:center;min-width:0;max-width:100%;min-height:44px;padding:.35rem .65rem;border:1px solid var(--line);border-radius:.35rem;background:var(--chip);color:var(--ink);font-size:1rem;font-weight:700;line-height:1.5}
+.base{margin:.85rem 0;padding:.85rem 1rem;border-left:.2rem solid var(--g);border-radius:.25rem;background:var(--soft);color:var(--ink);font-size:1rem;line-height:1.8}
+.base>:last-child{margin-bottom:0}
+.prod{position:relative;min-width:0;margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.prod>:last-child{margin-bottom:0}
+.tags{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;margin:0 0 .65rem}
+.pr{display:inline-flex;align-items:center;justify-content:center;min-height:1.65rem;padding:.15rem .6rem;border:1px solid var(--pr);border-radius:.25rem;background:var(--pr);color:var(--pr-text);font-size:1rem;font-weight:700;line-height:1.4;letter-spacing:.04em}
+.lim{display:inline-flex;align-items:center;max-width:100%;min-height:1.65rem;padding:.15rem .5rem;border:1px solid var(--warnline);border-radius:.25rem;background:var(--warn);color:var(--warnink);font-size:1rem;font-weight:700;line-height:1.5}
+.pname{margin:.6rem 0 .5rem;color:var(--ink);font-size:1.25rem;font-weight:700;line-height:1.55}
+.price{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem .65rem;margin:.6rem 0 .85rem;color:var(--g);font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.5}
+.price s{color:var(--sub);font-size:1rem;font-weight:500;text-decoration-thickness:2px}
+.prod .btn{margin-top:.8rem}
+.prod a:not(.btn):not(.inline){display:inline-block;min-height:44px;padding-block:.25rem}
+.plain{color:var(--g);font-size:1rem;font-weight:700;line-height:1.7}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;min-width:0;margin:.6rem 0}
+.row>*{min-width:0;max-width:100%}
+.row>.btn{flex:1 1 12rem}
+#quiz{padding-top:.25rem}
+.qno,#qno{margin:0 0 .55rem;color:var(--g);font-size:1.05rem;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums}
+.bar{width:100%;height:.65rem;margin:0 0 1.5rem;overflow:hidden;border:1px solid var(--line);border-radius:1rem;background:var(--soft)}
+.bar>i,#barI{display:block;width:0;max-width:100%;height:100%;border-radius:1rem;background:var(--g);transition:width .2s ease}
+.q,#qtext{margin:0 0 1.2rem;color:var(--ink);font-size:1.4rem;font-weight:700;line-height:1.65}
+#qhint{margin:0 0 1rem;padding:.65rem .8rem;border-radius:.4rem;background:var(--soft);color:var(--g);font-size:1rem;line-height:1.7}
+.opts,#opts{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem;margin:0 0 1.5rem}
+.opt{position:relative;display:flex;align-items:center;gap:.7rem;width:100%;min-width:0;min-height:max(64px,3.6rem);padding:.85rem 1rem .85rem 2.7rem;border:2px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink);font-size:1.05rem;font-weight:700;line-height:1.6;text-align:left}
+.opt::before{content:"";position:absolute;top:50%;left:.85rem;width:1.15rem;height:1.15rem;border:2px solid var(--line);border-radius:.25rem;background:var(--card);transform:translateY(-50%)}
+.opt[aria-pressed="true"]{border-color:var(--g);background:var(--selected);color:var(--ink);box-shadow:inset 0 0 0 1px var(--g)}
+.opt[aria-pressed="true"]::before{background:var(--g);border-color:var(--g)}
+.opt[aria-pressed="true"]::after{content:"";position:absolute;left:1.24rem;top:50%;width:.35rem;height:.6rem;border-right:3px solid var(--on-g);border-bottom:3px solid var(--on-g);transform:translateY(-65%) rotate(45deg)}
+@media (hover:hover){.opt:hover:not([aria-pressed="true"]){border-color:var(--g);background:var(--soft)}}
+.nav{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem;margin:1.4rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--line)}
+.nav .btn{margin:0}
+#next,#back{position:relative}
+#next{padding-right:2rem}
+#back{padding-left:2rem}
+#next::after,#back::before{content:"";position:absolute;top:50%;width:.5rem;height:.5rem;border-top:3px solid currentColor;border-right:3px solid currentColor}
+#next::after{right:1rem;transform:translateY(-50%) rotate(45deg)}
+#back::before{left:1rem;transform:translateY(-50%) rotate(-135deg)}
+#theme,#result{min-width:0}
+#theme>h1,#result>h1,article>h1{padding-bottom:.85rem;border-bottom:3px solid var(--g);font-size:1.55rem;line-height:1.55}
+#theme>.btn,#result>.btn{margin:1rem 0}
+.crumb{font-size:1rem;margin:0 0 1rem}.crumb a{display:inline-flex;align-items:center;min-height:44px}
+footer{padding:1.35rem 1rem 1.6rem;border-top:3px solid var(--g);background:var(--soft);color:var(--ink);font-size:1rem;font-weight:500;line-height:1.85;text-align:center}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:480px){header{padding:.7rem .8rem .85rem;gap:.55rem}header>b,header>a.logo{flex:1 1 100%;text-align:center;font-size:1.12rem}.size{width:100%}main{padding:1.2rem .8rem 2rem}h1{font-size:1.5rem}h2{font-size:1.25rem}.box,.bd,.prod,.notice{padding:.85rem}.tile{padding:.8rem}.row>.btn{flex:1 1 100%}.price{font-size:1.4rem}footer{padding-inline:.8rem}}
+html.big header{flex-wrap:wrap}
+html.big .tiles,html.big #tiles,html.big .opts,html.big .nav{grid-template-columns:minmax(0,1fr)}
+html.big .row>.btn{flex-basis:100%}
+@media (min-width:768px){main{padding-top:2rem}#start,#quiz,#theme,#result,article{padding:1.5rem;border:1px solid var(--line);border-radius:.85rem;background:var(--card);box-shadow:var(--shadow)}#start>h1{font-size:1.8rem}header>b{flex-grow:1}.size{flex-shrink:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><b>たりてる?栄養チェック</b><button class="size" id="size" type="button" aria-pressed="false">文字を大きく</button></header>
+<main>
+<section id="start">
+<h1>いつもの食事で、<br>足りない栄養はありませんか?</h1>
+<p class="lead">やさしい質問に答えるだけで、とりにくくなっていそうな栄養がわかります。国の「日本人の食事摂取基準(2025年版)」の目安とくらべています。</p>
+<button class="btn" id="go" type="button">食生活チェックをはじめる(約2分)</button>
+<p class="small" style="margin:10px 0 28px">お名前や連絡先はききません。お金もかかりません。</p>
+<h2 style="margin-bottom:6px">気になることから選ぶ</h2>
+<p class="small" style="margin-bottom:6px">食べ物・飲み物のコツを、わかりやすくまとめました。</p>
+<div class="tiles" id="tiles"><a class="tile" href="ketsuatsu.html"><span>血圧が気になる方の 食べ物と飲み物</span><small>塩分のとり方・野菜や果物のとり方</small><i aria-hidden="true"></i></a><a class="tile" href="kettou.html"><span>血糖値が気になる方の 食べ方のコツ</span><small>食べる順番・甘い飲み物・食物繊維</small><i aria-hidden="true"></i></a><a class="tile" href="hone.html"><span>骨を丈夫にしたい方の 食べ物</span><small>カルシウム・ビタミンD・日光</small><i aria-hidden="true"></i></a><a class="tile" href="kinniku.html"><span>筋肉・体力が落ちてきた方の 食べ物</span><small>たんぱく質のとり方(フレイル予防)</small><i aria-hidden="true"></i></a><a class="tile" href="onaka.html"><span>おなかの調子が気になる方の 食べ物</span><small>食物繊維・水分・発酵食品</small><i aria-hidden="true"></i></a><a class="tile" href="shokuyoku.html"><span>食が細くなった方の 食事の工夫</span><small>少ない量で栄養をとるコツ</small><i aria-hidden="true"></i></a></div>
+<div class="box">
+<h3>このページについて</h3>
+<p style="margin:0">このチェックは食生活の目安で、病気の診断ではありません。体の不調が強いとき・続くときは、まず病院で相談してください。</p>
+</div>
+</section>
+<section id="theme" hidden></section>
+<section id="quiz" hidden>
+<div class="qno" id="qno"></div>
+<div class="bar"><i id="barI"></i></div>
+<div class="q" id="qtext"></div>
+<p id="qhint" hidden style="font-weight:700">あてはまるものを、いくつでも選んでください</p>
+<div class="opts" id="opts"></div>
+<div class="nav">
+<button class="btn" id="next" type="button" hidden>次へ進む</button>
+<button class="btn ghost" id="back" type="button">ひとつ前にもどる</button>
+</div>
+</section>
+<section id="result" hidden></section>
+</main>
+<footer>運営:<a href="https://ryuride.co.jp/">リュウライド株式会社</a><br>「PR」と書いた商品は、紹介料・掲載料をいただいている商品です<br>目安の値は、厚生労働省「<a href="https://www.mhlw.go.jp/stf/newpage_44138.html">日本人の食事摂取基準(2025年版)</a>」によります</footer>
+<script>
+{
+const Q=[
+{id:'age',q:'年代を教えてください',o:[{t:'10代'},{t:'20〜40代'},{t:'50代'},{t:'60代'},{t:'70代'},{t:'80代以上'}]},
+{id:'sex',q:'性別を教えてください',note:'結果の目安の値を選ぶためだけに使います',o:[{t:'女性'},{t:'男性'},{t:'答えない'}]},
+{id:'life',q:'いま、あてはまるものはありますか',many:1,show:a=>a.sex!==1&&a.age<3,o:[{t:'月経がある',p:{iron:2},f:'mens'},{t:'妊娠中・妊娠を考えている',p:{folate:2,iron:1},f:'preg'},{t:'授乳中',f:'preg'},{t:'あてはまらない',none:1}]},
+{id:'med',q:'いま、病院の薬を飲んでいたり、通院中の病気がありますか',o:[{t:'はい',f:'med'},{t:'いいえ'}]},
+{id:'amount',q:'食事の量は、前とくらべて減りましたか',show:a=>a.age>=3,o:[{t:'変わらない'},{t:'少し減った',p:{protein:1,calcium:1}},{t:'かなり減った',p:{protein:2,calcium:1,vitd:1}}]},
+{id:'breakfast',q:'朝ごはんを食べる日は、1週間に何日くらいですか',o:[{t:'ほぼ毎日'},{t:'週に3〜5日',p:{fiber:1,vitb1:1}},{t:'週に1〜2日',p:{fiber:2,vitb1:1,protein:1}},{t:'ほとんど食べない',p:{fiber:2,vitb1:2,protein:1}}]},
+{id:'fish',q:'魚(缶詰も含む)を食べるのは、1週間に何回くらいですか',o:[{t:'4回以上'},{t:'2〜3回',p:{vitd:1}},{t:'1回くらい',p:{vitd:2,protein:1}},{t:'ほとんど食べない',p:{vitd:3,protein:1}}]},
+{id:'meat',q:'肉・卵・大豆製品(豆腐・納豆など)を、毎食食べていますか',o:[{t:'ほぼ毎食'},{t:'1日1〜2食',p:{protein:1,iron:1,zinc:1}},{t:'1日1食もないことが多い',p:{protein:3,iron:2,zinc:2}}]},
+{id:'veg',q:'野菜(きのこ・海藻も含む)を食べるのは、1日に何回くらいですか',o:[{t:'毎食'},{t:'1日1〜2回',p:{fiber:1,folate:1,vitc:1,mg:1,potassium:1}},{t:'食べない日が多い',p:{fiber:3,folate:2,vitc:2,mg:2,potassium:2}}]},
+{id:'fruit',q:'果物を食べるのは、1週間に何日くらいですか',o:[{t:'ほぼ毎日'},{t:'週に2〜4日',p:{vitc:1}},{t:'ほとんど食べない',p:{vitc:2,potassium:1}}]},
+{id:'dairy',q:'牛乳・ヨーグルト・チーズを、1日1回はとっていますか',o:[{t:'ほぼ毎日'},{t:'週に数回',p:{calcium:1}},{t:'ほとんどとらない',p:{calcium:3}}]},
+{id:'eatout',q:'外食・お弁当・お惣菜・カップ麺の食事は、1週間に何回くらいですか',o:[{t:'ほとんどない'},{t:'3〜6回',p:{salt:1,fiber:1,potassium:1}},{t:'7回以上(ほぼ毎日)',p:{salt:2,fiber:1,potassium:1,vitc:1,mg:1}}]},
+{id:'sun',q:'昼間に外へ出て、日に当たる時間は1日どのくらいですか',o:[{t:'30分以上'},{t:'10〜30分',p:{vitd:1}},{t:'ほとんど外に出ない',p:{vitd:2}}]},
+{id:'drink',q:'ジュース・甘いコーヒー・炭酸飲料など、甘い飲み物は1日にどのくらい飲みますか',o:[{t:'ほとんど飲まない'},{t:'1本(杯)くらい',p:{drink:1}},{t:'2本(杯)以上',p:{drink:2}}]},
+{id:'snack',q:'おやつ(お菓子・菓子パンなど)を食べるのは、1日に何回くらいですか',o:[{t:'ほとんど食べない'},{t:'1回くらい'},{t:'2回以上',p:{snack:2}}]}
+];
+const N={
+vitd:{n:'ビタミンD',why:'カルシウムが体で使われるのを助ける栄養。食べ物からとりにくく、日に当たる時間が短いと少なくなりがちです。',base:'目安量 9.0μg/日(男女とも)',foods:['鮭・さんま・いわし','さば缶・いわし缶','きくらげ・干ししいたけ','卵の黄身'],tip:'週に2〜3回、魚の日をつくってみてください。缶詰なら手軽です。',supp:'ビタミンDのサプリ',caution:'とりすぎに注意が要る栄養です。表示の量を守り、ほかのサプリと重ならないようにしてください。'},
+iron:{n:'鉄',why:'血をつくる材料になる栄養。月経のある人は特に足りなくなりやすいです。',base:{f:'推奨量 月経あり10.0〜10.5mg/日・月経なし6.0mg/日',m:'推奨量 7.0〜7.5mg/日'},foods:['赤身の肉・レバー','あさり・しじみ','小松菜・ほうれん草','納豆・厚揚げ'],tip:'ビタミンCの多い野菜や果物と一緒にとると、体に取りこまれやすくなります。',supp:'鉄のサプリ',caution:'鉄のサプリはとりすぎると体に負担がかかることがあります。貧血が気になるときは、まず病院で検査を。',ironRule:1},
+calcium:{n:'カルシウム',why:'骨や歯の材料。日本人の多くが足りていないといわれる栄養です。',base:{f:'推奨量 650mg/日',m:'推奨量 750〜800mg/日'},foods:['牛乳・ヨーグルト・チーズ','しらす・ししゃも','木綿豆腐・厚揚げ','小松菜・チンゲン菜'],tip:'1日1回は、乳製品か小魚を。',supp:'カルシウムのサプリ',caution:'サプリでのとりすぎに注意。腎臓の病気がある人、薬を飲んでいる人は医師に相談してください。'},
+fiber:{n:'食物繊維',why:'野菜・豆・海藻・きのこに多い栄養。外食や朝ごはん抜きが続くと少なくなりがちです。',base:{f:'目標量 18g以上/日',m:'目標量 20〜22g以上/日'},foods:['ごぼう・ブロッコリー・きのこ','納豆・大豆・おから','わかめ・ひじき','玄米・麦ごはん・オートミール'],tip:'白いごはんに麦を混ぜる、汁物に野菜ときのこを足す、から始めてみてください。',supp:'食物繊維(イヌリンなど)の食品',caution:'急にたくさんとると、おなかがはることがあります。少しずつ。',seiko:'fiber'},
+protein:{n:'たんぱく質',why:'筋肉・肌・髪など、体をつくる材料になる栄養です。',base:{f:'推奨量 50g/日',m:'推奨量 65g/日'},foods:['卵','豆腐・納豆・豆乳','魚・鶏むね肉','ヨーグルト'],tip:'毎食、手のひら1枚分のおかずを目安にすると足りやすくなります。',supp:'プロテイン(大豆・乳)',caution:'腎臓の病気がある人は医師に相談してください。',seiko:'protein'},
+folate:{n:'葉酸',why:'赤ちゃんの成長にも大切な栄養。緑の野菜に多く含まれます。',base:'推奨量 240μg/日(妊娠中期・後期はさらに240μg)',foods:['ほうれん草・ブロッコリー','枝豆・アスパラ','納豆','いちご'],tip:'緑の野菜を1日1回。',supp:'葉酸のサプリ',caution:'妊娠を考えている人・妊娠中の人は、医師・薬剤師に相談しながら選んでください。'},
+vitc:{n:'ビタミンC',why:'野菜・果物に多い栄養。体の中にためておけないので、毎日少しずつとりたい栄養です。',base:'推奨量 100mg/日(男女とも)',foods:['ブロッコリー・ピーマン','キャベツ','キウイ・いちご・みかん','じゃがいも'],tip:'果物を1日1回。熱に弱いので、生や短い加熱で。',supp:'ビタミンCのサプリ',caution:'サプリは表示の量を守ってください。'},
+mg:{n:'マグネシウム',why:'骨や体の働きに関わるミネラル。加工食品が多いと少なくなりがちです。',base:{f:'推奨量 290mg/日(30〜49歳)',m:'推奨量 380mg/日(30〜49歳)'},foods:['大豆・納豆・豆腐','ナッツ・ごま','海藻・ほうれん草','玄米'],tip:'おやつを少しナッツに替えてみる、も一つの方法です。',supp:'マグネシウムのサプリ',caution:'サプリでとりすぎると、おなかがゆるくなることがあります。腎臓の病気がある人は医師に相談を。'},
+zinc:{n:'亜鉛',why:'体の新しい細胞づくりに関わるミネラルです。',base:{f:'推奨量 8.0mg/日(30〜49歳)',m:'推奨量 9.5mg/日(30〜49歳)'},foods:['牡蠣','牛肉・豚レバー','卵・チーズ','納豆・ごま'],tip:'肉・魚・卵・大豆のどれかを毎食。',supp:'亜鉛のサプリ',caution:'サプリを長くとりすぎると体に負担がかかります。表示の量を守ってください。'},
+vitb1:{n:'ビタミンB1',why:'ごはんやパンをエネルギーに変えるときに使われる栄養です。',base:{f:'推奨量 0.9mg/日(30〜49歳)',m:'推奨量 1.2mg/日(30〜49歳)'},foods:['豚肉','玄米・胚芽米','大豆・枝豆','うなぎ'],tip:'朝ごはんを食べる日を増やし、豚肉や豆を。',supp:'ビタミンB群のサプリ',caution:'サプリは表示の量を守ってください。'},
+potassium:{n:'カリウム',why:'野菜・果物・いもに多いミネラル。塩分の多い食事のときに意識したい栄養です。',base:{f:'目標量 2,600mg以上/日',m:'目標量 3,000mg以上/日'},foods:['ほうれん草・かぼちゃ','バナナ・キウイ','いも類','海藻・豆'],tip:'外食の日は、野菜の小鉢や果物を足してみてください。',supp:null,caution:'腎臓の病気がある人は、とりすぎに注意が必要なことがあります。医師に相談を。'}
+};
+
+const SAFE={
+med:'病院の薬を飲んでいる人・通院中の人は、サプリを始める前に必ず医師か薬剤師に相談してください。飲み合わせに注意が必要なものがあります。',
+preg:'妊娠中・授乳中・妊娠を考えている人は、サプリを使う前に医師・薬剤師に相談してください。とりすぎに注意が必要な栄養があります。',
+teen:'10代は成長期です。食事のことは保護者や学校の先生、医師に相談してください。このページではサプリや商品は紹介していません。'};
+
+const SEIKO_END=new Date('2027-01-01T00:00:00+09:00');
+const ellagicOn=()=>new Date()<SEIKO_END;
+const prTag=(lim)=>`<div class="tags"><span class="pr">PR</span><span>提携メーカー:有限会社セイコー</span>${lim?'<span class="lim">在庫限り</span>':''}</div>`;
+const seikoCards={
+fiber:(flags)=>{
+ if(flags.preg)return '<div class="plain">妊娠中・授乳中の方に向けた商品は、いまは紹介していません。食べ物からとるのがおすすめです。</div>';
+ let h='';
+ if(ellagicOn())h+=`<div class="prod">${prTag(1)}<div class="pname">菊芋のおかげ+エラグ酸</div><div>菊芋エキス末と、水溶性食物繊維のイヌリンを使った粒タイプ。180粒入り、1日6粒が目安です。</div><div class="row"><div class="price">2,138円(税込) <s>7,128円</s></div><a class="btn" href="https://seiko-pocket.com/?pid=189406930" target="_blank" rel="noopener">SeikoPocketで見る</a></div><p class="small">賞味期限2026年12月のため特別価格です。未成年、妊娠中・授乳中の方向けには作られていません。病気の方、薬を飲んでいる方は医師・薬剤師にご相談ください。</p></div>`;
+ h+=`<div class="prod">${ellagicOn()?'<div class="tags"><span class="pr">PR</span><span>定番タイプ</span></div>':prTag()}<div class="row"><div class="pname">菊芋のおかげ(粒)</div><div class="price">3,888円(税込)</div></div><div class="row"><span class="small">菊芋粉末・イヌリンを使った粒タイプ。未成年、妊娠中・授乳中の方向けではありません。</span><a class="btn ghost" href="https://seiko-pocket.com/?pid=189406652" target="_blank" rel="noopener">見る</a></div></div>`;
+ return h;},
+protein:()=>`<div class="prod">${prTag()}<div class="pname">国産有機まるごと大豆プロテイン</div><div>国産の有機大豆を使った植物性プロテイン。1杯20gでたんぱく質5.8g。乳・卵を使っていません。プレーンと深煎り黒豆の2種類。</div><div class="row"><div class="price">2,916円(税込)</div><div class="row" style="gap:8px"><a class="btn" href="https://seiko-pocket.com/?pid=179721199" target="_blank" rel="noopener">プレーン</a><a class="btn" href="https://seiko-pocket.com/?pid=179721375" target="_blank" rel="noopener">深煎り黒豆</a></div></div><p class="small">大豆を使っています。アレルギーのある方は原材料をご確認ください。</p></div>`
+};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let i=0,ans={};
+const $=id=>document.getElementById(id);
+const visible=()=>Q.filter(q=>!q.show||q.show(ans));
+
+function show(id){for(const s of ['start','theme','quiz','result'])$(s).hidden=s!==id;window.scrollTo(0,0)}
+
+function renderQ(){
+ const vs=visible(),q=vs[i];
+ $('qno').textContent=`質問 ${i+1} / ${vs.length}(あと${vs.length-i-1}問)`;
+ $('barI').style.width=(i/vs.length*100)+'%';
+ $('qtext').innerHTML=esc(q.q)+(q.note?`<span style="display:block;font-size:.8em;font-weight:500;color:var(--sub)">${esc(q.note)}</span>`:'');
+ $('qhint').hidden=!q.many;
+ $('next').hidden=!q.many;
+ const cur=ans[q.id];
+ $('opts').innerHTML=q.o.map((o,k)=>{
+  const on=q.many?(Array.isArray(cur)&&cur.includes(k)):cur===k;
+  return `<button type="button" class="opt" data-k="${k}" aria-pressed="${on}">${o.t}</button>`}).join('');
+ $('next').disabled=q.many&&!(Array.isArray(cur)&&cur.length);
+}
+
+$('opts').addEventListener('click',e=>{
+ const b=e.target.closest('.opt');if(!b)return;
+ const q=visible()[i],k=+b.dataset.k;
+ if(q.many){
+  let cur=Array.isArray(ans[q.id])?ans[q.id]:[];
+  if(q.o[k].none)cur=cur.includes(k)?[]:[k];
+  else{cur=cur.filter(x=>!q.o[x].none);cur=cur.includes(k)?cur.filter(x=>x!==k):[...cur,k]}
+  ans[q.id]=cur;renderQ();
+ }else{ans[q.id]=k;step(1)}
+});
+$('next').addEventListener('click',()=>step(1));
+$('back').addEventListener('click',()=>{if(i===0)show('start');else step(-1)});
+$('go').addEventListener('click',()=>{i=0;ans={};show('quiz');renderQ()});
+
+function step(d){
+ // 男性に変えたら、前の「あてはまるもの」の答えは消す
+ if(ans.sex===1||ans.age>=3)delete ans.life;
+ if(ans.age<3)delete ans.amount;
+ i+=d;
+ if(i>=visible().length){renderResult();return}
+ renderQ();
+}
+
+function score(){
+ const s={},flags={};
+ for(const q of visible()){
+  const a=ans[q.id];const ks=Array.isArray(a)?a:(a===undefined?[]:[a]);
+  for(const k of ks){const o=q.o[k];
+   if(o.p)for(const n in o.p)s[n]=(s[n]||0)+o.p[n];
+   if(o.f)flags[o.f]=1;}
+ }
+ if(ans.age===0)flags.teen=1;
+ flags.male=ans.sex===1;
+ flags.senior=ans.age>=4;
+ return {s,flags};
+}
+
+const esc_unused=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function nutrientSec(key,v,flags,label){
+ const n=N[key];
+ let base=typeof n.base==='string'?n.base:(flags.male?n.base.m:n.base.f);
+ if(key==='protein'&&flags.senior)base=flags.male?'推奨量 60g/日(65歳以上)':'推奨量 50g/日(65歳以上)';
+ let right='';
+ if(flags.teen){right='<div class="plain">10代の方には、サプリや商品の紹介はしていません。食べ物から少しずつ、を大事にしてください。</div>';}
+ else{
+  const ironNoSupp=n.ironRule&&(flags.male||!flags.mens);
+  let body='';
+  if(n.seiko&&seikoCards[n.seiko])body=seikoCards[n.seiko](flags);
+  else if(!n.supp)body='<div class="plain">この栄養は、サプリではなく食べ物からとるのがおすすめです。</div>';
+  else if(ironNoSupp)body='<div class="plain">月経のない方・男性は、医師に言われた場合のほかは、鉄のサプリはおすすめしていません。食べ物からとるのがおすすめです。</div>';
+  else body=`<div class="plain">${esc(n.supp)}という選択肢もあります。提携メーカーの商品は準備中です。</div>`;
+  right=`<div><h3>食事でとりきれないときは</h3>${body}<p class="small" style="margin-top:8px">${esc(n.caution)}</p></div>`;
+ }
+ return `<div class="sec"><div class="hd"><h2>${label?label+' ':''}${esc(n.n)}</h2><span>チェックの点数 ${v}点</span></div><div class="bd">
+ <div><p>${esc(n.why)}</p><h3>まずは食べ物で</h3><div class="chips">${n.foods.map(f=>`<span>${esc(f)}</span>`).join('')}</div><p>${esc(n.tip)}</p><p class="base">国の目安:${esc(base)}<br>※目安の値は年代によって少し変わります</p></div>
+ ${right}</div></div>`;
+}
+
+function renderResult(){
+ const {s,flags}=score();
+ const keys=Object.keys(N).filter(k=>s[k]).sort((a,b)=>s[b]-s[a]);
+ const top=keys.filter(k=>s[k]>=3).slice(0,3);
+ let h='<div class="sub">チェックの結果</div>';
+ const notes=[];
+ if(flags.teen)notes.push(SAFE.teen);
+ if(flags.med)notes.push(SAFE.med);
+ if(flags.preg)notes.push(SAFE.preg);
+ const noteH=notes.map(t=>`<div class="notice"><b>はじめに:</b>${esc(t)}</div>`).join('');
+ if(top.length){
+  const names=top.map(k=>N[k].n);
+  const joined=names.join('・');
+  h+=`<h1>あなたの食生活では、<br>${esc(joined)}がとりにくくなっていそうです</h1>
+  <p>答えてもらった食生活を、国の「日本人の食事摂取基準(2025年版)」の目安とくらべました。まずは食べ物から、足りない分をおぎなう方法を見てみましょう。</p>`+noteH;
+  h+=top.map(k=>nutrientSec(k,s[k],flags)).join('');
+ }else{
+  h+=`<h1>いまの食生活は、<br>バランスがよさそうです</h1><p>答えてもらった食生活では、目立ってとりにくい栄養は見つかりませんでした。この調子を続けてください。</p>`+noteH;
+  if(keys.length)h+=nutrientSec(keys[0],s[keys[0]],flags,'もう一歩:');
+ }
+ if((s.salt||0)>=2)h+=`<div class="sec"><div class="hd"><h2>塩分(とりすぎに気をつけたいもの)</h2><span>外食やお弁当が多い、と答えた人に</span></div><div class="bd"><div><div class="chips"><span>汁物は1日1杯に</span><span>麺類の汁は残す</span><span>しょうゆは「かける」より「つける」</span></div><p>だしをきかせると、薄味でもおいしく食べられます。</p><p class="base">国の目安:食塩相当量 ${flags.male?'7.5g未満/日':'6.5g未満/日'}</p><p class="small">高血圧などで治療中の人は、医師の指示に従ってください。</p></div></div></div>`;
+ if((s.drink||0)>=1){
+  h+=`<div class="sec"><div class="hd"><h2>飲み物の見直し</h2><span>甘い飲み物を毎日飲む、と答えた人に</span></div><div class="bd"><div><h3>まずは1本だけ置きかえる</h3><p>ジュースや加糖のコーヒーを毎日飲んでいるなら、そのうち1本を水かお茶にするだけでも、砂糖はかなり減らせます。家で淹れるお茶は、置きかえの続けやすい選択肢です。</p></div>`;
+  if(!flags.teen)h+=`<div><h3>提携メーカーのお茶</h3><div class="prod">${prTag()}<div class="row"><div><div class="pname">有機知覧茶(深蒸し)</div><span class="small">100g</span></div><div class="price">1,620円(税込)</div></div><div class="row"><div><div class="pname">有機霧島茶(光輝く葉)</div><span class="small">70g</span></div><div class="price">1,620円(税込)</div></div><div class="plain">販売ページ準備中(SeikoPocketに掲載後にリンクします)</div><p class="small">お茶にもカフェインが含まれます。妊娠中の方は量に気をつけてください。</p></div></div>`;
+  h+='</div></div>';
+ }
+ if((s.snack||0)>=2){
+  h+=`<div class="sec"><div class="hd"><h2>おやつの見直し</h2><span>おやつを1日2回以上食べる、と答えた人に</span></div><div class="bd"><div><h3>やめるより、量を決める</h3><p>甘いものを無理にやめると続きません。大袋のまま食べず、小分けのものを1回1つと決めて、お茶と一緒にゆっくり食べるのがおすすめです。ナッツやヨーグルト、果物も選択肢に。</p></div>`;
+  if(!flags.teen)h+=`<div><h3>提携メーカーのおやつ</h3><div class="prod">${prTag()}<div class="pname">抹茶の黒糖スイーツ</div><div>西表島・波照間島の黒糖に、八女の抹茶と緑茶を合わせた手づくりのお菓子。中は個別包装。無香料・無着色、ハラール・ヴィーガン認証。</div><div class="row"><div class="price">1ケース20袋 9,000円(税込)</div><a class="btn" href="https://seiko-pocket.com/?pid=193165830" target="_blank" rel="noopener">SeikoPocketで見る</a></div><p class="small">お菓子です。食べすぎにご注意ください。受注品のため、届くまで1週間ほどかかります。</p></div></div>`;
+  h+='</div></div>';
+ }
+ h+=`<div class="notice" style="margin-top:24px"><b>ご注意</b><br>この結果は食生活の傾向から出した目安で、病気の診断ではありません。体の不調が強いとき・続くときは、サプリより先に病院で相談してください。妊娠中の方、薬を飲んでいる方は、サプリを使う前に医師・薬剤師に相談してください。<br><span style="font-size:13px">「PR」と書いた商品は、紹介料・掲載料をいただいている商品です。</span></div>
+ <div class="nav"><button class="btn ghost" type="button" id="redo">はじめの画面にもどる</button></div>`;
+ $('result').innerHTML=h;
+ $('redo').addEventListener('click',()=>{i=0;ans={};show('start')});
+ show('result');
+}
+
+const startHash=()=>{if(location.hash==='#check'){i=0;ans={};show('quiz');renderQ()}};startHash();addEventListener('hashchange',startHash);
+}
+</script>
+<script>{const d=document.documentElement,b=document.getElementById('size');try{if(localStorage.getItem('tariteru-big')==='1'){d.classList.add('big');b.setAttribute('aria-pressed','true');b.textContent='文字をふつうに'}}catch(x){}
+b.addEventListener('click',()=>{const on=d.classList.toggle('big');b.setAttribute('aria-pressed',on);b.textContent=on?'文字をふつうに':'文字を大きく';try{localStorage.setItem('tariteru-big',on?'1':'0')}catch(x){}})}</script>
+</body>
+</html>
