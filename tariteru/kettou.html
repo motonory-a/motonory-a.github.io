@@ -2014,6 +2014,10 @@ html.big .talk-hero{flex-direction:column;align-items:stretch}html.big .talk-her
 .talklog .msg{white-space:pre-wrap}
 .talklog .msg.ai{margin-left:0!important;margin-right:0!important;max-width:100%!important}
 .talklog .msg.ai::before{content:"アイ先生";display:block;position:static;margin:0 0 6px;font-size:15px;font-weight:700;color:var(--g);background:none;border:0;width:auto;height:auto}
+.aiwrap{position:relative}
+.aiwrap .face{position:absolute;left:0;width:118px;height:118px;border-radius:16px;background:#f6f7f1;border:2px solid var(--gold-light);object-fit:cover;box-shadow:var(--shadow)}
+.talklog .msg.me{max-width:calc(100% - 132px)!important;margin-left:auto!important}
+html.big .aiwrap .face{width:110px;height:110px}
 </style>
 </head>
 <body>

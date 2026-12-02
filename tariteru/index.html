@@ -2014,6 +2014,10 @@ html.big .talk-hero{flex-direction:column;align-items:stretch}html.big .talk-her
 .talklog .msg{white-space:pre-wrap}
 .talklog .msg.ai{margin-left:0!important;margin-right:0!important;max-width:100%!important}
 .talklog .msg.ai::before{content:"アイ先生";display:block;position:static;margin:0 0 6px;font-size:15px;font-weight:700;color:var(--g);background:none;border:0;width:auto;height:auto}
+.aiwrap{position:relative}
+.aiwrap .face{position:absolute;left:0;width:118px;height:118px;border-radius:16px;background:#f6f7f1;border:2px solid var(--gold-light);object-fit:cover;box-shadow:var(--shadow)}
+.talklog .msg.me{max-width:calc(100% - 132px)!important;margin-left:auto!important}
+html.big .aiwrap .face{width:110px;height:110px}
 </style>
 </head>
 <body>
@@ -2256,7 +2260,13 @@ function renderResult(){
 
 const API='https://tariteru-talk.motonory.workers.dev/chat';
 let talk=[];
-const addMsg=(role,text)=>{const d=document.createElement('div');d.className='msg '+(role==='user'?'me':'ai');d.textContent=text;$('tlog').appendChild(d);d.scrollIntoView({block:'nearest'});return d};
+const FACE=k=>'img/ch/face/'+k+'.webp';
+const pickFace=s=>{s=s||'';if(/119|救急|すぐに?病院|すぐ受診/.test(s))return 'serious';if(/つら|辛|大変|心配|不安|痛|悲し|さみし|寂し|苦し/.test(s))return 'nod';if(/医師|主治医|薬剤師|お医者/.test(s))return 'serious';if(/一緒に|応援|がんば|できるところから/.test(s))return 'cheer';if(/いいですね|すばらしい|素晴らしい|すてき|素敵|えらい|ばっちり/.test(s))return 'smile';if(/なるほど|そうなんですね/.test(s))return 'wow';return 'normal'};
+const placeFace=w=>{const prev=w.previousElementSibling;const h=prev&&prev.classList.contains('me')?prev.offsetHeight:0;const gap=12;const img=w.querySelector('.face');img.style.top=(-(h+gap))+'px';w.style.paddingTop=Math.max(0,118-h-gap)+'px'};
+const setFace=(d,s,k)=>{const img=d.parentNode.querySelector('.face');if(!img)return;const f=k||pickFace(s);img.src=FACE(f);img.alt='アイ先生('+({nod:'うなずく顔',serious:'真剣な顔',cheer:'応援する顔',smile:'笑顔',wow:'なるほどという顔',think:'考えている顔',normal:'ふつうの顔'}[f]||'')+')'};
+const addMsg=(role,text)=>{const d=document.createElement('div');d.className='msg '+(role==='user'?'me':'ai');d.textContent=text;
+ if(role==='user'){$('tlog').appendChild(d)}else{const w=document.createElement('div');w.className='aiwrap';const img=document.createElement('img');img.className='face';img.width=120;img.height=120;w.appendChild(img);w.appendChild(d);$('tlog').appendChild(w);setFace(d,text,'think');placeFace(w)}
+ d.scrollIntoView({block:'nearest'});return d};
 function openTalk(){show('talk');}
 async function sendTalk(text){
  text=(text||'').trim();if(!text)return;
@@ -2264,11 +2274,11 @@ async function sendTalk(text){
  const wait=addMsg('assistant','ちょっと待ってくださいね…');$('tsend').disabled=true;
  try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:talk.slice(-10)})});
   const j=await r.json().catch(()=>({}));
-  if(r.ok&&j.reply){j.reply=j.reply.replace(/\*\*/g,'').replace(/^#+\s*/gm,'').replace(/饭/g,'飯').replace(/^\s*[-*]\s+/gm,'・');wait.textContent=j.reply;talk.push({role:'assistant',content:j.reply})}
-  else if(j.error==='limit'){wait.textContent='今日の相談の回数(20回)を使いきりました。また明日どうぞ。';talk.pop()}
-  else if(j.error==='not_ready'){wait.textContent='AI相談はただいま準備中です。もうしばらくお待ちください。';talk.pop()}
-  else{wait.textContent='うまくつながりませんでした。少し時間をおいて、もう一度お試しください。';talk.pop()}
- }catch(e){wait.textContent='うまくつながりませんでした。通信の状態を確かめて、もう一度お試しください。';talk.pop()}
+  if(r.ok&&j.reply){j.reply=j.reply.replace(/\*\*/g,'').replace(/^#+\s*/gm,'').replace(/饭/g,'飯').replace(/^\s*[-*]\s+/gm,'・');wait.textContent=j.reply;setFace(wait,j.reply);placeFace(wait.parentNode);talk.push({role:'assistant',content:j.reply})}
+  else if(j.error==='limit'){setFace(wait,'','nod');wait.textContent='今日の相談の回数(20回)を使いきりました。また明日どうぞ。';talk.pop()}
+  else if(j.error==='not_ready'){setFace(wait,'','nod');wait.textContent='AI相談はただいま準備中です。もうしばらくお待ちください。';talk.pop()}
+  else{setFace(wait,'','nod');wait.textContent='うまくつながりませんでした。少し時間をおいて、もう一度お試しください。';talk.pop()}
+ }catch(e){setFace(wait,'','nod');wait.textContent='うまくつながりませんでした。通信の状態を確かめて、もう一度お試しください。';talk.pop()}
  $('tsend').disabled=false;
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-talk]'))openTalk()});
