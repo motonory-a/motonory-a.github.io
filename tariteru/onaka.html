@@ -2081,6 +2081,12 @@ html.big .tile::after{font-size:14px}
 #start .worry-list .wt{grid-column:2;grid-row:1;word-break:normal!important}
 #start .worry-list .wp{grid-column:2;grid-row:2;font-size:20px}
 #start .worry-list a::after{grid-column:3;grid-row:1/3}
+/* キラーン(ボタン全般) */
+.ai-btn,[data-talk].btn,.btn.ghost,.btn.go,a.btn{position:relative;overflow:hidden}
+.ai-btn::before,[data-talk].btn::before,.btn.ghost::before,.btn.go::before,.prod a.btn::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out 1.2s infinite;pointer-events:none}
+.btn.ghost::before,.ai-btn::before{background:linear-gradient(100deg,transparent,rgba(230,207,152,.75),transparent)}
+@media (prefers-reduced-motion:reduce){.ai-btn::before,[data-talk].btn::before,.btn.ghost::before,.btn.go::before,.prod a.btn::before{display:none}}
+#back::before,#tback::before,#redo::before,.btn.noshine::before{content:none!important}
 </style>
 <link rel="icon" type="image/png" sizes="192x192" href="img/logo-192.png"><link rel="apple-touch-icon" href="img/logo-192.png">
 </head>
@@ -2107,7 +2113,7 @@ html.big .tile::after{font-size:14px}
 <h2>ほかの気になること</h2>
 <p class="tap-hint">👆 押すと、くわしいページが開きます</p>
 <div class="tiles"><a class="tile" href="ketsuatsu.html"><span>血圧が気になる方の 食べ物と飲み物</span><small>塩分のとり方・野菜や果物のとり方</small><i aria-hidden="true"></i></a><a class="tile" href="kettou.html"><span>血糖値が気になる方の 食べ方のコツ</span><small>食べる順番・甘い飲み物・食物繊維</small><i aria-hidden="true"></i></a><a class="tile" href="hone.html"><span>骨を丈夫にしたい方の 食べ物</span><small>カルシウム・ビタミンD・日光</small><i aria-hidden="true"></i></a><a class="tile" href="kinniku.html"><span>筋肉・体力が落ちてきた方の 食べ物</span><small>たんぱく質のとり方(フレイル予防)</small><i aria-hidden="true"></i></a><a class="tile" href="shokuyoku.html"><span>食が細くなった方の 食事の工夫</span><small>少ない量で栄養をとるコツ</small><i aria-hidden="true"></i></a></div>
-<a class="btn ghost" href="./">トップにもどる</a>
+<a class="btn ghost noshine" href="./">トップにもどる</a>
 </main>
 <footer>運営:<a href="https://ryuride.co.jp/">リュウライド株式会社</a><br>「PR」と書いた商品は、紹介料・掲載料をいただいている商品です<br>目安の値は、厚生労働省「<a href="https://www.mhlw.go.jp/stf/newpage_44138.html">日本人の食事摂取基準(2025年版)</a>」によります</footer><nav class="ctabar" aria-label="すぐに使う"><a class="cta-check shine" href="./#check"><span class="ci" aria-hidden="true">✓</span><span>食生活チェック<small>約2分・無料</small></span></a><a class="cta-talk" href="./#talk"><img src="img/ch/face/smile.webp" width="40" height="40" alt=""><span>アイ先生に<br>相談</span></a></nav>
 <script>{const d=document.documentElement,b=document.getElementById('size');try{if(localStorage.getItem('tariteru-big')==='1'){d.classList.add('big');b.setAttribute('aria-pressed','true');b.textContent='文字 もと'}}catch(x){}
