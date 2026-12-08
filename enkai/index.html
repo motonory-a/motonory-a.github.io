@@ -180,6 +180,8 @@ label.f input,label.f select{min-height:44px;border:1.5px solid var(--line);bord
 .seat .g{font-size:11px;color:var(--sub);display:block}
 .seat.empty{border-style:dashed;color:var(--sub);font-size:12px}
 .seat.m{border-left:4px solid var(--ai)}.seat.w{border-left:4px solid var(--shu)}
+body.picking .seat:not(.sel){border-color:var(--shu);border-style:dashed}body.picking .seat.empty{background:var(--shu2)}
+.seat.press{transform:scale(.95);background:var(--card)}
 .seat.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}.seat.sel .g{color:var(--bg);opacity:.75}
 .seat.over{outline:3px dashed var(--shu);outline-offset:1px}
 .bench{margin-top:18px;background:var(--card);border:1px dashed var(--sub);border-radius:16px;padding:12px}
@@ -520,8 +522,13 @@ function render(){
   $('#bench').innerHTML=b.map((pid,i)=>seatHTML(pid,'bench',i,M)).join('')+`<button class="seat empty" data-ref="bench:x" type="button">ここに外す</button>`;
   const ab=absentIds();$('#absN').textContent=ab.length;
   $('#absent').innerHTML=ab.map((pid,i)=>seatHTML(pid,'absent',i,M)).join('')+`<button class="seat empty" data-ref="absent:x" type="button">欠席にする</button>`;
-  counts();plist();bookRender();rulesRender();feeRender();save();
+  counts();sideLater();
 }
+let sideT=0,saveT=0;
+function sideLater(){cancelAnimationFrame(sideT);sideT=requestAnimationFrame(()=>setTimeout(()=>{plist();bookRender();rulesRender();feeRender();saveSoon()},0))}
+function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,300)}
+addEventListener('pagehide',()=>{clearTimeout(saveT);save()});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(saveT);save()}});
+function markSel(){document.body.classList.toggle('picking',!!sel);document.querySelectorAll('.seat.sel').forEach(x=>x.classList.remove('sel'));if(sel){const el=document.querySelector(`.seat[data-ref="${sel}"]`);if(el)el.classList.add('sel')}}
 function getRef(ref){const[t,i]=ref.split(':');if(t==='bench')return i==='x'?null:benchIds()[+i]||null;if(t==='absent')return i==='x'?null:absentIds()[+i]||null;const T=S.tables.find(x=>x.id===t);return T?T.seats[+i]:null}
 function setRef(ref,pid){const[t,i]=ref.split(':');if(t==='bench'||t==='absent')return;const T=S.tables.find(x=>x.id===t);if(T)T.seats[+i]=pid}
 function move(a,b){
@@ -537,8 +544,8 @@ function move(a,b){
 function dock(p){const d=$('#dock');if(p){d.classList.add('on');$('#dockT').innerHTML=`<b style="color:inherit">${esc(p.name)}</b> さんを選択中<br>移す先をタップ`;$('#dockUndo').textContent='やめる';$('#dockPdf').hidden=true}else{d.classList.remove('on');$('#dockT').innerHTML='席をタップで選んで入れ替え。<b>長押し</b>で引っぱって移動';$('#dockUndo').textContent='戻す';$('#dockPdf').hidden=false}}
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
 function onTap(ref){
-  if(sel){const s=sel;sel=null;dock(null);if(s!==ref)move(s,ref);else render();$('#tip').innerHTML='名前をタップ → 移したい席をタップで入れ替え。スマホは<b>長押し</b>でそのまま引っぱって移動、パソコンはドラッグでも動かせます。';return}
-  if(!getRef(ref))return;sel=ref;buzz();render();
+  if(sel){const s=sel;sel=null;dock(null);if(s!==ref)move(s,ref);else markSel();$('#tip').innerHTML='名前をタップ → 移したい席をタップで入れ替え。スマホは<b>長押し</b>でそのまま引っぱって移動、パソコンはドラッグでも動かせます。';return}
+  if(!getRef(ref))return;sel=ref;buzz();markSel();
   const p=pmap()[getRef(ref)];$('#tip').innerHTML=`<b>${esc(p.name)}</b> さんを選択中。移したい席(空席・別の人・「ここに外す」)をタップ`;dock(p);
 }
 
@@ -605,15 +612,20 @@ let noClick=0;
 document.addEventListener('click',e=>{if(Date.now()<noClick)return;const s=e.target.closest('.seat');if(s)onTap(s.dataset.ref)});
 /* スマホ:長押しで引っぱる */
 let T0=null,ghost=null,tgt=null,raf=0,lastY=0;
-document.addEventListener('touchstart',e=>{const s=e.target.closest('.seat');if(!s||e.touches.length>1||!getRef(s.dataset.ref))return;const t=e.touches[0];
-  T0={ref:s.dataset.ref,x:t.clientX,y:t.clientY,timer:setTimeout(()=>startDrag(s,t.clientX,t.clientY),300)}},{passive:true});
-function startDrag(s,x,y){if(!T0)return;T0.on=true;buzz();sel=null;dock(null);const p=pmap()[getRef(T0.ref)];
+const HOLD=380,SLOP=12;
+document.addEventListener('touchstart',e=>{const s=e.target.closest('.seat');if(!s||e.touches.length>1)return;const t=e.touches[0];
+  T0={ref:s.dataset.ref,el:s,x:t.clientX,y:t.clientY,moved:false,timer:getRef(s.dataset.ref)?setTimeout(()=>startDrag(s,T0.x,T0.y),HOLD):0};s.classList.add('press')},{passive:true});
+function startDrag(s,x,y){if(!T0)return;T0.on=true;buzz();sel=null;dock(null);markSel();s.classList.remove('press');const p=pmap()[getRef(T0.ref)];
   ghost=document.createElement('div');ghost.className='ghost';ghost.textContent=p?p.name:'';document.body.appendChild(ghost);document.body.classList.add('dragging');s.style.opacity='.35';posG(x,y);scrollLoop()}
 function posG(x,y){lastY=y;ghost.style.left=x+'px';ghost.style.top=y+'px';const el=document.elementFromPoint(x,y);const n=el&&el.closest('.seat');if(n!==tgt){tgt&&tgt.classList.remove('over');tgt=n;tgt&&tgt.classList.add('over')}}
 function scrollLoop(){if(!ghost)return;const h=innerHeight,v=lastY<90?-(90-lastY)/4:lastY>h-120?(lastY-(h-120))/4:0;if(v)scrollBy(0,v);raf=requestAnimationFrame(scrollLoop)}
-document.addEventListener('touchmove',e=>{if(!T0)return;const t=e.touches[0];if(!T0.on){if(Math.hypot(t.clientX-T0.x,t.clientY-T0.y)>10){clearTimeout(T0.timer);T0=null}return}e.preventDefault();posG(t.clientX,t.clientY)},{passive:false});
-function endDrag(drop){if(!T0)return;clearTimeout(T0.timer);if(T0.on){noClick=Date.now()+450;cancelAnimationFrame(raf);ghost&&ghost.remove();ghost=null;document.body.classList.remove('dragging');const r=T0.ref,d=tgt&&tgt.dataset.ref;tgt&&tgt.classList.remove('over');tgt=null;T0=null;if(drop&&d&&d!==r){move(r,d);buzz()}else render()}else T0=null}
-document.addEventListener('touchend',()=>endDrag(true));document.addEventListener('touchcancel',()=>endDrag(false));
+const onMove=e=>{if(!T0)return;const t=e.touches[0];if(!T0.on){if(Math.hypot(t.clientX-T0.x,t.clientY-T0.y)>SLOP){clearTimeout(T0.timer);T0.el.classList.remove('press');T0=null}return}if(e.cancelable)e.preventDefault();T0.moved=true;posG(t.clientX,t.clientY)};
+['#tables','#bench','#absent'].forEach(q=>$(q).addEventListener('touchmove',onMove,{passive:false}));
+function endDrag(drop){if(!T0)return;clearTimeout(T0.timer);const z=T0;T0=null;z.el.classList.remove('press');
+  if(z.on){noClick=Date.now()+400;cancelAnimationFrame(raf);ghost&&ghost.remove();ghost=null;document.body.classList.remove('dragging');z.el.style.opacity='';const d=tgt&&tgt.dataset.ref;tgt&&tgt.classList.remove('over');tgt=null;
+    if(drop&&d&&d!==z.ref){move(z.ref,d);buzz()}else if(drop&&!z.moved){onTap(z.ref)}return}
+  if(drop){noClick=Date.now()+400;onTap(z.ref)}}
+document.addEventListener('touchend',e=>{if(T0&&e.cancelable&&!T0.on)e.preventDefault();endDrag(true)},{passive:false});document.addEventListener('touchcancel',()=>endDrag(false));
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.seat'))e.preventDefault()});
 let dragRef=null;
 document.addEventListener('dragstart',e=>{const s=e.target.closest('.seat');if(!s)return;dragRef=s.dataset.ref;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragRef)}catch(x){}});
