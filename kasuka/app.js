@@ -118,7 +118,7 @@
       <div class="d-meta">${lvHtml(s)}</div>
       <p class="d-help">度合いは編集部の目安です。座標は概略位置を含みます。</p>
       <section class="d-sec"><h3>${isIrei(s) ? 'この地の記憶' : fu ? '福を招く言い伝え' : '伝わる物語'} <span class="lbl">${esc(s.truth)}</span></h3>
-        <div class="fog ${story.length > 90 ? 'veiled' : ''}"><p class="d-story">${esc(story)}</p><button class="btn-link fog-btn" type="button">霧を晴らして読む</button></div>
+        <p class="d-story">${esc(story)}</p>
         <p class="d-help">伝承の紹介です。超常現象を確認したものではありません。</p></section>
       ${s.history ? `<section class="d-sec"><h3>この土地の歴史</h3><p class="d-hist">${esc(s.history)}</p>
         ${s.sources && s.sources.length ? `<p class="d-src">資料:${s.sources.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(host(u))} ↗</a>`).join('')}</p>` : ''}</section>` : (s.sources && s.sources.length ? `<p class="d-src">資料:${s.sources.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(host(u))} ↗</a>`).join('')}</p>` : '')}
