@@ -54,6 +54,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .drop{border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--sub);font-size:14px;margin-bottom:10px}
 .drop.on{border-color:var(--shu);background:var(--shu2)}
 textarea{width:100%;min-height:120px;border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:16px;background:var(--bg);resize:vertical}
+.add{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto;gap:6px;margin-top:10px}
+.add input,.add select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;color:var(--ink)}
+@media(max-width:480px){.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .hint{font-size:13px;color:var(--sub);margin:6px 0 0}
 .count{font-weight:700;color:var(--shu)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-bottom:12px}
@@ -76,7 +79,14 @@ label.f input,label.f select{min-height:44px;border:1.5px solid var(--line);bord
       </div>
     </div>
     <textarea id="names" placeholder="1行に1人。「名前,所属,性別」の順でカンマ区切りもOK&#10;例)山田太郎,営業部,男"></textarea>
-    <p class="hint">列の見出しに「名前・所属(部署/チーム)・性別」があれば自動で読み分けます。参加者 <span class="count" id="cnt">0</span> 人</p>
+    <div style="font-size:14px;color:var(--sub);margin-top:12px">手打ちで1人ずつ追加(チーム分けの後でも空席に入ります)</div>
+    <div class="add" style="margin-top:4px" id="addForm">
+      <input id="aName" placeholder="名前" aria-label="名前" enterkeyhint="done">
+      <input id="aGroup" placeholder="所属(なくてもOK)" aria-label="所属">
+      <select id="aGen" aria-label="性別"><option value="">性別</option><option value="男">男</option><option value="女">女</option></select>
+      <button class="btn pri" id="aBtn" type="button">追加</button>
+    </div>
+    <p class="hint">列の見出しに「名前・所属(部署/チーム)・性別」があれば自動で読み分けます。参加者 <span class="count" id="cnt">0</span> 人<span id="absCnt"></span></p>
   </div>
   <div class="panel">
     <h2><span class="num">2</span>チーム分けの決め方</h2>
@@ -125,6 +135,7 @@ label.f input,label.f select{min-height:44px;border:1.5px solid var(--line);bord
 .bench{margin-top:18px;background:var(--card);border:1px dashed var(--sub);border-radius:16px;padding:12px}
 .bench h3{font-size:17px;margin-bottom:8px}
 .bench .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;min-height:48px}
+.bench.absent{border-color:var(--line);background:transparent}.absent .seat:not(.empty){opacity:.6;text-decoration:line-through}
 .empty-state{padding:40px 16px;text-align:center;color:var(--sub);border:2px dashed var(--line);border-radius:16px}
 .out{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;align-items:center}
 .msg{font-size:14px;color:var(--sub)}
@@ -156,6 +167,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
   <div class="legend" style="margin-bottom:12px"><span><i style="background:var(--ai)"></i>男性</span><span><i style="background:var(--shu)"></i>女性</span><span>卓の名前はタップで書き換えられます</span></div>
   <div id="tables" class="tables"></div>
   <div class="bench" id="benchBox"><h3>席が決まっていない人 <span class="count" id="benchCnt">0</span></h3><div class="list" id="bench"></div></div>
+  <div class="bench absent" id="absBox"><h3>欠席 <span class="count" id="absN">0</span></h3><p class="hint" style="margin:-4px 0 8px">名前をタップしてから「欠席にする」をタップ。戻すときは欠席の名前を選んで席をタップ</p><div class="list" id="absent"></div></div>
   <div class="out">
     <button class="btn pri" id="pdfBtn" type="button">PDFで保存(印刷用)</button>
     <button class="btn" id="csvBtn" type="button">名簿をCSVで保存</button>
@@ -200,7 +212,7 @@ const SAMPLE=`名前,所属,性別
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,raw:$('#names').value,t:$('#evTitle').value,d:$('#evDate').value,cap:$('#cap').value,tc:$('#tcount').value,nm:$('#naming').value,gb:$('#gbal').checked}))}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;S={people:o.people||[],tables:o.tables||[],mode:o.mode||'mix',shape:o.shape||'round'};$('#names').value=o.raw||'';$('#evTitle').value=o.t||'';$('#evDate').value=o.d||'';if(o.cap)$('#cap').value=o.cap;$('#tcount').value=o.tc||'';if(o.nm)$('#naming').value=o.nm;$('#gbal').checked=o.gb!==false;$('#shape').value=S.shape;setMode(S.mode)}catch(e){}}
-function snap(){hist.push(JSON.stringify(S.tables));if(hist.length>40)hist.shift()}
+function snap(){hist.push(JSON.stringify({t:S.tables,a:absentIds()}));if(hist.length>40)hist.shift()}
 
 /* ---- 取り込み ---- */
 const NAMEK=/^(名前|氏名|なまえ|name|お名前|参加者)$/i, GROUPK=/(所属|部署|部門|チーム|グループ|会社|課|group|team|dept)/i, GENK=/(性別|gender|sex)/i;
@@ -215,7 +227,18 @@ function parseRows(rows){
 }
 function normG(v){v=String(v||'').trim();if(/^(男|男性|m|male|♂)/i.test(v))return'm';if(/^(女|女性|f|w|female|♀)/i.test(v))return'w';return''}
 function textToRows(t){return t.split(/\r?\n/).map(l=>l.split(/\t|,|、|，/))}
-function fromText(){S.people=parseRows(textToRows($('#names').value));$('#cnt').textContent=S.people.length}
+function fromText(){
+  const old=[...S.people],np=parseRows(textToRows($('#names').value));
+  np.forEach(p=>{let i=old.findIndex(o=>o.name===p.name&&o.group===p.group);if(i<0)i=old.findIndex(o=>o.name===p.name);if(i>=0){p.id=old[i].id;p.absent=old[i].absent;old.splice(i,1)}});
+  S.people=np;const ids=new Set(np.map(p=>p.id));S.tables.forEach(t=>t.seats=t.seats.map(x=>ids.has(x)?x:null));counts()}
+function counts(){const a=S.people.filter(p=>p.absent).length;$('#cnt').textContent=S.people.length-a;$('#absCnt').textContent=a?`(欠席 ${a}人)`:''}
+function addOne(){const n=$('#aName').value.trim();if(!n){$('#aName').focus();return}
+  const line=[n,$('#aGroup').value.trim(),$('#aGen').value].join(',').replace(/,+$/,'');
+  const ta=$('#names');ta.value=(ta.value.trim()?ta.value.replace(/\s*$/,'')+'\n':'')+line;fromText();
+  const p=[...S.people].reverse().find(x=>x.name===n);
+  if(p&&S.tables.length){snap();const t=S.tables.map(t=>({t,f:t.seats.filter(Boolean).length})).sort((a,b)=>a.f-b.f).find(x=>x.t.seats.includes(null));if(t)t.t.seats[t.t.seats.indexOf(null)]=p.id}
+  render();$('#aName').value='';$('#aGroup').value='';$('#aGen').value='';$('#aName').focus();
+  const where=p&&S.tables.find(t=>t.seats.includes(p.id));flash(`${n} さんを追加しました`+(where?`(${where.name}の空席へ)`:S.tables.length?'(空席がないので「席が決まっていない人」へ)':''))}
 function rowsToText(rows){return rows.map(r=>r.map(c=>String(c??'').trim()).join(',')).filter(l=>l.replace(/,/g,'')).join('\n')}
 async function readFile(f){
   try{
@@ -237,7 +260,7 @@ async function readFile(f){
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function tname(i){return $('#naming').value==='num'?`${i+1}卓`:(i<26?String.fromCharCode(65+i):'Z'+(i-25))+'卓'}
 function go(){
-  fromText();const P=S.people;if(!P.length){S.tables=[];render();return}
+  fromText();const P=S.people.filter(p=>!p.absent);if(!P.length){S.tables=[];render();return}
   snap();
   const cap=Math.max(2,Math.min(20,+$('#cap').value||6));
   const tc=Math.max(1,Math.min(40,+$('#tcount').value||Math.ceil(P.length/cap)));
@@ -296,22 +319,26 @@ function tableHTML(t,M,forPdf){
   }
   return`<div class="tbl"><div class="tname">${forPdf?`<h3 style="font-size:20px">${esc(t.name)}</h3>`:`<input value="${esc(t.name)}" data-tid="${t.id}" aria-label="卓の名前">`}<small>${filled}/${n}人</small></div>${body}</div>`;
 }
-function benchIds(){const used=new Set(S.tables.flatMap(t=>t.seats).filter(Boolean));return S.people.filter(p=>!used.has(p.id)).map(p=>p.id)}
+function benchIds(){const used=new Set(S.tables.flatMap(t=>t.seats).filter(Boolean));return S.people.filter(p=>!used.has(p.id)&&!p.absent).map(p=>p.id)}
+function absentIds(){return S.people.filter(p=>p.absent).map(p=>p.id)}
 function render(){
   const M=pmap();
   $('#tables').innerHTML=S.tables.length?S.tables.map(t=>tableHTML(t,M)).join(''):`<div class="empty-state" style="grid-column:1/-1">参加者を入れて「チーム分けする」を押すと、ここに座席が並びます</div>`;
   const b=benchIds();$('#benchCnt').textContent=b.length;
   $('#bench').innerHTML=b.map((pid,i)=>seatHTML(pid,'bench',i,M)).join('')+`<button class="seat empty" data-ref="bench:x" type="button">ここに外す</button>`;
-  $('#cnt').textContent=S.people.length;save();
+  const ab=absentIds();$('#absN').textContent=ab.length;
+  $('#absent').innerHTML=ab.map((pid,i)=>seatHTML(pid,'absent',i,M)).join('')+`<button class="seat empty" data-ref="absent:x" type="button">欠席にする</button>`;
+  counts();save();
 }
-function getRef(ref){const[t,i]=ref.split(':');if(t==='bench')return i==='x'?null:benchIds()[+i]||null;const T=S.tables.find(x=>x.id===t);return T?T.seats[+i]:null}
-function setRef(ref,pid){const[t,i]=ref.split(':');if(t==='bench')return;const T=S.tables.find(x=>x.id===t);if(T)T.seats[+i]=pid}
+function getRef(ref){const[t,i]=ref.split(':');if(t==='bench')return i==='x'?null:benchIds()[+i]||null;if(t==='absent')return i==='x'?null:absentIds()[+i]||null;const T=S.tables.find(x=>x.id===t);return T?T.seats[+i]:null}
+function setRef(ref,pid){const[t,i]=ref.split(':');if(t==='bench'||t==='absent')return;const T=S.tables.find(x=>x.id===t);if(T)T.seats[+i]=pid}
 function move(a,b){
   if(a===b)return;const pa=getRef(a),pb=getRef(b);if(!pa)return;snap();
-  const ab=a.startsWith('bench'),bb=b.startsWith('bench');
-  if(ab&&bb)return;
-  if(bb){setRef(a,null)}
-  else if(ab){setRef(b,pa)}
+  const P=S.people.find(p=>p.id===pa);
+  const ab=a.startsWith('bench')||a.startsWith('absent'),bb=b.startsWith('bench'),ba=b.startsWith('absent');
+  if(ba){P.absent=true;S.tables.forEach(t=>t.seats=t.seats.map(x=>x===pa?null:x));flash(`${P.name} さんを欠席にしました`)}
+  else if(bb){P.absent=false;setRef(a,null)}
+  else if(ab){P.absent=false;setRef(b,pa)}
   else{setRef(a,pb);setRef(b,pa)}
   render();[a,b].forEach(r=>{const el=document.querySelector(`.seat[data-ref="${r}"]`);if(el)el.classList.add('pop')});
 }
@@ -347,6 +374,7 @@ document.addEventListener('change',e=>{if(e.target.dataset.tid){const T=S.tables
 function setMode(v){S.mode=v;document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 $('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setMode(b.dataset.v);save()}});
 const goScroll=()=>{go();if(innerWidth<=760&&S.tables.length)$('#tip').scrollIntoView({behavior:'smooth',block:'start'})};
+$('#aBtn').onclick=addOne;$('#aName').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addOne()}});
 $('#goBtn').onclick=goScroll;$('#againBtn').onclick=go;
 $('#shape').onchange=e=>{S.shape=e.target.value;render()};
 $('#names').addEventListener('input',()=>{fromText();save()});
@@ -359,7 +387,7 @@ dz.addEventListener('dragleave',()=>dz.classList.remove('on'));
 dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('on');const f=e.dataTransfer.files[0];if(f)readFile(f)});
 $('#dockUndo').onclick=()=>{if(sel){sel=null;dock(null);$('#tip').innerHTML='名前をタップ → 移したい席をタップで入れ替え。スマホは<b>長押し</b>でそのまま引っぱって移動、パソコンはドラッグでも動かせます。';render()}else $('#undoBtn').click()};
 $('#dockPdf').onclick=()=>$('#pdfBtn').click();
-$('#undoBtn').onclick=()=>{const h=hist.pop();if(!h){flash('これ以上戻せません');return}S.tables=JSON.parse(h);sel=null;render()};
+$('#undoBtn').onclick=()=>{const h=hist.pop();if(!h){flash('これ以上戻せません');return}const o=JSON.parse(h);S.tables=o.t||o;if(o.a){const A=new Set(o.a);S.people.forEach(p=>p.absent=A.has(p.id))}sel=null;render()};
 let ft;function flash(t){$('#msg').textContent=t;clearTimeout(ft);ft=setTimeout(()=>$('#msg').textContent='',5000)}
 
 /* ---- 出力 ---- */
@@ -375,6 +403,7 @@ const stamp=()=>{const d=new Date();return`${d.getFullYear()}${String(d.getMonth
 $('#csvBtn').onclick=()=>{if(!S.tables.length){flash('先にチーム分けしてください');return}const M=pmap();const rows=[['卓','席','名前','所属','性別']];
   S.tables.forEach(t=>t.seats.forEach((p,i)=>{if(p&&M[p])rows.push([t.name,i+1,M[p].name,M[p].group,{m:'男',w:'女'}[M[p].gender]||''])}));
   benchIds().forEach(p=>rows.push(['未定','',M[p].name,M[p].group,'']));
+  absentIds().forEach(p=>rows.push(['欠席','',M[p].name,M[p].group,'']));
   saveFile(`座席表_${stamp()}.csv`,'\uFEFF'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n'))};
 $('#pdfBtn').onclick=async()=>{
   if(!S.tables.length){flash('先にチーム分けしてください');return}
@@ -384,7 +413,7 @@ $('#pdfBtn').onclick=async()=>{
   const title=esc($('#evTitle').value||'座席表'),date=esc($('#evDate').value);
   const per=S.shape==='round'?8:6,pages=[];
   for(let i=0;i<S.tables.length;i+=per)pages.push(S.tables.slice(i,i+per));
-  const idx=S.people.map(p=>{const t=S.tables.find(t=>t.seats.includes(p.id));return{n:p.name,g:p.group,t:t?t.name:'未定'}}).sort((a,b)=>a.n.localeCompare(b.n,'ja'));
+  const idx=S.people.filter(p=>!p.absent).map(p=>{const t=S.tables.find(t=>t.seats.includes(p.id));return{n:p.name,g:p.group,t:t?t.name:'未定'}}).sort((a,b)=>a.n.localeCompare(b.n,'ja'));
   const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
   const shot=async html=>{area.innerHTML=`<div data-theme="light" style="width:${W}px;min-height:794px;padding:34px 40px;background:#fff;color:#1d1a17;font-family:'Noto Sans JP',sans-serif;color-scheme:light">${html}</div>`;
     const c=await html2canvas(area.firstChild,{scale:2,backgroundColor:'#fff'});return c};
