@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>宴会の座席決め</title>
-<meta name="claude:search" content="飲み会・宴会・忘年会の座席を決めるツール。エクセルやCSVで参加者名を取り込むと自動でチーム分けされ、丸テーブルや長テーブルの座席表に並びます。名前をタップして席を入れ替え、決まったらPDFで保存して印刷できます。席次表・座席表メーカーのような使い心地です。">
-<meta name="description" content="飲み会・宴会・忘年会の座席を決める無料ツール。名前を入れると自動でチーム分けし、座席表に並べてPDFで保存できます。会ごと・日にちごとに保存でき、名前も覚えます。">
+<meta name="claude:search" content="飲み会・宴会・忘年会の座席を決めるツール。エクセルやCSVで参加者名を取り込むと自動でチーム分けされ、丸テーブルや長テーブルの座席表に並びます。名前をタップして席を入れ替え、決まったらPDFで保存して印刷できます。固定席や離したい人の指定、前回と同じ顔ぶれを避ける分け方、会費の集金チェック、参加者が自分の席を探せるリンクと二次元コード、席札の印刷もできます。席次表・座席表メーカーのような使い心地です。">
+<meta name="description" content="飲み会・宴会・忘年会の座席を決める無料ツール。名前を入れると自動でチーム分けし、座席表に並べてPDFで保存できます。会ごと・日にちごとに保存でき、名前も覚えます。固定席・会費の集金チェック・席を探せるリンク・席札の印刷にも対応。">
 <meta property="og:title" content="宴会の座席決め">
 <meta property="og:description" content="名前を入れる→自動でチーム分け→席を調整→PDFで保存。スマホでも使えます。">
 <link rel="canonical" href="https://motonory-a.github.io/enkai/">
@@ -148,6 +148,9 @@ label.f input,label.f select{min-height:44px;border:1.5px solid var(--line);bord
       <button type="button" data-v="rand" aria-pressed="false">完全ランダム</button>
     </div>
     <label class="chk"><input type="checkbox" id="gbal" checked>男女がかたよらないようにする</label>
+    <label class="chk"><input type="checkbox" id="hav" checked><span id="havL">前の会で同じ卓だった人をなるべく分ける</span></label>
+    <div class="rules-head">決めごと(固定席・離す・隣に)</div>
+    <div id="rules" class="rules"></div>
     <div class="row" style="margin-top:10px"><button class="btn pri" id="goBtn" type="button">チーム分けする</button><button class="btn" id="againBtn" type="button">もう一度シャッフル</button></div>
   </div>
 </div></section>
@@ -164,6 +167,7 @@ label.f input,label.f select{min-height:44px;border:1.5px solid var(--line);bord
 .tname{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
 .tname input{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:20px;border:0;background:transparent;width:8em;padding:2px 4px;border-radius:6px;color:var(--ink)}
 .tname input:hover{background:var(--bg)}
+.capb{display:flex;gap:4px}.capb button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:18px;line-height:1;color:var(--ink)}
 .tname small{color:var(--sub);font-size:13px;white-space:nowrap}
 .round{position:relative;width:100%;max-width:260px;aspect-ratio:1;margin:0 auto}
 .round .board{position:absolute;inset:30%;border-radius:50%;background:var(--shu2);border:2px solid var(--shu);display:grid;place-items:center;font-family:"Zen Maru Gothic";font-weight:900;font-size:22px;color:var(--shu)}
@@ -219,18 +223,113 @@ body.dragging{user-select:none;-webkit-user-select:none}
   </div>
 </div></section>
 
+<style>
+.sec-h{font-size:clamp(22px,3vw,30px);display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.feetop{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-bottom:12px}
+.feetop label.f input{width:160px}
+.feesum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1;min-width:280px}
+.feesum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.feesum b{display:block;font-size:22px;font-family:"Zen Maru Gothic";white-space:nowrap}.feesum span{font-size:12px;color:var(--sub)}
+.feesum .left b{color:var(--shu)}
+.flist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 14px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 110px 76px;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
+.frow .fn{font-weight:600;overflow-wrap:anywhere}.frow .fn small{color:var(--sub);font-weight:400;margin-left:4px}
+.frow input{min-height:40px;border:1.5px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg);font-size:16px;text-align:right;color:var(--ink);width:100%}
+.paid{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;color:var(--sub)}
+.paid[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:#fff}
+.share{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+#qr{background:#fff;padding:8px;border-radius:10px;width:220px}#qr svg,#qr img{width:100%;height:auto;display:block}
+#shareUrl{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:14px;color:var(--ink);margin-bottom:8px}
+.lineb{background:#06c755;border-color:#06c755;color:#fff;display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:600px){.share{grid-template-columns:minmax(0,1fr)}#qr{margin:0 auto}.feesum{min-width:0}}
+</style>
+<section class="band" id="feeSec" style="padding-top:0"><div class="wrap">
+  <h2 class="sec-h"><span class="num">4</span>会費と集金</h2>
+  <div class="feetop">
+    <label class="f">一人あたりの会費(円)<input id="fee" inputmode="numeric" placeholder="例 5000"></label>
+    <div class="feesum" id="feeSum"></div>
+  </div>
+  <p class="hint" style="margin:0 0 8px">もらったら「済」をタップ。人によって金額がちがうときは、その人の欄の金額を書きかえます。</p>
+  <div class="flist" id="feeList"></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="unpaidCopy" type="button">まだの人をコピー</button></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 class="sec-h"><span class="num">5</span>参加者に知らせる</h2>
+  <p class="hint" style="margin:0 0 10px">リンクか二次元コードを送ると、参加者が自分の名前で席を探せます。受付に貼っておくのもおすすめです。</p>
+  <div class="row"><button class="btn pri" id="shareMake" type="button">席を探せるリンクを作る</button><button class="btn" id="lineCopy" type="button">LINE用の文をコピー</button><button class="btn" id="cardBtn" type="button">席札を印刷(PDF)</button></div>
+  <div class="share" id="shareOut" hidden>
+    <div id="qr"></div>
+    <div><input id="shareUrl" readonly aria-label="席を探せるリンク">
+      <div class="row"><button class="btn" id="urlCopy" type="button">リンクをコピー</button><a class="btn lineb" id="lineBtn" href="https://line.me/R/" target="_blank" rel="noopener">LINEで送る</a><button class="btn" id="qrSave" type="button">二次元コードを画像で保存</button></div>
+      <p class="hint">席を入れ替えたら、もう一度「席を探せるリンクを作る」を押してください。<span id="qrNote"></span></p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:grid;place-items:end center;padding:0}
+.modal[hidden]{display:none}
+.mbox{background:var(--bg);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px}
+@media(min-width:700px){.modal{place-items:center}.mbox{border-radius:18px}}
+.mbox h3{font-size:24px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.mbox select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;color:var(--ink);width:100%}
+.mlab{font-size:14px;color:var(--sub);margin-bottom:4px}
+.rtag{display:inline-flex;align-items:center;gap:2px;border-radius:999px;padding:2px 2px 2px 10px;font-size:13px;background:var(--card);border:1px solid var(--line)}
+.rtag button{width:32px;height:32px;border:0;background:none;cursor:pointer;color:var(--sub);font-size:16px;border-radius:50%}
+.rules-head{font-size:14px;color:var(--sub);margin:10px 0 4px}
+.rules{display:flex;flex-wrap:wrap;gap:6px}.rules .none{font-size:13px;color:var(--sub)}
+.rtag.fx{border-color:var(--ai)}.rtag.ap{border-color:var(--shu)}.rtag.nr{border-color:#2f9e6a}
+.chip .cname{all:unset;cursor:pointer;padding:6px 0;display:inline-flex;align-items:baseline;gap:2px}
+.chip .mk{font-size:11px;color:var(--ai);font-weight:700;margin-left:4px}
+.seat .fxm{font-size:10px;color:var(--ai);font-weight:700}
+</style>
+<div class="modal" id="pm" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="pmT">
+  <h3 id="pmT">名前</h3>
+  <div class="mrow"><label class="f">名前<input id="pmName"></label><label class="f">所属<input id="pmGroup"></label></div>
+  <div><div class="mlab">性別</div><div class="gseg" id="pmGen"><button type="button" data-v="男" aria-pressed="false">男</button><button type="button" data-v="女" aria-pressed="false">女</button></div></div>
+  <label class="f">この卓に固定する(チーム分けしても動かない)<select id="pmFix"></select></label>
+  <div><div class="mlab">同じ卓にしない人</div><select id="pmApart"></select><div class="rules" id="pmApartL" style="margin-top:6px"></div></div>
+  <div><div class="mlab">隣にしたい人</div><select id="pmNear"></select><div class="rules" id="pmNearL" style="margin-top:6px"></div></div>
+  <label class="f">この人の会費(ちがう金額のときだけ)<input id="pmFee" inputmode="numeric" placeholder="ふつうの金額"></label>
+  <div class="row"><button class="btn" id="pmAbs" type="button">欠席にする</button><button class="btn" id="pmDel" type="button">名簿から消す</button><button class="btn pri" id="pmClose" type="button" style="margin-left:auto">閉じる</button></div>
+</div></div>
+
+<style>
+body.viewing>header~section,body.viewing .evbar,body.viewing .dock{display:none!important}
+body.viewing #viewer{display:block!important}
+#vQ{width:100%;min-height:56px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;font-size:20px;background:var(--bg);color:var(--ink)}
+.vhit{background:var(--shu2);border:2px solid var(--shu);border-radius:16px;padding:16px;margin-top:12px}
+.vhit .big{font-family:"Zen Maru Gothic";font-weight:900;font-size:clamp(34px,9vw,52px);color:var(--shu);line-height:1.1}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.vcard h4{margin:0 0 6px;font-family:"Zen Maru Gothic";font-size:20px}
+.vcard li{padding:3px 0;border-bottom:1px solid var(--line);list-style:none}.vcard ul{margin:0;padding:0}
+</style>
+<section class="band" id="viewer" hidden style="display:none"><div class="wrap" style="max-width:720px">
+  <h2 id="vT" style="font-size:clamp(28px,6vw,40px)"></h2>
+  <p id="vD" style="color:var(--sub);margin:6px 0 16px"></p>
+  <input id="vQ" placeholder="自分の名前を入れてください" aria-label="名前で探す" autocomplete="off">
+  <div id="vRes"></div>
+  <h3 style="margin:24px 0 10px;font-size:20px">みんなの席</h3>
+  <div id="vAll" class="tables"></div>
+  <p style="margin-top:24px"><a class="btn" href="./" style="display:inline-flex;align-items:center;text-decoration:none">座席決めを自分でも使う</a></p>
+</div></section>
+
 <div class="dock" id="dock" aria-live="polite"><div class="t" id="dockT">席をタップで選んで入れ替え。<b>長押し</b>で引っぱって移動</div><button class="btn" id="dockUndo" type="button">戻す</button><button class="btn pri" id="dockPdf" type="button">PDF</button></div>
 <div id="cap-area" style="position:fixed;left:-20000px;top:0"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='enkai-seating-v1';
-let S={people:[],tables:[],mode:'mix',shape:'round'};
+let S={people:[],tables:[],mode:'mix',shape:'round',rules:[],caps:[],fee:''};
+const BASE='https://motonory-a.github.io/enkai/';
 let sel=null, hist=[];
 const SAMPLE=`名前,所属,性別
 山田 太郎,営業部,男
@@ -258,8 +357,8 @@ const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMont
 const fmtDay=v=>{if(!v)return'';const[y,m,d]=v.split('-').map(Number);const w='日月火水木金土'[new Date(y,m-1,d).getDay()];return`${m}月${d}日(${w})`};
 function blankEv(){return{id:'e'+Date.now().toString(36),title:'',day:today(),place:'',people:[],tables:[],mode:'mix',shape:'round',cap:'6',tc:'',nm:'abc',gb:true}}
 function persist(){try{localStorage.setItem(KEY2,JSON.stringify(ST))}catch(e){}}
-function save(){const e=ST.events[ST.cur];if(!e)return;Object.assign(e,{title:$('#evTitle').value,day:$('#evDay').value,place:$('#evDate').value,people:S.people,tables:S.tables,mode:S.mode,shape:S.shape,cap:$('#cap').value,tc:$('#tcount').value,nm:$('#naming').value,gb:$('#gbal').checked,upd:Date.now()});persist();evMeta()}
-function applyEv(e){S={people:e.people||[],tables:e.tables||[],mode:e.mode||'mix',shape:e.shape||'round'};$('#evTitle').value=e.title||'';$('#evDay').value=e.day||'';$('#evDate').value=e.place||'';$('#cap').value=e.cap||6;$('#tcount').value=e.tc||'';$('#naming').value=e.nm||'abc';$('#gbal').checked=e.gb!==false;$('#shape').value=S.shape;setMode(S.mode);hist=[];sel=null;serialize()}
+function save(){const e=ST.events[ST.cur];if(!e)return;Object.assign(e,{rules:S.rules,caps:S.caps,fee:S.fee,hav:$('#hav').checked,title:$('#evTitle').value,day:$('#evDay').value,place:$('#evDate').value,people:S.people,tables:S.tables,mode:S.mode,shape:S.shape,cap:$('#cap').value,tc:$('#tcount').value,nm:$('#naming').value,gb:$('#gbal').checked,upd:Date.now()});persist();evMeta()}
+function applyEv(e){S={people:e.people||[],tables:e.tables||[],mode:e.mode||'mix',shape:e.shape||'round',rules:e.rules||[],caps:e.caps||[],fee:e.fee||''};$('#fee').value=S.fee;$('#hav').checked=e.hav!==false;$('#evTitle').value=e.title||'';$('#evDay').value=e.day||'';$('#evDate').value=e.place||'';$('#cap').value=e.cap||6;$('#tcount').value=e.tc||'';$('#naming').value=e.nm||'abc';$('#gbal').checked=e.gb!==false;$('#shape').value=S.shape;setMode(S.mode);hist=[];sel=null;serialize()}
 function evLabel(e){return`${e.day?fmtDay(e.day):'日付なし'} ${e.title||'(名前なし)'}`}
 function evList(){const L=Object.values(ST.events).sort((a,b)=>(b.day||'').localeCompare(a.day||'')||(b.upd||0)-(a.upd||0));$('#evSel').innerHTML=L.map(e=>`<option value="${esc(e.id)}"${e.id===ST.cur?' selected':''}>${esc(evLabel(e))}(${(e.people||[]).filter(p=>!p.absent).length}人)</option>`).join('')}
 function evMeta(){const e=ST.events[ST.cur];if(!e)return;const o=$('#evSel').querySelector(`option[value="${ST.cur}"]`);if(o)o.textContent=`${evLabel(e)}(${S.people.filter(p=>!p.absent).length}人)`;$('#sheetMeta').textContent=[e.title,fmtDay(e.day),e.place].filter(Boolean).join(' / ');$('#evInfo').textContent=`保存している会:${Object.keys(ST.events).length}件・名簿:${Object.keys(ST.book).length}人`}
@@ -303,8 +402,10 @@ function counts(){const a=S.people.filter(p=>p.absent).length;$('#cnt').textCont
 function serialize(){$('#names').value=S.people.length?'名前,所属,性別\n'+S.people.map(p=>[p.name,p.group,{m:'男',w:'女'}[p.gender]||''].join(',').replace(/,+$/,'')).join('\n'):''}
 let uid=0;const newId=()=>'p'+Date.now().toString(36)+(uid++);
 function plist(){const L=$('#plist');if(!S.people.length){L.innerHTML='<div class="none">まだだれもいません。上の欄から名前を入れてください</div>';return}
-  L.innerHTML=S.people.map(p=>`<span class="chip ${p.gender} ${p.absent?'ab':''}">${esc(p.name)}${p.group?`<small>${esc(p.group)}</small>`:''}<button type="button" data-del="${p.id}" aria-label="${esc(p.name)}を消す">×</button></span>`).join('')}
-function delOne(id){const p=S.people.find(x=>x.id===id);if(!p)return;snap();S.people=S.people.filter(x=>x.id!==id);S.tables.forEach(t=>t.seats=t.seats.map(x=>x===id?null:x));serialize();render();flash(`${p.name} さんを消しました`)}
+  const inR=new Set(S.rules.flatMap(r=>[r.a,r.b]));
+  L.innerHTML=S.people.map(p=>`<span class="chip ${p.gender} ${p.absent?'ab':''}"><button type="button" class="cname" data-edit="${p.id}">${esc(p.name)}${p.group?`<small>${esc(p.group)}</small>`:''}${isFix(p)?'<span class="mk">固定</span>':''}${inR.has(p.id)?'<span class="mk">決め</span>':''}</button><button type="button" data-del="${p.id}" aria-label="${esc(p.name)}を消す">×</button></span>`).join('')}
+const isFix=p=>p.fixT!=null&&p.fixT!=='';
+function delOne(id){const p=S.people.find(x=>x.id===id);if(!p)return;snap();S.people=S.people.filter(x=>x.id!==id);S.rules=S.rules.filter(r=>r.a!==id&&r.b!==id);S.tables.forEach(t=>t.seats=t.seats.map(x=>x===id?null:x));serialize();render();flash(`${p.name} さんを消しました`)}
 function addOne(){const n=$('#aName').value.trim();if(!n){$('#aName').focus();return}
   const gv=$('#aGen').querySelector('[aria-pressed=true]');const dup=S.people.some(x=>x.name===n);
   const p={id:newId(),name:n,group:$('#aGroup').value.trim(),gender:gv?normG(gv.dataset.v):''};S.people.push(p);remember([p]);serialize();
@@ -331,52 +432,70 @@ async function readFile(f){
 /* ---- チーム分け ---- */
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function tname(i){return $('#naming').value==='num'?`${i+1}卓`:(i<26?String.fromCharCode(65+i):'Z'+(i-25))+'卓'}
+const pkey=(a,b)=>a<b?a+'\u0001'+b:b+'\u0001'+a;
+function pastEvents(){const cur=ST.events[ST.cur];return Object.values(ST.events).filter(e=>e.id!==ST.cur&&(e.tables||[]).some(t=>t.seats.some(Boolean))).sort((a,b)=>(b.day||'').localeCompare(a.day||'')).slice(0,5)}
+function pastPairs(){const P={};pastEvents().forEach((e,k)=>{const M=Object.fromEntries((e.people||[]).map(p=>[p.id,p.name]));const w=k<2?1:.6;
+  e.tables.forEach(t=>{const n=t.seats.filter(Boolean).map(x=>M[x]).filter(Boolean);for(let a=0;a<n.length;a++)for(let b=a+1;b<n.length;b++){const K=pkey(n[a],n[b]);P[K]=(P[K]||0)+w}})});return P}
+function capsFor(n,cap){let tc=+$('#tcount').value;if(!tc){tc=0;let sum=0;while(sum<n&&tc<40){sum+=S.caps[tc]||cap;tc++}}tc=Math.max(1,Math.min(40,tc));return Array.from({length:tc},(_,i)=>Math.max(2,Math.min(20,S.caps[i]||cap)))}
 function go(){
   const P=S.people.filter(p=>!p.absent);if(!P.length){S.tables=[];render();return}
   snap();
   const cap=Math.max(2,Math.min(20,+$('#cap').value||6));
-  const tc=Math.max(1,Math.min(40,+$('#tcount').value||Math.ceil(P.length/cap)));
+  const caps=capsFor(P.length,cap),tc=caps.length;
   const oldNames=S.tables.map(t=>t.name);
-  const T=Array.from({length:tc},(_,i)=>({id:'t'+i,name:oldNames[i]||tname(i),m:[]}));
-  const gb=$('#gbal').checked;
-  let order;
-  if(S.mode==='same'){
-    const g={};shuffle([...P]).forEach(p=>(g[p.group||'—']??=[]).push(p));
-    order=Object.values(g).sort((a,b)=>b.length-a.length).flat();
-    let ti=0;for(const p of order){while(ti<tc&&T[ti].m.length>=cap)ti++;if(ti<tc)T[ti].m.push(p)}
-  }else{
-    const base=Math.floor(P.length/tc),extra=P.length%tc;
-    const lim=i=>Math.min(cap,base+(i<extra?1:0)||cap);
-    const g={};shuffle([...P]).forEach(p=>(g[S.mode==='mix'?(p.group||'—'):'all']??=[]).push(p));
-    order=Object.values(g).sort((a,b)=>b.length-a.length).flat();
-    for(const p of order){
-      let best=-1,bs=1e9;
-      T.forEach((t,i)=>{if(t.m.length>=lim(i))return;
-        let s=t.m.length*1.2+Math.random()*.5;
-        if(S.mode==='mix'&&p.group)s+=t.m.filter(q=>q.group===p.group).length*10;
-        if(gb&&p.gender)s+=t.m.filter(q=>q.gender===p.gender).length*3;
-        if(s<bs){bs=s;best=i}});
-      if(best<0)T.forEach((t,i)=>{if(best<0&&t.m.length<cap)best=i});
-      if(best>=0)T[best].m.push(p);
-    }
-    const cost=m=>{let c=0;if(S.mode==='mix'){const g={};m.forEach(p=>{if(p.group)g[p.group]=(g[p.group]||0)+1});for(const k in g)c+=g[k]*(g[k]-1)*5}if(gb){const a=m.filter(p=>p.gender==='m').length,b=m.filter(p=>p.gender==='w').length;c+=Math.abs(a-b)*2}return c};
-    for(let k=0;k<3000&&tc>1;k++){const i=Math.random()*tc|0,j=Math.random()*tc|0;if(i===j||!T[i].m.length||!T[j].m.length)continue;
-      const x=Math.random()*T[i].m.length|0,y=Math.random()*T[j].m.length|0;const before=cost(T[i].m)+cost(T[j].m);
-      [T[i].m[x],T[j].m[y]]=[T[j].m[y],T[i].m[x]];if(cost(T[i].m)+cost(T[j].m)>before)[T[i].m[x],T[j].m[y]]=[T[j].m[y],T[i].m[x]]}
+  const T=caps.map((c,i)=>({id:'t'+i,name:oldNames[i]||tname(i),cap:c,m:[]}));
+  const gb=$('#gbal').checked,ids=new Set(P.map(p=>p.id));
+  const rules=S.rules.filter(r=>ids.has(r.a)&&ids.has(r.b));
+  const apartS=new Set(rules.filter(r=>r.type==='apart').map(r=>pkey(r.a,r.b)));
+  const near=rules.filter(r=>r.type==='near');
+  const past=$('#hav').checked?pastPairs():{};
+  const N=P.length,totCap=caps.reduce((a,b)=>a+b,0),target=caps.map(c=>Math.min(c,c*N/totCap));
+  const par={};const f=x=>{while(par[x]&&par[x]!==x)x=par[x];return x};
+  near.forEach(r=>{const a=f(r.a),b=f(r.b);if(a!==b)par[a]=b});
+  const cl={};shuffle([...P]).forEach(p=>(cl[f(p.id)]??=[]).push(p));
+  const fixOf=u=>{const x=u.find(p=>isFix(p)&&+p.fixT<tc);return x?+x.fixT:-1};
+  const gsize={};P.forEach(p=>gsize[p.group]=(gsize[p.group]||0)+1);
+  let units=Object.values(cl).sort((a,b)=>(fixOf(b)>=0)-(fixOf(a)>=0)||b.length-a.length||(gsize[b[0].group]||0)-(gsize[a[0].group]||0));
+  const pairPen=(p,q)=>{let s=0;if(apartS.has(pkey(p.id,q.id)))s+=1000;if(p.group&&q.group===p.group){if(S.mode==='mix')s+=10;else if(S.mode==='same')s-=10}s+=(past[pkey(p.name,q.name)]||0)*6;return s};
+  const pen=(u,m)=>{let s=0;for(const p of u)for(const q of m){s+=pairPen(p,q);if(gb&&p.gender&&q.gender===p.gender)s+=2}return s};
+  const left=[];
+  for(const u of units){
+    let best=fixOf(u);if(best>=0&&T[best].m.length+u.length>T[best].cap)best=-1;
+    if(best<0){let bs=1e9;T.forEach((t,i)=>{if(t.m.length+u.length>t.cap)return;const s=(t.m.length+u.length)/target[i]*6+Math.random()*.8+pen(u,t.m);if(s<bs){bs=s;best=i}})}
+    if(best>=0)T[best].m.push(...u);
+    else for(const p of u){const t=T.filter(t=>t.m.length<t.cap).sort((a,b)=>pen([p],a.m)-pen([p],b.m))[0];if(t)t.m.push(p);else left.push(p)}
   }
+  const nearPairs=near.map(r=>[r.a,r.b]);
+  const cost=(t,i)=>{const m=t.m;let c=0;for(let a=0;a<m.length;a++)for(let b=a+1;b<m.length;b++)c+=pairPen(m[a],m[b]);
+    if(gb){const x=m.filter(p=>p.gender==='m').length,y=m.filter(p=>p.gender==='w').length;c+=Math.abs(x-y)*2}
+    const h=new Set(m.map(p=>p.id));for(const[a,b]of nearPairs)if(h.has(a)!==h.has(b))c+=400;
+    for(const p of m)if(isFix(p)&&+p.fixT<tc&&+p.fixT!==i)c+=3000;
+    c+=((m.length-target[i])**2)*3;return c};
+  const iters=Math.min(20000,2500+N*120);
+  for(let k=0;k<iters&&tc>1;k++){const i=Math.random()*tc|0,j=Math.random()*tc|0;if(i===j||!T[i].m.length)continue;
+    const x=Math.random()*T[i].m.length|0,before=cost(T[i],i)+cost(T[j],j);
+    if(T[j].m.length<T[j].cap&&Math.random()<.3){const p=T[i].m.splice(x,1)[0];T[j].m.push(p);if(cost(T[i],i)+cost(T[j],j)>before){T[j].m.pop();T[i].m.splice(x,0,p)}continue}
+    if(!T[j].m.length)continue;const y=Math.random()*T[j].m.length|0;
+    [T[i].m[x],T[j].m[y]]=[T[j].m[y],T[i].m[x]];if(cost(T[i],i)+cost(T[j],j)>before)[T[i].m[x],T[j].m[y]]=[T[j].m[y],T[i].m[x]]}
   S.tables=T.map(t=>{let m=t.m;if(gb){const a=m.filter(p=>p.gender==='m'),b=m.filter(p=>p.gender==='w'),c=m.filter(p=>!p.gender);m=[];while(a.length||b.length){if(a.length)m.push(a.shift());if(b.length)m.push(b.shift())}m.push(...c)}
-    const seats=Array(cap).fill(null);m.forEach((p,i)=>seats[i]=p.id);return{id:t.id,name:t.name,seats}});
+    for(const[a,b]of nearPairs){const ia=m.findIndex(p=>p.id===a),ib=m.findIndex(p=>p.id===b);if(ia<0||ib<0||Math.abs(ia-ib)===1)continue;const q=m.splice(ib,1)[0];m.splice(m.findIndex(p=>p.id===a)+1,0,q)}
+    const seats=Array(t.cap).fill(null);m.forEach((p,i)=>seats[i]=p.id);return{id:t.id,name:t.name,seats}});
   sel=null;render();
-  const left=P.length-S.tables.reduce((n,t)=>n+t.seats.filter(Boolean).length,0);
-  flash(left?`${left}人が席からあふれました。テーブル数か席数を増やしてください`:`${tc}卓に分けました`);
+  const broken=rules.filter(r=>{const ta=S.tables.findIndex(t=>t.seats.includes(r.a)),tb=S.tables.findIndex(t=>t.seats.includes(r.b));return r.type==='apart'?ta>=0&&ta===tb:ta!==tb}).length;
+  flash(left.length?`${left.length}人が席からあふれました。卓を増やすか席数を増やしてください`:`${tc}卓に分けました`+(broken?`(守れなかった決めごとが${broken}件あります)`:''));
 }
-
+function rulesRender(){const M=pmap(),nm=id=>M[id]?M[id].name:'?';const fx=S.people.filter(isFix);
+  const tn=i=>(S.tables[i]&&S.tables[i].name)||tname(+i);
+  const items=[...fx.map(p=>`<span class="rtag fx">${esc(p.name)} → ${esc(tn(p.fixT))}に固定<button type="button" data-unfix="${p.id}" aria-label="固定をやめる">×</button></span>`),
+    ...S.rules.map((r,i)=>`<span class="rtag ${r.type==='apart'?'ap':'nr'}">${esc(nm(r.a))} と ${esc(nm(r.b))} を${r.type==='apart'?'離す':'隣に'}<button type="button" data-rr="${i}" aria-label="やめる">×</button></span>`)];
+  $('#rules').innerHTML=items.join('')||'<span class="none">参加者の名前をタップすると、固定席や「離す・隣に」を決められます</span>';
+  const n=pastEvents().length;$('#havL').textContent=n?`前の会で同じ卓だった人をなるべく分ける(前の会 ${n}件を見ます)`:'前の会で同じ卓だった人をなるべく分ける(保存した会がまだありません)'}
 /* ---- 表示 ---- */
 const pmap=()=>Object.fromEntries(S.people.map(p=>[p.id,p]));
 function seatHTML(pid,tid,i,M){
   const p=pid&&M[pid];const ref=`${tid}:${i}`;
   if(!p)return`<button class="seat empty" data-ref="${ref}" draggable="false" type="button">空席</button>`;
-  return`<button class="seat ${p.gender} ${sel===ref?'sel':''}" data-ref="${ref}" draggable="true" type="button"><span><span class="n">${esc(p.name)}</span>${p.group?`<span class="g">${esc(p.group)}</span>`:''}</span></button>`;
+  return`<button class="seat ${p.gender} ${sel===ref?'sel':''}" data-ref="${ref}" draggable="true" type="button"><span><span class="n">${esc(p.name)}</span>${p.group?`<span class="g">${esc(p.group)}</span>`:''}${isFix(p)?'<span class="fxm">固定</span>':''}</span></button>`;
 }
 function tableHTML(t,M,forPdf){
   const n=t.seats.length,filled=t.seats.filter(Boolean).length;
@@ -389,7 +508,7 @@ function tableHTML(t,M,forPdf){
     const bot=t.seats.slice(h).map((p,i)=>seatHTML(p,t.id,i+h,M)).join('');
     body=`<div class="long"><div class="side" style="${cols}">${top}</div><div class="board">${esc(t.name)}</div><div class="side" style="${cols}">${bot}</div></div>`;
   }
-  return`<div class="tbl"><div class="tname">${forPdf?`<h3 style="font-size:20px">${esc(t.name)}</h3>`:`<input value="${esc(t.name)}" data-tid="${t.id}" aria-label="卓の名前">`}<small>${filled}/${n}人</small></div>${body}</div>`;
+  return`<div class="tbl"><div class="tname">${forPdf?`<h3 style="font-size:20px">${esc(t.name)}</h3>`:`<input value="${esc(t.name)}" data-tid="${t.id}" aria-label="卓の名前">`}<small>${filled}/${n}人</small>${forPdf?'':`<span class="capb"><button type="button" data-cap="${t.id}" data-d="-1" aria-label="席を減らす">−</button><button type="button" data-cap="${t.id}" data-d="1" aria-label="席を増やす">＋</button></span>`}</div>${body}</div>`;
 }
 function benchIds(){const used=new Set(S.tables.flatMap(t=>t.seats).filter(Boolean));return S.people.filter(p=>!used.has(p.id)&&!p.absent).map(p=>p.id)}
 function absentIds(){return S.people.filter(p=>p.absent).map(p=>p.id)}
@@ -400,7 +519,7 @@ function render(){
   $('#bench').innerHTML=b.map((pid,i)=>seatHTML(pid,'bench',i,M)).join('')+`<button class="seat empty" data-ref="bench:x" type="button">ここに外す</button>`;
   const ab=absentIds();$('#absN').textContent=ab.length;
   $('#absent').innerHTML=ab.map((pid,i)=>seatHTML(pid,'absent',i,M)).join('')+`<button class="seat empty" data-ref="absent:x" type="button">欠席にする</button>`;
-  counts();plist();bookRender();save();
+  counts();plist();bookRender();rulesRender();feeRender();save();
 }
 function getRef(ref){const[t,i]=ref.split(':');if(t==='bench')return i==='x'?null:benchIds()[+i]||null;if(t==='absent')return i==='x'?null:absentIds()[+i]||null;const T=S.tables.find(x=>x.id===t);return T?T.seats[+i]:null}
 function setRef(ref,pid){const[t,i]=ref.split(':');if(t==='bench'||t==='absent')return;const T=S.tables.find(x=>x.id===t);if(T)T.seats[+i]=pid}
@@ -421,6 +540,64 @@ function onTap(ref){
   if(!getRef(ref))return;sel=ref;buzz();render();
   const p=pmap()[getRef(ref)];$('#tip').innerHTML=`<b>${esc(p.name)}</b> さんを選択中。移したい席(空席・別の人・「ここに外す」)をタップ`;dock(p);
 }
+
+/* ---- 1人の設定 ---- */
+let pmId=null;
+function tableOpts(){const n=Math.max(S.tables.length,capsFor(S.people.filter(p=>!p.absent).length,Math.max(2,+$('#cap').value||6)).length);return Array.from({length:n},(_,i)=>(S.tables[i]&&S.tables[i].name)||tname(i))}
+function pmOpen(id){pmId=id;pmFill();$('#pm').hidden=false;document.body.style.overflow='hidden'}
+function pmFill(){const p=S.people.find(x=>x.id===pmId);if(!p){pmClose();return}
+  $('#pmT').textContent=p.name+' さん';$('#pmName').value=p.name;$('#pmGroup').value=p.group||'';
+  $('#pmGen').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',normG(b.dataset.v)===p.gender));
+  $('#pmFix').innerHTML='<option value="">固定しない</option>'+tableOpts().map((n,i)=>`<option value="${i}"${isFix(p)&&+p.fixT===i?' selected':''}>${esc(n)}</option>`).join('');
+  const others=S.people.filter(x=>x.id!==p.id&&!x.absent);
+  for(const[k,sel2,list]of[['apart','#pmApart','#pmApartL'],['near','#pmNear','#pmNearL']]){
+    const mine=S.rules.map((r,i)=>({r,i})).filter(o=>o.r.type===k&&(o.r.a===p.id||o.r.b===p.id));
+    const used=new Set(mine.map(o=>o.r.a===p.id?o.r.b:o.r.a));
+    $(sel2).innerHTML=`<option value="">＋ 人を選ぶ</option>`+others.filter(x=>!used.has(x.id)).map(x=>`<option value="${x.id}">${esc(x.name)}${x.group?'('+esc(x.group)+')':''}</option>`).join('');
+    const M=pmap();$(list).innerHTML=mine.map(o=>{const q=M[o.r.a===p.id?o.r.b:o.r.a];return`<span class="rtag ${k==='apart'?'ap':'nr'}">${esc(q?q.name:'?')}<button type="button" data-rr="${o.i}" aria-label="やめる">×</button></span>`}).join('')}
+  $('#pmFee').value=p.fee??'';$('#pmFee').placeholder=S.fee?`ふつうの金額(${(+S.fee).toLocaleString()}円)`:'ふつうの金額';
+  $('#pmAbs').textContent=p.absent?'出席にもどす':'欠席にする'}
+function pmClose(){$('#pm').hidden=true;document.body.style.overflow='';pmId=null;render()}
+const pmP=()=>S.people.find(x=>x.id===pmId);
+function addRule(type,a,b){if(!a||!b||a===b)return;S.rules=S.rules.filter(r=>pkey(r.a,r.b)!==pkey(a,b));S.rules.push({type,a,b});save()}
+
+/* ---- 会費 ---- */
+const amt=p=>{const v=p.fee!=null&&p.fee!==''?+p.fee:+S.fee;return isFinite(v)?v:0};
+const yen=n=>n.toLocaleString()+'円';
+function feeRender(){const P=S.people.filter(p=>!p.absent);const tot=P.reduce((a,p)=>a+amt(p),0),pd=P.filter(p=>p.paid),got=pd.reduce((a,p)=>a+amt(p),0);
+  $('#feeSum').innerHTML=`<div><span>予定の合計</span><b>${yen(tot)}</b></div><div><span>集まった(${pd.length}人)</span><b>${yen(got)}</b></div><div class="left"><span>まだ(${P.length-pd.length}人)</span><b>${yen(tot-got)}</b></div>`;
+  const M=Object.fromEntries(S.tables.flatMap(t=>t.seats.filter(Boolean).map(x=>[x,t.name])));
+  $('#feeList').innerHTML=P.length?P.map(p=>`<div class="frow"><span class="fn">${esc(p.name)}<small>${esc(M[p.id]||'')}</small></span><input data-fee="${p.id}" value="${esc(p.fee??'')}" placeholder="${S.fee?esc((+S.fee).toLocaleString()):'金額'}" inputmode="numeric" aria-label="${esc(p.name)}の会費"><button type="button" class="paid" data-paid="${p.id}" aria-pressed="${!!p.paid}">${p.paid?'済':'まだ'}</button></div>`).join(''):'<p class="hint">参加者を入れると、ここに集金の一覧が出ます</p>'}
+
+/* ---- 共有 ---- */
+const b64u=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const s=atob(t);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function pack(o){const txt=JSON.stringify(o);if(window.CompressionStream){const b=await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();return'z'+b64u(new Uint8Array(b))}return'u'+b64u(new TextEncoder().encode(txt))}
+async function unpack(t){const u=ub64(t.slice(1));if(t[0]==='z')return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());return JSON.parse(new TextDecoder().decode(u))}
+function evHead(){return[$('#evTitle').value,fmtDay($('#evDay').value),$('#evDate').value].filter(Boolean).join(' ')}
+async function makeLink(){const M=pmap();const o={t:$('#evTitle').value||'座席表',d:[fmtDay($('#evDay').value),$('#evDate').value].filter(Boolean).join(' '),s:S.tables.map(t=>[t.name,t.seats.filter(x=>x&&M[x]).map(x=>M[x].name)]).filter(x=>x[1].length)};return BASE+'#s='+await pack(o)}
+let lastLink='';
+function lineText(link){return`${$('#evTitle').value||'飲み会'}の席が決まりました${evHead()?'\n'+[fmtDay($('#evDay').value),$('#evDate').value].filter(Boolean).join(' '):''}\n\n${listing()}${link?`\n\n自分の名前で席を探せます\n${link}`:''}`}
+let qrCanvas=null;
+async function shareMake(){if(!S.tables.length){flash('先にチーム分けしてください');return}
+  lastLink=await makeLink();$('#shareOut').hidden=false;$('#shareUrl').value=lastLink;$('#lineBtn').href='https://line.me/R/share?text='+encodeURIComponent(lineText(lastLink));
+  $('#qrNote').textContent='';
+  if(window.qrcode){try{const q=qrcode(0,'L');q.addData(lastLink);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});
+    const n=q.getModuleCount();qrCanvas=document.createElement('canvas');const c=8,sz=(n+4)*c;qrCanvas.width=qrCanvas.height=sz;const g=qrCanvas.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,sz,sz);g.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect((k+2)*c,(r+2)*c,c,c);
+    if(n>89)$('#qrNote').textContent='人数が多いので二次元コードが細かくなっています。読み取りにくいときはリンクを送ってください。'}catch(e){$('#qr').innerHTML='';$('#qrNote').textContent='人数が多すぎて二次元コードにできません。リンクを送ってください。'}}
+  else $('#qr').innerHTML='<p class="hint" style="color:#333">二次元コードの準備中です。もう一度押してください</p>';
+  flash('リンクを作りました')}
+
+/* ---- 見る側 ---- */
+async function viewer(){if(!location.hash.startsWith('#s='))return false;
+  try{const o=await unpack(location.hash.slice(3));document.body.classList.add('viewing');$('#viewer').hidden=false;document.title=o.t+' の席';
+    $('#vT').textContent=o.t+' の席';$('#vD').textContent=o.d||'';
+    $('#vAll').innerHTML=o.s.map(([t,ns])=>`<div class="vcard"><h4>${esc(t)}</h4><ul>${ns.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`).join('');
+    const find=()=>{const q=$('#vQ').value.replace(/\s/g,'');if(!q){$('#vRes').innerHTML='';return}
+      const hits=[];o.s.forEach(([t,ns])=>ns.forEach(n=>{if(n.replace(/\s/g,'').includes(q))hits.push([n,t,ns])}));
+      $('#vRes').innerHTML=hits.length?hits.slice(0,5).map(([n,t,ns])=>`<div class="vhit"><div>${esc(n)} さんの席は</div><div class="big">${esc(t)}</div><div style="margin-top:6px;font-size:14px">同じ卓:${ns.filter(x=>x!==n).map(esc).join('、')}</div></div>`).join(''):'<p class="hint" style="font-size:15px">見つかりません。名字だけ、または名前だけで試してください</p>'};
+    $('#vQ').addEventListener('input',find);return true}
+  catch(e){return false}}
 
 /* ---- イベント ---- */
 let noClick=0;
@@ -448,7 +625,34 @@ $('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 const goScroll=()=>{go();if(innerWidth<=760&&S.tables.length)$('#tip').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#aBtn').onclick=addOne;
 $('#aGen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';$('#aGen').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',on)});
-$('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)delOne(b.dataset.del)});
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){delOne(b.dataset.del);return}const c=e.target.closest('[data-edit]');if(c)pmOpen(c.dataset.edit)});
+$('#rules').addEventListener('click',e=>{const a=e.target.closest('[data-unfix]'),b=e.target.closest('[data-rr]');if(a){const p=S.people.find(x=>x.id===a.dataset.unfix);if(p)p.fixT=null;render()}if(b){S.rules.splice(+b.dataset.rr,1);render()}});
+$('#tables').addEventListener('click',e=>{const b=e.target.closest('[data-cap]');if(!b)return;e.stopPropagation();const i=S.tables.findIndex(t=>t.id===b.dataset.cap);const t=S.tables[i];if(!t)return;
+  const n=Math.max(2,Math.min(20,t.seats.length+(+b.dataset.d)));if(n===t.seats.length)return;snap();
+  if(n<t.seats.length){const gone=t.seats.slice(n).filter(Boolean);t.seats=t.seats.slice(0,n);for(const g of gone){const k=t.seats.indexOf(null);if(k>=0)t.seats[k]=g}}else t.seats.push(null);
+  S.caps=S.tables.map(x=>x.seats.length);render();flash(`${t.name}を${n}席にしました`)},true);
+$('#cap').addEventListener('change',()=>{S.caps=[];save()});
+$('#tcount').addEventListener('change',()=>{save()});
+$('#pm').addEventListener('click',e=>{if(e.target.id==='pm')pmClose();const b=e.target.closest('[data-rr]');if(b){S.rules.splice(+b.dataset.rr,1);save();pmFill()}});
+$('#pmClose').onclick=pmClose;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pm').hidden)pmClose()});
+$('#pmName').addEventListener('change',e=>{const p=pmP();if(p&&e.target.value.trim()){p.name=e.target.value.trim();remember([p]);serialize();$('#pmT').textContent=p.name+' さん';save()}});
+$('#pmGroup').addEventListener('change',e=>{const p=pmP();if(p){p.group=e.target.value.trim();serialize();save()}});
+$('#pmGen').addEventListener('click',e=>{const b=e.target.closest('button'),p=pmP();if(!b||!p)return;const v=normG(b.dataset.v);p.gender=p.gender===v?'':v;serialize();save();pmFill()});
+$('#pmFix').onchange=e=>{const p=pmP();if(p){p.fixT=e.target.value===''?null:+e.target.value;save();if(p.fixT!=null)flash(`${p.name} さんを固定しました。次の「チーム分けする」から反映されます`)}};
+$('#pmApart').onchange=e=>{addRule('apart',pmId,e.target.value);pmFill()};
+$('#pmNear').onchange=e=>{addRule('near',pmId,e.target.value);pmFill()};
+$('#pmFee').addEventListener('input',e=>{const p=pmP();if(p){const v=e.target.value.replace(/[^\d]/g,'');p.fee=v===''?null:+v;save()}});
+$('#pmAbs').onclick=()=>{const p=pmP();if(!p)return;snap();p.absent=!p.absent;if(p.absent)S.tables.forEach(t=>t.seats=t.seats.map(x=>x===p.id?null:x));save();pmFill();flash(p.absent?`${p.name} さんを欠席にしました`:`${p.name} さんを出席にもどしました`)};
+$('#pmDel').onclick=()=>{const id=pmId;$('#pm').hidden=true;document.body.style.overflow='';pmId=null;delOne(id)};
+$('#fee').addEventListener('input',e=>{S.fee=e.target.value.replace(/[^\d]/g,'');feeRender();save()});
+$('#feeList').addEventListener('click',e=>{const b=e.target.closest('[data-paid]');if(!b)return;const p=S.people.find(x=>x.id===b.dataset.paid);if(p){p.paid=!p.paid;buzz();feeRender();save()}});
+$('#feeList').addEventListener('change',e=>{const i=e.target.closest('[data-fee]');if(!i)return;const p=S.people.find(x=>x.id===i.dataset.fee);if(p){const v=i.value.replace(/[^\d]/g,'');p.fee=v===''?null:+v;feeRender();save()}});
+$('#unpaidCopy').onclick=async()=>{const L=S.people.filter(p=>!p.absent&&!p.paid);if(!L.length){flash('全員から集まっています');return}try{await navigator.clipboard.writeText(`会費がまだの人(${L.length}人)\n`+L.map(p=>`・${p.name} ${yen(amt(p))}`).join('\n'));flash('まだの人をコピーしました')}catch(e){flash('コピーできませんでした')}};
+$('#shareMake').onclick=shareMake;
+$('#urlCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#shareUrl').value);flash('リンクをコピーしました')}catch(e){$('#shareUrl').select();flash('リンクを長押ししてコピーしてください')}};
+$('#lineCopy').onclick=async()=>{if(!S.tables.length){flash('先にチーム分けしてください');return}const link=lastLink||await makeLink();try{await navigator.clipboard.writeText(lineText(link));flash('LINE用の文をコピーしました。LINEに貼り付けてください')}catch(e){flash('コピーできませんでした')}};
+$('#qrSave').onclick=()=>{if(!qrCanvas){flash('先にリンクを作ってください');return}qrCanvas.toBlob(b=>saveFile(`席の二次元コード_${stamp()}.png`,b),'image/png')};
 $('#clearBtn').onclick=()=>{if(!S.people.length)return;const b=$('#clearBtn');if(b.dataset.arm){delete b.dataset.arm;b.textContent='全員消す';snap();S.people=[];S.tables=[];serialize();render();flash('全員消しました(「ひとつ戻す」では戻りません)')}else{b.dataset.arm=1;b.textContent='本当に消す?もう一度押す';setTimeout(()=>{delete b.dataset.arm;b.textContent='全員消す'},3000)}};$('#aName').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addOne()}});
 $('#goBtn').onclick=goScroll;$('#againBtn').onclick=go;
 $('#shape').onchange=e=>{S.shape=e.target.value;render()};
@@ -483,7 +687,7 @@ let ft;function flash(t){$('#msg').textContent=t;clearTimeout(ft);ft=setTimeout(
 
 /* ---- 出力 ---- */
 function listing(){const M=pmap();return S.tables.map(t=>`【${t.name}】\n`+t.seats.map((p,i)=>p&&M[p]?`  ${i+1}. ${M[p].name}${M[p].group?`(${M[p].group})`:''}`:null).filter(Boolean).join('\n')).join('\n\n')}
-$('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText([$('#evTitle').value,fmtDay($('#evDay').value),$('#evDate').value].filter(Boolean).join(' ')+'\n\n'+listing());flash('席順をコピーしました')}catch(e){flash('コピーできませんでした')}};
+$('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(evHead()+'\n\n'+listing());flash('席順をコピーしました')}catch(e){flash('コピーできませんでした')}};
 let DL=null;
 (async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){DL=null}})();
 async function saveFile(name,data){
@@ -527,7 +731,21 @@ $('#pdfBtn').onclick=async()=>{
   }catch(e){area.innerHTML='';flash('PDFを作れませんでした。もう一度お試しください')}
 };
 
+$('#cardBtn').onclick=async()=>{
+  const M=pmap();const L=[];S.tables.forEach(t=>t.seats.forEach(x=>{if(x&&M[x])L.push([M[x].name,t.name])}));
+  if(!L.length){flash('先にチーム分けしてください');return}
+  if(!window.html2canvas||!window.jspdf){flash('PDFの準備中です。数秒後にもう一度どうぞ');return}
+  flash(`席札を作っています…(${L.length}枚)`);
+  const area=$('#cap-area'),{jsPDF}=window.jspdf,pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'}),ev=esc($('#evTitle').value);
+  const half=(n,t,rot)=>`<div style="height:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;${rot?'transform:rotate(180deg);':''}"><div style="font-size:13px;color:#d6402b;font-weight:700">${esc(t)}</div><div style="font-family:'Zen Maru Gothic','Noto Sans JP';font-weight:900;font-size:${n.length>6?30:38}px;letter-spacing:.04em;text-align:center;line-height:1.15;padding:0 10px">${esc(n)}</div><div style="font-size:11px;color:#6b625a">${ev}</div></div>`;
+  try{for(let k=0;k<L.length;k+=6){
+    const cards=L.slice(k,k+6).map(([n,t])=>`<div style="border:1.5px dashed #b9afa5;height:340px;position:relative">${half(n,t,true)}<div style="position:absolute;left:0;right:0;top:50%;border-top:1px dotted #d6402b"></div>${half(n,t,false)}</div>`).join('');
+    area.innerHTML=`<div style="width:794px;height:1123px;padding:40px 36px;background:#fff;color:#1d1a17;font-family:'Noto Sans JP',sans-serif"><div style="font-size:11px;color:#6b625a;margin-bottom:8px">点線で切り、まん中の赤い線で山折りにして立ててください</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${cards}</div></div>`;
+    const c=await html2canvas(area.firstChild,{scale:2,backgroundColor:'#fff'});if(k)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)}
+    area.innerHTML='';await saveFile(`席札_${stamp()}.pdf`,pdf.output('blob'))}catch(e){area.innerHTML='';flash('席札を作れませんでした。もう一度お試しください')}};
+(async()=>{if(await viewer())return;})();
 load();render();
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#s='))viewer()});
 }
 </script>
 </body>
