@@ -56,6 +56,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .evtools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--sub);align-items:center}
 @media(max-width:760px){.evbar .wrap{grid-template-columns:minmax(0,1fr)}.evf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.evf #evTitle{grid-column:1/-1}}
 </style>
+<div id="impBar" hidden style="background:var(--ai);color:#fff;padding:14px max(4vw,14px)"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span id="impT" style="font-weight:700"></span><span class="row"><button class="btn" id="impNo" type="button" style="background:transparent;color:#fff;border-color:#fff">やめる</button><button class="btn" id="impYes" type="button" style="background:#fff;color:var(--ai);border-color:#fff">取り込む</button></span></div></div>
 <section class="evbar"><div class="wrap">
   <div class="evpick"><span class="lbl">どの会?(会ごとに自動で保存されます)</span>
     <div class="row"><select id="evSel" aria-label="会を選ぶ"></select><button class="btn" id="evNew" type="button">＋新しい会</button></div>
@@ -743,7 +744,17 @@ $('#cardBtn').onclick=async()=>{
     area.innerHTML=`<div style="width:794px;height:1123px;padding:40px 36px;background:#fff;color:#1d1a17;font-family:'Noto Sans JP',sans-serif"><div style="font-size:11px;color:#6b625a;margin-bottom:8px">点線で切り、まん中の赤い線で山折りにして立ててください</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${cards}</div></div>`;
     const c=await html2canvas(area.firstChild,{scale:2,backgroundColor:'#fff'});if(k)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)}
     area.innerHTML='';await saveFile(`席札_${stamp()}.pdf`,pdf.output('blob'))}catch(e){area.innerHTML='';flash('席札を作れませんでした。もう一度お試しください')}};
-(async()=>{if(await viewer())return;})();
+async function importLink(){if(!location.hash.startsWith('#import='))return;let o;try{o=await unpack(location.hash.slice(8))}catch(e){flash('取り込み用のリンクを読めませんでした');return}
+  const dup=Object.values(ST.events).find(e=>e.importKey&&e.importKey===o.key);
+  $('#impT').textContent=`「${o.title||'会'}」の参加者 ${o.people.length}人を取り込みますか?`+(dup?'(前にも取り込んだ会です。新しく別に作ります)':'');$('#impBar').hidden=false;
+  const clear=()=>{$('#impBar').hidden=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}};
+  $('#impNo').onclick=clear;
+  $('#impYes').onclick=()=>{save();const e=blankEv();const ids=o.people.map(()=>newId());
+    Object.assign(e,{title:o.title||'',day:o.day||e.day,place:o.place||'',cap:String(o.cap||6),fee:o.fee?String(o.fee):'',mode:o.mode||'mix',importKey:o.key||'',
+      people:o.people.map((r,i)=>({id:ids[i],name:r[0],group:r[1]||'',gender:normG(r[2]||'')})),
+      rules:[...(o.near||[]).map(([a,b])=>({type:'near',a:ids[a],b:ids[b]})),...(o.apart||[]).map(([a,b])=>({type:'apart',a:ids[a],b:ids[b]}))]});
+    ST.events[e.id]=e;ST.cur=e.id;applyEv(e);remember(e.people);evList();render();clear();flash(`${o.people.length}人を取り込みました。「チーム分けする」で並べられます`)}}
+(async()=>{if(await viewer())return;importLink()})();
 load();render();
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#s='))viewer()});
 }
