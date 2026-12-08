@@ -172,7 +172,7 @@ label.f input,label.f select{min-height:44px;border:1.5px solid var(--line);bord
 .tname small{color:var(--sub);font-size:13px;white-space:nowrap}
 .round{position:relative;width:100%;max-width:260px;aspect-ratio:1;margin:0 auto}
 .round .board{position:absolute;inset:30%;border-radius:50%;background:var(--shu2);border:2px solid var(--shu);display:grid;place-items:center;font-family:"Zen Maru Gothic";font-weight:900;font-size:22px;color:var(--shu)}
-.long{display:grid;grid-template-rows:auto 26px auto;gap:6px}
+.long{display:grid;grid-template-rows:auto auto auto;gap:6px}
 .long .side{display:grid;gap:6px}
 .long .board{background:var(--shu2);border:2px solid var(--shu);border-radius:8px;display:grid;place-items:center;color:var(--shu);font-weight:900;font-family:"Zen Maru Gothic";font-size:14px}
 .seat{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;padding:3px 4px;text-align:center;line-height:1.2;display:grid;place-items:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -181,6 +181,12 @@ label.f input,label.f select{min-height:44px;border:1.5px solid var(--line);bord
 .seat.empty{border-style:dashed;color:var(--sub);font-size:12px}
 .seat.m{border-left:4px solid var(--ai)}.seat.w{border-left:4px solid var(--shu)}
 body.picking .seat:not(.sel){border-color:var(--shu);border-style:dashed}body.picking .seat.empty{background:var(--shu2)}
+button.board{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:0;line-height:1.1;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+button.board small{font-size:10px;font-family:"Noto Sans JP";font-weight:600;opacity:.7}
+button.board:active{transform:scale(.95)}
+.round button.board{color:var(--shu)}.long button.board{min-height:34px;flex-direction:row!important;gap:8px}
+.tbl.tsel{outline:3px solid var(--shu);outline-offset:2px}.tbl.tsel button.board{background:var(--shu);color:#fff}
+body.tpick .tbl:not(.tsel) button.board{border-style:dashed;animation:tp 1.2s ease-in-out infinite}@keyframes tp{50%{background:var(--bg)}}
 .seat.press{transform:scale(.95);background:var(--card)}
 .seat.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}.seat.sel .g{color:var(--bg);opacity:.75}
 .seat.over{outline:3px dashed var(--shu);outline-offset:1px}
@@ -212,7 +218,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
     <h2><span class="num">3</span>座席シート</h2>
     <div class="meta" id="sheetMeta" style="color:var(--sub);font-size:15px"></div>
   </div>
-  <p class="tip" id="tip">名前をタップ → 移したい席をタップで入れ替え。スマホは<b>長押し</b>でそのまま引っぱって移動、パソコンはドラッグでも動かせます。</p>
+  <p class="tip" id="tip">名前をタップ → 移したい席をタップで入れ替え。スマホは<b>長押し</b>でそのまま引っぱって移動、パソコンはドラッグでも動かせます。卓の真ん中(卓の名前)をタップすると、卓ごと入れ替えられます。</p>
   <div class="legend" style="margin-bottom:12px"><span><i style="background:var(--ai)"></i>男性</span><span><i style="background:var(--shu)"></i>女性</span><span>卓の名前はタップで書き換えられます</span></div>
   <div id="tables" class="tables"></div>
   <div class="bench" id="benchBox"><h3>席が決まっていない人 <span class="count" id="benchCnt">0</span></h3><div class="list" id="bench"></div></div>
@@ -500,18 +506,20 @@ function seatHTML(pid,tid,i,M){
   if(!p)return`<button class="seat empty" data-ref="${ref}" draggable="false" type="button">空席</button>`;
   return`<button class="seat ${p.gender} ${sel===ref?'sel':''}" data-ref="${ref}" draggable="true" type="button"><span><span class="n">${esc(p.name)}</span>${p.group?`<span class="g">${esc(p.group)}</span>`:''}${isFix(p)?'<span class="fxm">固定</span>':''}</span></button>`;
 }
+const board=(t,label,pdf)=>pdf?`<div class="board">${esc(label)}</div>`:`<button type="button" class="board" data-tsw="${t.id}" aria-label="${esc(t.name)}を卓ごと入れ替え">${esc(label)}${tsel===t.id?'<small>選択中</small>':'<small>卓ごと</small>'}</button>`;
+let tsel=null;
 function tableHTML(t,M,forPdf){
   const n=t.seats.length,filled=t.seats.filter(Boolean).length;
   let body;
   if(S.shape==='round'){
-    body=`<div class="round"><div class="board">${esc(t.name.replace(/卓$/,''))}</div>${t.seats.map((pid,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;const x=50+40*Math.cos(a),y=50+40*Math.sin(a);return`<div style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);width:31%">${seatHTML(pid,t.id,i,M).replace('class="seat','style="width:100%" class="seat')}</div>`}).join('')}</div>`;
+    body=`<div class="round">${board(t,t.name.replace(/卓$/,''),forPdf)}${t.seats.map((pid,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;const x=50+40*Math.cos(a),y=50+40*Math.sin(a);return`<div style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);width:31%">${seatHTML(pid,t.id,i,M).replace('class="seat','style="width:100%" class="seat')}</div>`}).join('')}</div>`;
   }else{
     const h=Math.ceil(n/2),cols=`grid-template-columns:repeat(${h},minmax(0,1fr))`;
     const top=t.seats.slice(0,h).map((p,i)=>seatHTML(p,t.id,i,M)).join('');
     const bot=t.seats.slice(h).map((p,i)=>seatHTML(p,t.id,i+h,M)).join('');
-    body=`<div class="long"><div class="side" style="${cols}">${top}</div><div class="board">${esc(t.name)}</div><div class="side" style="${cols}">${bot}</div></div>`;
+    body=`<div class="long"><div class="side" style="${cols}">${top}</div>${board(t,t.name,forPdf)}<div class="side" style="${cols}">${bot}</div></div>`;
   }
-  return`<div class="tbl"><div class="tname">${forPdf?`<h3 style="font-size:20px">${esc(t.name)}</h3>`:`<input value="${esc(t.name)}" data-tid="${t.id}" aria-label="卓の名前">`}<small>${filled}/${n}人</small>${forPdf?'':`<span class="capb"><button type="button" data-cap="${t.id}" data-d="-1" aria-label="席を減らす">−</button><button type="button" data-cap="${t.id}" data-d="1" aria-label="席を増やす">＋</button></span>`}</div>${body}</div>`;
+  return`<div class="tbl${tsel===t.id?' tsel':''}"><div class="tname">${forPdf?`<h3 style="font-size:20px">${esc(t.name)}</h3>`:`<input value="${esc(t.name)}" data-tid="${t.id}" aria-label="卓の名前">`}<small>${filled}/${n}人</small>${forPdf?'':`<span class="capb"><button type="button" data-cap="${t.id}" data-d="-1" aria-label="席を減らす">−</button><button type="button" data-cap="${t.id}" data-d="1" aria-label="席を増やす">＋</button></span>`}</div>${body}</div>`;
 }
 function benchIds(){const used=new Set(S.tables.flatMap(t=>t.seats).filter(Boolean));return S.people.filter(p=>!used.has(p.id)&&!p.absent).map(p=>p.id)}
 function absentIds(){return S.people.filter(p=>p.absent).map(p=>p.id)}
@@ -543,11 +551,25 @@ function move(a,b){
 }
 function dock(p){const d=$('#dock');if(p){d.classList.add('on');$('#dockT').innerHTML=`<b style="color:inherit">${esc(p.name)}</b> さんを選択中<br>移す先をタップ`;$('#dockUndo').textContent='やめる';$('#dockPdf').hidden=true}else{d.classList.remove('on');$('#dockT').innerHTML='席をタップで選んで入れ替え。<b>長押し</b>で引っぱって移動';$('#dockUndo').textContent='戻す';$('#dockPdf').hidden=false}}
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
-function onTap(ref){
-  if(sel){const s=sel;sel=null;dock(null);if(s!==ref)move(s,ref);else markSel();$('#tip').innerHTML='名前をタップ → 移したい席をタップで入れ替え。スマホは<b>長押し</b>でそのまま引っぱって移動、パソコンはドラッグでも動かせます。';return}
+function onTap(ref){if(tsel){tsel=null;document.body.classList.remove('tpick');dock(null);render()}
+  if(sel){const s=sel;sel=null;dock(null);if(s!==ref)move(s,ref);else markSel();$('#tip').innerHTML='名前をタップ → 移したい席をタップで入れ替え。スマホは<b>長押し</b>でそのまま引っぱって移動、パソコンはドラッグでも動かせます。卓の真ん中(卓の名前)をタップすると、卓ごと入れ替えられます。';return}
   if(!getRef(ref))return;sel=ref;buzz();markSel();
   const p=pmap()[getRef(ref)];$('#tip').innerHTML=`<b>${esc(p.name)}</b> さんを選択中。移したい席(空席・別の人・「ここに外す」)をタップ`;dock(p);
 }
+
+/* ---- 卓ごと入れ替え ---- */
+function swapTables(a,b){const A=S.tables.find(t=>t.id===a),B=S.tables.find(t=>t.id===b);if(!A||!B)return;snap();
+  const ma=A.seats.filter(Boolean),mb=B.seats.filter(Boolean);
+  const fill=(T,m)=>{const out=m.slice(T.seats.length);T.seats=Array(T.seats.length).fill(null);m.slice(0,T.seats.length).forEach((x,i)=>T.seats[i]=x);return out.length};
+  const over=fill(A,mb)+fill(B,ma);tsel=null;document.body.classList.remove('tpick');dock(null);render();buzz();
+  flash(`${A.name}と${B.name}のメンバーを入れ替えました`+(over?`(席が足りず${over}人が「席が決まっていない人」へ)`:''))}
+function onTable(id){if(sel){sel=null;markSel();dock(null)}
+  if(!tsel){tsel=id;document.body.classList.add('tpick');render();const T=S.tables.find(t=>t.id===id);
+    const d=$('#dock');d.classList.add('on');$('#dockT').innerHTML=`<b style="color:inherit">${esc(T.name)}</b>を選択中<br>入れ替える卓の真ん中をタップ`;$('#dockUndo').textContent='やめる';$('#dockPdf').hidden=true;
+    $('#tip').innerHTML=`<b>${esc(T.name)}</b>を選択中。入れ替えたい卓の真ん中(卓の名前)をタップすると、メンバーが丸ごと入れ替わります`;buzz();return}
+  if(tsel===id){tsel=null;document.body.classList.remove('tpick');dock(null);render();return}
+  swapTables(tsel,id)}
+$('#tables').addEventListener('click',e=>{const b=e.target.closest('[data-tsw]');if(!b)return;e.stopPropagation();if(Date.now()<noClick)return;onTable(b.dataset.tsw)});
 
 /* ---- 1人の設定 ---- */
 let pmId=null;
@@ -693,7 +715,7 @@ const dz=$('#drop');
 dz.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();dz.classList.add('on')}});
 dz.addEventListener('dragleave',()=>dz.classList.remove('on'));
 dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('on');const f=e.dataTransfer.files[0];if(f)readFile(f)});
-$('#dockUndo').onclick=()=>{if(sel){sel=null;dock(null);$('#tip').innerHTML='名前をタップ → 移したい席をタップで入れ替え。スマホは<b>長押し</b>でそのまま引っぱって移動、パソコンはドラッグでも動かせます。';render()}else $('#undoBtn').click()};
+$('#dockUndo').onclick=()=>{if(tsel){tsel=null;document.body.classList.remove('tpick');dock(null);render();return}if(sel){sel=null;dock(null);$('#tip').innerHTML='名前をタップ → 移したい席をタップで入れ替え。スマホは<b>長押し</b>でそのまま引っぱって移動、パソコンはドラッグでも動かせます。卓の真ん中(卓の名前)をタップすると、卓ごと入れ替えられます。';render()}else $('#undoBtn').click()};
 $('#dockPdf').onclick=()=>$('#pdfBtn').click();
 $('#undoBtn').onclick=()=>{const h=hist.pop();if(!h){flash('これ以上戻せません');return}const o=JSON.parse(h);S.tables=o.t||o;if(o.a){const A=new Set(o.a);S.people.forEach(p=>p.absent=A.has(p.id))}sel=null;render()};
 let ft;function flash(t){$('#msg').textContent=t;clearTimeout(ft);ft=setTimeout(()=>$('#msg').textContent='',5000)}
