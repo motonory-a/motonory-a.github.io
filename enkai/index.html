@@ -699,10 +699,10 @@ $('#pmDel').onclick=()=>{const id=pmId;$('#pm').hidden=true;document.body.style.
 $('#fee').addEventListener('input',e=>{S.fee=e.target.value.replace(/[^\d]/g,'');feeRender();save()});
 $('#feeList').addEventListener('click',e=>{const b=e.target.closest('[data-paid]');if(!b)return;const p=S.people.find(x=>x.id===b.dataset.paid);if(p){p.paid=!p.paid;buzz();feeRender();save()}});
 $('#feeList').addEventListener('change',e=>{const i=e.target.closest('[data-fee]');if(!i)return;const p=S.people.find(x=>x.id===i.dataset.fee);if(p){const v=i.value.replace(/[^\d]/g,'');p.fee=v===''?null:+v;feeRender();save()}});
-$('#unpaidCopy').onclick=async()=>{const L=S.people.filter(p=>!p.absent&&!p.paid);if(!L.length){flash('全員から集まっています');return}try{await navigator.clipboard.writeText(`会費がまだの人(${L.length}人)\n`+L.map(p=>`・${p.name} ${yen(amt(p))}`).join('\n'));flash('まだの人をコピーしました')}catch(e){flash('コピーできませんでした')}};
+$('#unpaidCopy').onclick=async()=>{const L=S.people.filter(p=>!p.absent&&!p.paid);if(!L.length){flash('全員から集まっています');return}try{await copyText(`会費がまだの人(${L.length}人)\n`+L.map(p=>`・${p.name} ${yen(amt(p))}`).join('\n'));flash('まだの人をコピーしました')}catch(e){flash('コピーできませんでした')}};
 $('#shareMake').onclick=shareMake;
-$('#urlCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#shareUrl').value);flash('リンクをコピーしました')}catch(e){$('#shareUrl').select();flash('リンクを長押ししてコピーしてください')}};
-$('#lineCopy').onclick=async()=>{if(!S.tables.length){flash('先にチーム分けしてください');return}const link=lastLink||await makeLink();try{await navigator.clipboard.writeText(lineText(link));flash('LINE用の文をコピーしました。LINEに貼り付けてください')}catch(e){flash('コピーできませんでした')}};
+$('#urlCopy').onclick=async()=>{try{await copyText($('#shareUrl').value);flash('リンクをコピーしました')}catch(e){$('#shareUrl').select();flash('リンクを長押ししてコピーしてください')}};
+$('#lineCopy').onclick=async()=>{if(!S.tables.length){flash('先にチーム分けしてください');return}const link=lastLink||await makeLink();try{await copyText(lineText(link));flash('LINE用の文をコピーしました。LINEに貼り付けてください')}catch(e){flash('コピーできませんでした')}};
 $('#qrSave').onclick=()=>{if(!qrCanvas){flash('先にリンクを作ってください');return}qrCanvas.toBlob(b=>saveFile(`席の二次元コード_${stamp()}.png`,b),'image/png')};
 $('#clearBtn').onclick=()=>{if(!S.people.length)return;const b=$('#clearBtn');if(b.dataset.arm){delete b.dataset.arm;b.textContent='全員消す';snap();S.people=[];S.tables=[];serialize();render();flash('全員消しました(「ひとつ戻す」では戻りません)')}else{b.dataset.arm=1;b.textContent='本当に消す?もう一度押す';setTimeout(()=>{delete b.dataset.arm;b.textContent='全員消す'},3000)}};$('#aName').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addOne()}});
 $('#goBtn').onclick=goScroll;$('#againBtn').onclick=go;
@@ -738,10 +738,14 @@ let ft;function flash(t){$('#msg').textContent=t;clearTimeout(ft);ft=setTimeout(
 
 /* ---- 出力 ---- */
 function listing(){const M=pmap();return S.tables.map(t=>`【${t.name}】\n`+t.seats.map((p,i)=>p&&M[p]?`  ${i+1}. ${M[p].name}${M[p].group?`(${M[p].group})`:''}`:null).filter(Boolean).join('\n')).join('\n\n')}
-$('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(evHead()+'\n\n'+listing());flash('席順をコピーしました')}catch(e){flash('コピーできませんでした')}};
+$('#copyBtn').onclick=async()=>{try{await copyText(evHead()+'\n\n'+listing());flash('席順をコピーしました')}catch(e){flash('コピーできませんでした')}};
 let DL=null;
 (async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){DL=null}})();
+const RN=window.ReactNativeWebView;
+async function copyText(t){if(RN){RN.postMessage(JSON.stringify({type:'copy',text:String(t)}));return}return navigator.clipboard.writeText(t)}
+const toB64=d=>new Promise((ok,ng)=>{const b=d instanceof Blob?d:new Blob([typeof d==='string'?d:new Uint8Array(d.buffer||d)]);const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ng;r.readAsDataURL(b)});
 async function saveFile(name,data){
+  if(RN){try{RN.postMessage(JSON.stringify({type:'save',name,b64:await toB64(data)}));flash('保存・共有の画面を開きます')}catch(e){flash('保存できませんでした')}return}
   if(!DL){try{const bl=data instanceof Blob?data:new Blob([data],{type:'text/plain'});const u=URL.createObjectURL(bl);const x=document.createElement('a');x.href=u;x.download=name;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);flash('保存しました')}catch(e){flash('保存できませんでした。「席順をコピー」をお使いください')}return}
   try{await DL.save({filename:name,data});flash('保存しました')}catch(e){flash(e&&e.code==='declined'?'保存をやめました':'保存できませんでした')}
 }
