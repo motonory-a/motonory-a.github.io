@@ -451,7 +451,7 @@ function go(){
   snap();
   const cap=Math.max(2,Math.min(20,+$('#cap').value||6));
   const caps=capsFor(P.length,cap),tc=caps.length;
-  const oldNames=S.tables.map(t=>t.name);
+  const oldNames=S.tables.map(t=>DEFNAME.test(t.name)?null:t.name);
   const T=caps.map((c,i)=>({id:'t'+i,name:oldNames[i]||tname(i),cap:c,m:[]}));
   const gb=$('#gbal').checked,ids=new Set(P.map(p=>p.id));
   const rules=S.rules.filter(r=>ids.has(r.a)&&ids.has(r.b));
@@ -666,8 +666,24 @@ $('#tables').addEventListener('click',e=>{const b=e.target.closest('[data-cap]')
   const n=Math.max(2,Math.min(20,t.seats.length+(+b.dataset.d)));if(n===t.seats.length)return;snap();
   if(n<t.seats.length){const gone=t.seats.slice(n).filter(Boolean);t.seats=t.seats.slice(0,n);for(const g of gone){const k=t.seats.indexOf(null);if(k>=0)t.seats[k]=g}}else t.seats.push(null);
   S.caps=S.tables.map(x=>x.seats.length);render();flash(`${t.name}を${n}席にしました`)},true);
-$('#cap').addEventListener('change',()=>{S.caps=[];save()});
-$('#tcount').addEventListener('change',()=>{save()});
+const DEFNAME=/^([A-Z]|Z\d+|\d+)卓$/;
+function applyLayout(resetCaps){if(!S.tables.length){save();return}
+  const cap=Math.max(2,Math.min(20,+$('#cap').value||6));if(resetCaps)S.caps=[];
+  const N=S.people.filter(p=>!p.absent).length;let tc=+$('#tcount').value;
+  if(!tc){tc=0;let sum=0;while(sum<N&&tc<40){sum+=S.caps[tc]||cap;tc++}}tc=Math.max(1,Math.min(40,tc));
+  snap();const out=[];
+  S.tables.slice(tc).forEach(t=>out.push(...t.seats.filter(Boolean)));S.tables=S.tables.slice(0,tc);
+  for(let i=S.tables.length;i<tc;i++)S.tables.push({id:'t'+Date.now().toString(36)+i,name:tname(i),seats:[]});
+  S.tables.forEach((t,i)=>{const n=Math.max(2,Math.min(20,S.caps[i]||cap));if(t.seats.length>n){const m=t.seats.filter(Boolean);t.seats=Array(n).fill(null);m.slice(0,n).forEach((x,k)=>t.seats[k]=x);out.push(...m.slice(n))}else while(t.seats.length<n)t.seats.push(null)});
+  let k=0;for(const t of S.tables)for(let i=0;i<t.seats.length&&k<out.length;i++)if(!t.seats[i])t.seats[i]=out[k++];
+  const left=out.length-k;render();
+  flash(`${tc}卓・${cap}席にしました`+(left?`(席が足りず${left}人が「席が決まっていない人」へ)`:'')+'。並べ直すときは「チーム分けする」')}
+let layT=0;const layoutSoon=r=>{clearTimeout(layT);layT=setTimeout(()=>applyLayout(r),500)};
+$('#cap').addEventListener('input',()=>{if($('#cap').value)layoutSoon(true)});
+$('#cap').addEventListener('change',()=>{clearTimeout(layT);if(+$('#cap').value)applyLayout(true)});
+$('#tcount').addEventListener('input',()=>{if($('#tcount').value)layoutSoon(false)});
+$('#tcount').addEventListener('change',()=>{clearTimeout(layT);applyLayout(false)});
+$('#naming').addEventListener('change',()=>{S.tables.forEach((t,i)=>{if(DEFNAME.test(t.name))t.name=tname(i)});render();flash('卓の呼び方を変えました')});
 $('#pm').addEventListener('click',e=>{if(e.target.id==='pm')pmClose();const b=e.target.closest('[data-rr]');if(b){S.rules.splice(+b.dataset.rr,1);save();pmFill()}});
 $('#pmClose').onclick=pmClose;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pm').hidden)pmClose()});
@@ -690,7 +706,7 @@ $('#lineCopy').onclick=async()=>{if(!S.tables.length){flash('先にチーム分�
 $('#qrSave').onclick=()=>{if(!qrCanvas){flash('先にリンクを作ってください');return}qrCanvas.toBlob(b=>saveFile(`席の二次元コード_${stamp()}.png`,b),'image/png')};
 $('#clearBtn').onclick=()=>{if(!S.people.length)return;const b=$('#clearBtn');if(b.dataset.arm){delete b.dataset.arm;b.textContent='全員消す';snap();S.people=[];S.tables=[];serialize();render();flash('全員消しました(「ひとつ戻す」では戻りません)')}else{b.dataset.arm=1;b.textContent='本当に消す?もう一度押す';setTimeout(()=>{delete b.dataset.arm;b.textContent='全員消す'},3000)}};$('#aName').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addOne()}});
 $('#goBtn').onclick=goScroll;$('#againBtn').onclick=go;
-$('#shape').onchange=e=>{S.shape=e.target.value;render()};
+$('#shape').onchange=e=>{S.shape=e.target.value;render();flash(S.shape==='long'?'長テーブルにしました':'丸テーブルにしました')};
 $('#names').addEventListener('input',()=>{fromText();render()});
 $('#names').addEventListener('change',()=>{if(!/山田 太郎,営業部/.test($('#names').value))remember(S.people);render()});
 ['evTitle','evDay','evDate','cap','tcount','naming','gbal'].forEach(id=>$('#'+id).addEventListener('change',save));
