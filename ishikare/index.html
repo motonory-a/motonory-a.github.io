@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>いしかれ〜天然石彼氏〜 369人の彼氏図鑑</title>
+<meta name="claude:search" content="天然石を男性キャラにした「いしかれ」の369人の彼氏図鑑の見本ページ。キービジュアルの下に彼のカードが並び、石の系統で絞り込んだり名前で探したりできる。カードを押すとバストアップ・全身・表情の絵とプロフィールが見られる。キャラクター図鑑、乙女ゲームの紹介ページに近い。">
+<style>
+:root{--bg:#fbf8fc;--ink:#2b2433;--sub:#7a6f86;--accent:#8a6bb8;--card:#fff;--line:#ebe3f2}
+*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;background:var(--bg);color:var(--ink)}
+.kv{position:relative;max-width:900px;margin:0 auto}.kv img{width:100%;display:block}
+.lead{max-width:900px;margin:0 auto;padding:28px 20px 8px;text-align:center}
+.lead h2{font-size:22px;letter-spacing:.15em;margin:0 0 8px}.lead p{color:var(--sub);margin:0;line-height:1.9;font-size:14px}
+.soon{display:inline-block;margin-top:14px;padding:8px 18px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:13px}
+.tools{position:sticky;top:0;z-index:5;background:rgba(251,248,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 16px}
+.tools .row{max-width:1100px;margin:0 auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tools input{flex:1;min-width:180px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit}
+.chips{max-width:1100px;margin:8px auto 0;display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chip{white-space:nowrap;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.count{font-size:12px;color:var(--sub)}
+.grid{max-width:1100px;margin:18px auto 60px;padding:0 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.thumb{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:52px;color:#fff}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.meta{padding:9px 10px 11px}.no{font-size:11px;color:var(--sub)}.nm{font-size:17px;font-weight:600;margin:1px 0}
+.st{font-size:12px;color:var(--accent)}.ty{font-size:11px;color:var(--sub);margin-top:3px}
+.modal{position:fixed;inset:0;background:rgba(30,20,40,.55);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;z-index:10;padding:20px 10px}
+.modal.on{display:flex}.box{background:#fff;border-radius:18px;max-width:880px;width:100%;overflow:hidden}
+.bh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.bh h3{margin:0;font-size:22px}.bh small{color:var(--sub);font-size:13px;margin-left:8px}
+.x{border:none;background:none;font-size:26px;cursor:pointer;color:var(--sub)}
+.tabs{display:flex;gap:6px;padding:12px 18px 0}.tab{padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-family:inherit;font-size:13px}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pv{padding:14px 18px;text-align:center}.pv img{max-width:100%;max-height:72vh;border-radius:10px}
+.noimg{padding:60px 20px;color:var(--sub);font-size:14px}
+dl{display:grid;grid-template-columns:7em 1fr;gap:8px 12px;padding:6px 22px 22px;margin:0;font-size:14px;line-height:1.7}
+dt{color:var(--sub)}dd{margin:0}.quote{grid-column:1/-1;background:#f6f1fa;border-radius:10px;padding:12px 14px;font-size:15px}
+.note{max-width:1100px;margin:0 auto;padding:0 16px;font-size:12px;color:#b07a2a}
+footer{text-align:center;padding:30px;color:var(--sub);font-size:12px;border-top:1px solid var(--line)}
+</style></head><body>
+<div class="kv"><img src="i/kv.webp" alt="いしかれ〜天然石彼氏〜"></div>
+<div class="lead"><h2>369人の彼氏図鑑</h2>
+<p>天然石が、彼になった。<br>水晶、アメジスト、ローズクォーツ…369の石から生まれた、大人の彼たち。<br>気になる彼を見つけてください。</p>
+<span class="soon">恋愛シミュレーションは近日公開</span></div>
+<div class="tools"><div class="row"><input id="q" placeholder="名前・よみ・石の名前でさがす"><span class="count" id="cnt"></span></div>
+<div class="chips" id="chips"></div></div>
+
+<div class="grid" id="grid"></div>
+<div class="modal" id="m"><div class="box"><div class="bh"><h3 id="mt"></h3><button class="x" onclick="closeM()">×</button></div>
+<div class="tabs" id="tabs"></div><div class="pv" id="pv"></div><dl id="dl"></dl></div></div>
+<footer>いしかれ〜天然石彼氏〜 ／ いしけん！〜天然石研究部〜と同じ街の物語<br>公式Instagram(準備中)</footer>
+<script>
+let D=[],FAMS=[];const IMG=n=>{const p="i/"+String(n).padStart(3,"0");return {bust:p+"b.webp",full:p+"f.webp",face:p+"e.webp"}};
+const pal=['#9b84c9','#c98aa8','#7fa8c9','#8fbf9f','#c9a46a','#a38fc0','#6fb1b0','#c97f7f','#8a9ac9','#b39a7a'];
+let fam='すべて';
+const chips=document.getElementById('chips');
+function init(){['すべて',...FAMS].forEach(f=>{const b=document.createElement('button');b.className='chip'+(f===fam?' on':'');b.textContent=f;b.onclick=()=>{fam=f;[...chips.children].forEach(c=>c.classList.toggle('on',c.textContent===f));draw()};chips.appendChild(b)});
+document.getElementById('q').oninput=draw;draw()}
+function draw(){const q=document.getElementById('q').value.trim();const g=document.getElementById('grid');g.innerHTML='';
+ const list=D.filter(x=>(fam==='すべて'||x.fam===fam)&&(!q||(x.name+x.yomi+x.stone).includes(q)));
+ document.getElementById('cnt').textContent=list.length+'人';
+ list.forEach(x=>{const c=document.createElement('div');c.className='card';const im=IMG(x.n);
+  c.innerHTML='<div class="thumb" style="background:'+pal[x.n%pal.length]+'">'+(im?'<img loading="lazy" src="'+im.bust+'" alt="'+x.name+'">':x.name[0])+'</div><div class="meta"><div class="no">No.'+String(x.n).padStart(3,'0')+'</div><div class="nm">'+x.name+'</div><div class="st">'+x.stone+'の彼</div><div class="ty">'+x.type+'・'+x.job+'</div></div>';
+  c.onclick=()=>openM(x);g.appendChild(c)})}
+function openM(x){const im=IMG(x.n);document.getElementById('mt').innerHTML=x.name+'<small>'+x.yomi+'／'+x.stone+'</small>';
+ const tabs=document.getElementById('tabs');tabs.innerHTML='';const pv=document.getElementById('pv');
+ const kinds=[['bust','バストアップ'],['full','全身'],['face','表情']];
+ const show=k=>{[...tabs.children].forEach(t=>t.classList.toggle('on',t.dataset.k===k));pv.innerHTML=im?'<img src="'+im[k]+'">':'<div class="noimg">見本では画像を省いています(公開版で入ります)</div>'};
+ kinds.forEach(([k,l])=>{const t=document.createElement('button');t.className='tab';t.dataset.k=k;t.textContent=l;t.onclick=()=>show(k);tabs.appendChild(t)});show('bust');
+ const row=(a,b)=>b?'<dt>'+a+'</dt><dd>'+b+'</dd>':'';
+ document.getElementById('dl').innerHTML='<div class="quote">'+x.kuse+'</div>'+row('No.',String(x.n).padStart(3,'0'))+row('石',x.stone+'('+x.fam+')')+row('誕生日',x.date)+row('年齢',x.age+'歳')+row('身長',x.height)+row('仕事',x.job)+row('タイプ',x.type)+row('性格',x.pers)+row('ギャップ',x.gap)+row('身につけた石',x.acc)+row('いしけんの子',x.kin_text);
+ document.getElementById('m').classList.add('on');document.body.style.overflow='hidden'}
+function closeM(){document.getElementById('m').classList.remove('on');document.body.style.overflow=''}
+document.getElementById('m').onclick=e=>{if(e.target.id==='m')closeM()};
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;FAMS=[...new Set(d.map(x=>x.fam))];init()}).catch(()=>{document.getElementById('grid').textContent='読み込みに失敗しました。再読み込みしてください。'});
+</script></body></html>
