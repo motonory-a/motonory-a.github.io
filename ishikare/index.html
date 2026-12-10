@@ -35,10 +35,45 @@
 dl{display:grid;grid-template-columns:7em 1fr;gap:8px 12px;padding:6px 22px 22px;margin:0;font-size:14px;line-height:1.7}
 dt{color:var(--sub)}dd{margin:0}.quote{grid-column:1/-1;background:#f6f1fa;border-radius:10px;padding:12px 14px;font-size:15px}
 .note{max-width:1100px;margin:0 auto;padding:0 16px;font-size:12px;color:#b07a2a}
+#world,#zukan{scroll-margin-top:56px}
+.gnav{position:sticky;top:0;z-index:5;display:flex;justify-content:center;gap:6px;padding:8px 10px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.gnav a{padding:6px 16px;border-radius:999px;font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:#fff}
+.gnav a:hover{background:#f6f1fa}
+.world{max-width:860px;margin:0 auto;padding:44px 20px 20px}
+.world h2{text-align:center;font-size:26px;letter-spacing:.12em;margin:0 0 6px}
+.world .en{text-align:center;font-size:11px;letter-spacing:.3em;color:var(--sub);margin:0 0 30px}
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-bottom:16px;line-height:2}
+.wcard h3{margin:0 0 6px;font-size:18px;color:var(--accent)}
+.wcard p{margin:0;font-size:15px}
+.whisper{margin:14px 0 0;padding:14px 16px;border-left:3px solid var(--accent);background:#f6f1fa;border-radius:0 12px 12px 0;font-size:15px}
+.whisper small{display:block;color:var(--sub);font-size:12px;margin-top:4px}
+.lv{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.lv div{text-align:center;padding:10px 4px;border-radius:10px;background:#f6f1fa;font-size:12px;line-height:1.5}
+.lv b{display:block;font-size:11px;color:var(--accent)}
+@media(max-width:640px){.lv{grid-template-columns:repeat(4,1fr)}.wcard{padding:18px}}
 footer{text-align:center;padding:30px;color:var(--sub);font-size:12px;border-top:1px solid var(--line)}
 </style></head><body>
 <div class="kv"><img src="i/kv.webp" alt="いしかれ〜天然石彼氏〜"></div>
-<div class="lead"><h2>369人の彼氏図鑑</h2>
+<nav class="gnav"><a href="#world">世界観・ストーリー</a><a href="#zukan">369人の彼氏図鑑</a></nav>
+<section class="world" id="world">
+<h2>世界観・ストーリー</h2><p class="en">THE STORY</p>
+<div class="wcard"><h3>石が、彼になった街</h3>
+<p>坂の上に、私立結晶ヶ丘学園がある小さな街。天然石研究部の女の子たちが毎日にぎやかに過ごしているあの街に、もうひとつの物語があります。<br>
+ガラス工房、花屋、骨董店、消防署、天文台。街のあちこちで働く大人の男性たちは、みんな一つずつ天然石を宿しています。誕生日の石を持つ366人と、天・地・人の3人。あわせて369人の彼です。</p></div>
+<div class="wcard"><h3>石の性質が、そのまま彼の性格に</h3>
+<p>強く押されると小さな電気を生む水晶。熱を加えると色が変わるアメジスト。日に当てすぎると色が抜けるローズクォーツ。<br>
+彼らのクセや、心の奥にしまっている弱さは、その石がもともと持っている性質から生まれています。図鑑で気になる彼を見つけたら、どんな石なのかも一緒にのぞいてみてください。</p></div>
+<div class="wcard"><h3>いしけんの女の子たちと、つながっている</h3>
+<p>彼らの多くは、天然石研究部の女の子と同じ石の仲間です。水晶の透真はスイのお兄さん、アメジストの紫苑はアメリアのお兄さん。いとこやはとこ、幼なじみとして、部員たちの毎日をそっと見守っている彼もいます。<br>
+<a href="https://motonory-a.github.io/ishiken369/" style="color:var(--accent)">いしけん！〜天然石研究部〜はこちら</a></p></div>
+<div class="wcard"><h3>そして、あなたがこの街にやってくる</h3>
+<p>ふと立ち寄ったお店で、石の話をしてくれた彼。また会いたくて、何度も通ううちに、少しずつ彼の素顔が見えてきます。<br>
+恋は7つの段階で深まっていきます。前に話したことを覚えていて、続きを話してくれる。そんな、あなただけの彼との時間です。</p>
+<div class="lv"><div><b>Lv.1</b>気になる人</div><div><b>Lv.2</b>また会いたい人</div><div><b>Lv.3</b>気を許せる人</div><div><b>Lv.4</b>特別な人</div><div><b>Lv.5</b>揺れる心</div><div><b>Lv.6</b>恋人</div><div><b>Lv.7</b>唯一無二</div></div>
+<div class="whisper">「いらっしゃいませ。光にかざしてみて。ほら、きれいでしょう」<br>「透明な僕に、初めて色がついた。君の色だ」<small>── 水晶の彼・透真(Lv.1 と Lv.6)</small></div>
+<p style="margin-top:14px;text-align:center"><span class="soon">恋愛シミュレーションは近日公開</span></p></div>
+</section>
+<div class="lead" id="zukan"><h2>369人の彼氏図鑑</h2>
 <p>天然石が、彼になった。<br>水晶、アメジスト、ローズクォーツ…369の石から生まれた、大人の彼たち。<br>気になる彼を見つけてください。</p>
 <span class="soon">恋愛シミュレーションは近日公開</span></div>
 <div class="tools"><div class="row"><input id="q" placeholder="名前・よみ・石の名前でさがす"><span class="count" id="cnt"></span></div>
