@@ -942,7 +942,7 @@ $('#pdfBtn').onclick=async()=>{
     }
     const colN=Math.ceil(idx.length/3);
     const lists=[0,1,2].map(j=>idx.slice(j*colN,(j+1)*colN).map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #e6dfd7;padding:4px 2px;font-size:${idx.length>75?12:14}px"><span>${esc(r.n)}<span style="color:#6b625a;font-size:11px;margin-left:6px">${esc(r.g)}</span></span><b style="color:#d6402b;white-space:nowrap">${esc(r.t)}</b></div>`).join('')).map(x=>`<div>${x}</div>`).join('');
-    const c=await shot(head(total,total).replace('座席表','名前から探す')+`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">${lists}</div>`);
+    const c=await shot(head(total,total).replace('>座席表</span>','>名前から探す</span>')+`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">${lists}</div>`);
     pdf.addPage();place(c);
     area.innerHTML='';delete document.documentElement.dataset.pdf;
     await saveFile(`座席表_${stamp()}.pdf`,pdf.output('blob'));
