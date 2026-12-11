@@ -961,6 +961,9 @@ $('#cardBtn').onclick=async()=>{
     area.innerHTML=`<div style="width:794px;height:1123px;padding:40px 36px;background:#fff;color:#1d1a17;font-family:'Noto Sans JP',sans-serif"><div style="font-size:11px;color:#6b625a;margin-bottom:8px">点線で切り、まん中の赤い線で山折りにして立ててください</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${cards}</div></div>`;
     const c=await html2canvas(area.firstChild,{scale:2,backgroundColor:'#fff'});if(k)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)}
     area.innerHTML='';await saveFile(`席札_${stamp()}.pdf`,pdf.output('blob'))}catch(e){area.innerHTML='';flash('席札を作れませんでした。もう一度お試しください')}};
+/* 作っている途中の2回押しを防ぐ */
+let busyMk=false;
+['#pdfBtn','#cardBtn'].forEach(sel=>{const el=$(sel),fn=el.onclick;el.onclick=async ev=>{if(busyMk){flash('いま作っています。少しお待ちください');return}busyMk=true;try{await fn.call(el,ev)}finally{busyMk=false}}});
 async function importLink(){if(!location.hash.startsWith('#import='))return;let o;try{o=await unpack(location.hash.slice(8))}catch(e){flash('取り込み用のリンクを読めませんでした');return}
   const dup=Object.values(ST.events).find(e=>e.importKey&&e.importKey===o.key);
   $('#impT').textContent=`「${o.title||'会'}」の参加者 ${o.people.length}人を取り込みますか?`+(dup?'(前にも取り込んだ会です。新しく別に作ります)':'');$('#impBar').hidden=false;
