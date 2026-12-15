@@ -382,6 +382,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 <div class="modal" id="pm" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="pmT">
   <h3 id="pmT">名前</h3>
   <div class="mrow"><label class="f">名前<input id="pmName"></label><label class="f">所属<input id="pmGroup"></label></div>
+  <label class="f">よみがな(受付用の名簿をあいうえお順に並べるのに使います)<input id="pmYomi" placeholder="例)やまだ たろう" autocomplete="off"><span class="hint" id="pmYomiH" style="font-size:12px"></span></label>
   <div><div class="mlab">性別</div><div class="gseg" id="pmGen"><button type="button" data-v="男" aria-pressed="false">男</button><button type="button" data-v="女" aria-pressed="false">女</button></div></div>
   <label class="f">この卓に固定する(チーム分けしても動かない)<select id="pmFix"></select></label>
   <div><div class="mlab">同じ卓にしない人</div><select id="pmApart"></select><div class="rules" id="pmApartL" style="margin-top:6px"></div></div>
@@ -466,7 +467,7 @@ function load(){
   if(!ST.events[ST.cur])ST.cur=Object.keys(ST.events)[0];
   applyEv(ST.events[ST.cur]);evList()}
 function switchEv(id){save();ST.cur=id;applyEv(ST.events[id]);evList();render();flash(`「${evLabel(ST.events[id])}」を開きました`)}
-function remember(list){const d=today();list.forEach(p=>{if(!p.name)return;const o=ST.book[p.name]||{n:0};ST.book[p.name]={g:p.group||o.g||'',s:p.gender||o.s||'',n:(o.n||0)+1,last:d}});persist()}
+function remember(list){const d=today();list.forEach(p=>{if(!p.name)return;const o=ST.book[p.name]||{n:0};ST.book[p.name]={g:p.group||o.g||'',s:p.gender||o.s||'',n:(o.n||0)+1,last:d,...((p.yomi||o.y)?{y:p.yomi||o.y}:{})}});persist()}
 let bookEdit=false;
 function bookRender(){const box=$('#bookBox'),here=new Set(S.people.map(p=>p.name)),q=$('#aName').value.trim();
   let L=Object.entries(ST.book).filter(([n])=>!here.has(n)&&(!q||n.includes(q)||(ST.book[n].g||'').includes(q)));
@@ -476,8 +477,21 @@ function bookRender(){const box=$('#bookBox'),here=new Set(S.people.map(p=>p.nam
   $('#book').innerHTML=L.length?L.map(([n,o])=>`<button type="button" class="chip bk ${o.s}" data-bk="${esc(n)}">${bookEdit?'× ':'＋ '}${esc(n)}${o.g?`<small>${esc(o.g)}</small>`:''}</button>`).join('')+(more>0?`<span class="none">ほか${more}人(名前を打つと絞り込めます)</span>`:''):'<span class="none">'+(q?'名簿に当てはまる人はいません':'名簿の人は全員入っています')+'</span>'}
 function snap(){hist.push(JSON.stringify({t:S.tables,a:absentIds(),c:S.caps}));if(hist.length>40)hist.shift()}
 
+/* ---- よみ(あいうえお順) ---- */
+const toHira=v=>String(v??'').normalize('NFKC').replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s　・]/g,'').trim();
+const isKana=v=>/^[\u3041-\u3096\u30a1-\u30faー\s　・]+$/.test(String(v||''));
+const yomiOf=p=>p.yomi||(ST.book[p.name]||{}).y||(isKana(p.name)?toHira(p.name):'')||(ST.yk||{})[p.name]||'';
+const GYO=[['あ','あいうえおぁぃぅぇぉゔ'],['か','かきくけこがぎぐげご'],['さ','さしすせそざじずぜぞ'],['た','たちつてとだぢづでどっ'],['な','なにぬねの'],['は','はひふへほばびぶべぼぱぴぷぺぽ'],['ま','まみむめも'],['や','やゆよゃゅょ'],['ら','らりるれろ'],['わ','わをんゎ']];
+const gyoOf=y=>{const c=(y||'')[0]||'';const g=GYO.find(r=>r[1].includes(c));return g?g[0]+'行':'その他'};
+let kuroP=null;
+function kuroLoad(){if(kuroP)return kuroP;kuroP=new Promise((ok,ng)=>{const go=()=>window.kuromoji.builder({dicPath:'https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/'}).build((e,t)=>e?ng(e):ok(t));if(window.kuromoji)return go();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js';sc.onload=go;sc.onerror=ng;document.head.appendChild(sc)});kuroP.catch(()=>{kuroP=null});return kuroP}
+async function fillYomi(list){ST.yk=ST.yk||{};const need=list.filter(p=>!yomiOf(p));if(!need.length)return true;
+  try{const t=await Promise.race([kuroLoad(),new Promise((_,ng)=>setTimeout(()=>ng('timeout'),40000))]);
+    need.forEach(p=>{const r=t.tokenize(p.name.replace(/[\s　]+/g,' ')).map(k=>k.reading&&k.reading!=='*'?k.reading:k.surface_form).join('');const y=toHira(r);if(y&&isKana(y))ST.yk[p.name]=y});persist();return true}
+  catch(e){return false}}
+
 /* ---- 取り込み ---- */
-const NAMEK=/^(名前|氏名|なまえ|name|お名前|参加者)$/i, GROUPK=/(所属|部署|部門|チーム|グループ|会社|課|group|team|dept)/i, GENK=/(性別|gender|sex)/i, BIRTHK=/(生年月日|誕生日|生まれ|birth)/i;
+const NAMEK=/^(名前|氏名|なまえ|name|お名前|参加者)$/i, GROUPK=/(所属|部署|部門|チーム|グループ|会社|課|group|team|dept)/i, GENK=/(性別|gender|sex)/i, BIRTHK=/(生年月日|誕生日|生まれ|birth)/i, YOMIK=/(よみ|読み|ふりがな|フリガナ|かな|カナ|yomi|kana)/i;
 function normBirth(v){v=String(v??'').trim();if(!v)return'';
   if(/^\d{5}(\.\d+)?$/.test(v)){const d=new Date(Math.round((+v-25569)*864e5));if(!isNaN(d))return`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`}
   const era=v.match(/^(明治|大正|昭和|平成|令和|[MTSHRmtshr])\s*(\d{1,2}|元)[年.\/\-](\d{1,2})[月.\/\-](\d{1,2})/);
@@ -508,17 +522,17 @@ const clean=v=>String(v??'').replace(/[,，、\t\r\n]+/g,' ').replace(/\s+/g,' '
 function parseRows(rows){
   rows=rows.map(r=>r.map(c=>String(c??'').trim())).filter(r=>r.some(c=>c));
   if(!rows.length)return[];
-  let ni=0,gi=-1,ge=-1,bi=-1,start=0;const h=rows[0];
-  const hit=h.findIndex(c=>NAMEK.test(c));
-  if(hit>=0||h.some(c=>GROUPK.test(c)||GENK.test(c)||BIRTHK.test(c))){start=1;ni=hit>=0?hit:0;gi=h.findIndex(c=>GROUPK.test(c));ge=h.findIndex(c=>GENK.test(c));bi=h.findIndex(c=>BIRTHK.test(c))}
+  let ni=0,gi=-1,ge=-1,bi=-1,yi=-1,start=0;const h=rows[0];
+  const hit=h.findIndex(c=>NAMEK.test(c)&&!YOMIK.test(c));
+  if(hit>=0||h.some(c=>GROUPK.test(c)||GENK.test(c)||BIRTHK.test(c)||YOMIK.test(c))){start=1;ni=hit>=0?hit:0;gi=h.findIndex(c=>GROUPK.test(c));ge=h.findIndex(c=>GENK.test(c));bi=h.findIndex(c=>BIRTHK.test(c));yi=h.findIndex(c=>YOMIK.test(c))}
   else{gi=rows[0].length>1?1:-1;ge=rows[0].length>2?2:-1;bi=rows[0].length>3?3:-1}
-  return rows.slice(start).filter(r=>r[ni]).map((r,i)=>({id:newId(),name:r[ni],group:gi>=0?r[gi]||'':'',gender:normG(ge>=0?r[ge]:''),birth:normBirth(bi>=0?r[bi]:'')}));
+  return rows.slice(start).filter(r=>r[ni]).map((r,i)=>({id:newId(),name:r[ni],group:gi>=0?r[gi]||'':'',gender:normG(ge>=0?r[ge]:''),birth:normBirth(bi>=0?r[bi]:''),...(yi>=0&&r[yi]?{yomi:toHira(r[yi])}:{})}));
 }
 function normG(v){v=String(v||'').trim();if(/^(男|男性|m|male|♂)/i.test(v))return'm';if(/^(女|女性|f|w|female|♀)/i.test(v))return'w';return''}
 function textToRows(t){return t.split(/\r?\n/).map(l=>l.split(/\t|,|、|，/))}
 function fromText(){
   const old=[...S.people],np=parseRows(textToRows($('#names').value));
-  const orig=[...S.people],used=new Set(),keep=(p,o)=>{p.id=o.id;for(const k of['absent','fixT','paid','fee'])if(o[k]!=null)p[k]=o[k];used.add(o.id)};
+  const orig=[...S.people],used=new Set(),keep=(p,o)=>{p.id=o.id;for(const k of['absent','fixT','paid','fee','yomi'])if(o[k]!=null&&p[k]==null)p[k]=o[k];used.add(o.id)};
   const left=[];np.forEach(p=>{let i=old.findIndex(o=>o.name===p.name&&o.group===p.group);if(i<0)i=old.findIndex(o=>o.name===p.name);if(i>=0){keep(p,old[i]);old.splice(i,1)}else left.push(p)});
   left.forEach(p=>{const k=np.indexOf(p),o=orig[k];if(o&&!used.has(o.id)&&old.includes(o)){keep(p,o);old.splice(old.indexOf(o),1)}});
   S.people=np;const ids=new Set(np.map(p=>p.id));S.tables.forEach(t=>t.seats=t.seats.map(x=>ids.has(x)?x:null));counts()}
@@ -701,7 +715,7 @@ let pmId=null;
 function tableOpts(){const n=Math.max(S.tables.length,capsFor(S.people.filter(p=>!p.absent).length,Math.max(2,+$('#cap').value||6)).length);return Array.from({length:n},(_,i)=>(S.tables[i]&&S.tables[i].name)||tname(i))}
 function pmOpen(id){pmId=id;pmFill();$('#pm').hidden=false;document.body.style.overflow='hidden'}
 function pmFill(){const p=S.people.find(x=>x.id===pmId);if(!p){pmClose();return}
-  $('#pmT').textContent=p.name+' さん';$('#pmName').value=p.name;$('#pmGroup').value=p.group||'';
+  $('#pmT').textContent=p.name+' さん';$('#pmName').value=p.name;$('#pmGroup').value=p.group||'';$('#pmYomi').value=p.yomi||(ST.book[p.name]||{}).y||'';$('#pmYomiH').textContent=($('#pmYomi').value||isKana(p.name))?'':((ST.yk||{})[p.name]?'自動で読んだ読み:'+ST.yk[p.name]+'(違っていたら入れてください)':'空のままなら、PDFを作るときに自動で読みます');
   $('#pmGen').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',normG(b.dataset.v)===p.gender));
   $('#pmFix').innerHTML='<option value="">固定しない</option>'+tableOpts().map((n,i)=>`<option value="${i}"${isFix(p)&&+p.fixT===i?' selected':''}>${esc(n)}</option>`).join('');
   const others=S.people.filter(x=>x.id!==p.id&&!x.absent);
@@ -817,6 +831,7 @@ $('#pmName').addEventListener('change',e=>{const p=pmP();if(p&&e.target.value.tr
 $('#pmBirth').addEventListener('change',e=>{const p=pmP();if(p){p.birth=normBirth(e.target.value);serialize();save();pmFill()}});
 $('#pmName').addEventListener('input',()=>{const p=pmP();if(!p)return;const F=fate({name:$('#pmName').value,birth:p.birth});$('#pmFate').innerHTML=`本命星:${F.st?esc(STAR[F.st])+'('+F.sel+')':'生年月日を入れると出ます'}<br>名前の画数:${F.t?F.t+'画('+F.nel+')':'数えられませんでした'}`});
 $('#pmGroup').addEventListener('change',e=>{const p=pmP();if(p){p.group=clean(e.target.value);serialize();save()}});
+$('#pmYomi').addEventListener('change',e=>{const p=pmP();if(!p)return;const y=toHira(e.target.value);if(y)p.yomi=y;else delete p.yomi;const o=ST.book[p.name];if(o){if(y)o.y=y;else delete o.y}save();pmFill()});
 $('#pmGen').addEventListener('click',e=>{const b=e.target.closest('button'),p=pmP();if(!b||!p)return;const v=normG(b.dataset.v);p.gender=p.gender===v?'':v;serialize();save();pmFill()});
 $('#pmFix').onchange=e=>{const p=pmP();if(p){p.fixT=e.target.value===''?null:+e.target.value;save();if(p.fixT!=null)flash(`${p.name} さんを固定しました。次の「チーム分けする」から反映されます`)}};
 $('#pmApart').onchange=e=>{addRule('apart',pmId,e.target.value);pmFill()};
@@ -926,7 +941,9 @@ $('#pdfBtn').onclick=async()=>{
   const title=esc($('#evTitle').value||'座席表'),date=esc([fmtDay($('#evDay').value),$('#evDate').value].filter(Boolean).join(' '));
   const per=S.shape==='round'?8:6,pages=[];
   for(let i=0;i<S.tables.length;i+=per)pages.push(S.tables.slice(i,i+per));
-  const idx=S.people.filter(p=>!p.absent).map(p=>{const t=S.tables.find(t=>t.seats.includes(p.id));return{n:p.name,g:p.group,t:t?t.name:'未定'}}).sort((a,b)=>a.n.localeCompare(b.n,'ja'));
+  const act=S.people.filter(p=>!p.absent);if(act.some(p=>!yomiOf(p))){flash('名前の読みを調べています…(はじめての時は少し時間がかかります)');if(!await fillYomi(act))flash('読みを自動で調べられませんでした。読みのない人は最後にまとめます');flash('PDFを作っています…')}
+  const idx=act.map(p=>{const t=S.tables.find(t=>t.seats.includes(p.id));return{n:p.name,g:p.group,t:t?t.name:'未定',y:yomiOf(p)}}).sort((a,b)=>(!a.y)-(!b.y)||(a.y||a.n).localeCompare(b.y||b.n,'ja')||a.n.localeCompare(b.n,'ja'));
+  const rowsI=[];let lastG='';idx.forEach(r=>{const g=r.y?gyoOf(r.y):'読みなし';if(g!==lastG){rowsI.push({h:g});lastG=g}rowsI.push(r)});
   const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
   const shot=async html=>{area.innerHTML=`<div data-theme="light" style="width:${W}px;min-height:794px;padding:34px 40px;background:#fff;color:#1d1a17;font-family:'Noto Sans JP',sans-serif;color-scheme:light">${html}</div>`;
     const c=await html2canvas(area.firstChild,{scale:2,backgroundColor:'#fff'});return c};
@@ -940,9 +957,9 @@ $('#pdfBtn').onclick=async()=>{
       const html=head(k+1,total)+`<style>#cap-area .round{max-width:${cols<3?360:300}px}#cap-area .seat .n{font-size:${cols<4?16:14}px}#cap-area .seat .g{font-size:12px}#cap-area .round.many .seat .n{font-size:${cols<3?14:12}px;white-space:nowrap}#cap-area .round.many .seat .g{font-size:10px}#cap-area .round.many{max-width:${cols<3?420:320}px}#cap-area .fxm{display:none}</style><div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:14px;--bg:#fff;--ink:#1d1a17;--sub:#6b625a;--line:#d9d0c6;--card:#faf7f3;--shu2:#fbe7e3;--ai:#2b4b7e">${pages[k].map(t=>tableHTML(t,M,true)).join('')}</div>`;
       const c=await shot(html);if(k)pdf.addPage();place(c);
     }
-    const colN=Math.ceil(idx.length/3);
-    const lists=[0,1,2].map(j=>idx.slice(j*colN,(j+1)*colN).map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #e6dfd7;padding:4px 2px;font-size:${idx.length>75?12:14}px"><span>${esc(r.n)}<span style="color:#6b625a;font-size:11px;margin-left:6px">${esc(r.g)}</span></span><b style="color:#d6402b;white-space:nowrap">${esc(r.t)}</b></div>`).join('')).map(x=>`<div>${x}</div>`).join('');
-    const c=await shot(head(total,total).replace('>座席表</span>','>名前から探す</span>')+`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">${lists}</div>`);
+    const colN=Math.ceil(rowsI.length/3);
+    const lists=[0,1,2].map(j=>rowsI.slice(j*colN,(j+1)*colN).map(r=>r.h?`<div style="background:#2b4b7e;color:#fff;font-weight:700;font-size:${idx.length>75?12:14}px;padding:2px 8px;margin-top:6px;border-radius:4px">${esc(r.h)}</div>`:`<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #e6dfd7;padding:4px 2px;font-size:${idx.length>75?12:14}px"><span>${esc(r.n)}<span style="color:#6b625a;font-size:11px;margin-left:6px">${esc(r.g)}</span></span><b style="color:#d6402b;white-space:nowrap">${esc(r.t)}</b></div>`).join('')).map(x=>`<div>${x}</div>`).join('');
+    const c=await shot(head(total,total).replace('>座席表</span>','>名前から探す(あいうえお順)</span>')+`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">${lists}</div>`);
     pdf.addPage();place(c);
     area.innerHTML='';delete document.documentElement.dataset.pdf;
     await saveFile(`座席表_${stamp()}.pdf`,pdf.output('blob'));
