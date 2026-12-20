@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Find your seat | Sekiwake</title>
+<!-- セキワケ英語版アプリの「席を探せるリンク」を開くページ(2026-12-20)。
+     リンクの #s= の中身(会の名前・日にち・卓と名前)を読むだけで、どこにも送らない。形式は enkai/index.html の viewer と同じ -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F8F4EC,#15120f);--card:light-dark(#fff,#201b17);--ink:light-dark(#292524,#f3eee8);--sub:light-dark(#6b625a,#b5aba1);--line:light-dark(#E7DFD3,#3a332c);--shu:#C93624;--shu2:light-dark(#FCEDEA,#3b1d17)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(100deg,#B92E1E 0%,#C93624 55%,#D9553E 100%);color:#fff;padding:14px max(4vw,14px)}
+header b{font-size:22px;letter-spacing:.02em}header span{display:block;font-size:13px;opacity:.9}
+main{max-width:720px;margin:0 auto;padding:20px max(4vw,14px) 48px}
+h1{font-size:clamp(26px,6vw,38px);line-height:1.15;margin:0}
+#d{color:var(--sub);margin:6px 0 16px}
+#q{width:100%;min-height:56px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;font-size:20px;background:var(--card);color:var(--ink)}
+.hit{background:var(--shu2);border:2px solid var(--shu);border-radius:16px;padding:16px;margin-top:12px}
+.hit .big{font-weight:900;font-size:clamp(34px,9vw,52px);color:var(--shu);line-height:1.1}
+.hint{color:var(--sub);font-size:15px}
+h2{margin:24px 0 10px;font-size:20px}
+.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.card h3{margin:0 0 6px;font-size:20px}
+.card ul{margin:0;padding:0}.card li{list-style:none;padding:3px 0;border-bottom:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<header><b>Sekiwake</b><span>Seating planner for parties</span></header>
+<main>
+  <h1 id="t">Find your seat</h1>
+  <p id="d"></p>
+  <div id="box" hidden>
+    <input id="q" placeholder="Type your name" aria-label="Search by name" autocomplete="off">
+    <div id="res"></div>
+    <h2>Everyone's seats</h2>
+    <div id="all" class="all"></div>
+  </div>
+  <p style="margin-top:28px"><a class="btn" href="https://apps.apple.com/app/id6848894361">Get the Sekiwake app</a></p>
+</main>
+<script>
+(async()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const s=atob(t);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function unpack(t){const u=ub64(t.slice(1));if(t[0]==='z')return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());return JSON.parse(new TextDecoder().decode(u))}
+async function show(){
+  if(!location.hash.startsWith('#s=')){$('#d').textContent='Open the seat finder link you received from the organizer.';return}
+  try{
+    const o=await unpack(location.hash.slice(3));
+    document.title=o.t+': seating';$('#t').textContent=o.t+': seating';$('#d').textContent=o.d||'';
+    $('#all').innerHTML=o.s.map(([t,ns])=>`<div class="card"><h3>${esc(t)}</h3><ul>${ns.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`).join('');
+    const find=()=>{const q=$('#q').value.replace(/\s/g,'').toLowerCase();if(!q){$('#res').innerHTML='';return}
+      const hits=[];o.s.forEach(([t,ns])=>ns.forEach(n=>{if(n.replace(/\s/g,'').toLowerCase().includes(q))hits.push([n,t,ns])}));
+      $('#res').innerHTML=hits.length?hits.slice(0,5).map(([n,t,ns])=>`<div class="hit"><div>${esc(n)}, your table is</div><div class="big">${esc(t)}</div><div style="margin-top:6px;font-size:14px">Also at your table: ${ns.filter(x=>x!==n).map(esc).join(', ')}</div></div>`).join(''):'<p class="hint">Not found. Try just your first name or just your last name.</p>'};
+    $('#q').addEventListener('input',find);$('#box').hidden=false;
+  }catch(e){$('#t').textContent='Could not open the seating chart';$('#d').textContent='The link may be cut off, or this browser may be too old. Try opening it in Safari or Chrome, or ask the organizer for the seating chart.';$('#box').hidden=true}
+}
+show();addEventListener('hashchange',show);
+})();
+</script>
+</body>
+</html>
