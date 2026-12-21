@@ -51,8 +51,25 @@ dt{color:var(--sub)}dd{margin:0}.quote{grid-column:1/-1;background:#fbeff2;borde
 .lv div{text-align:center;padding:10px 4px;border-radius:10px;background:#fbeff2;font-size:12px;line-height:1.5}
 .lv b{display:block;font-size:11px;color:var(--accent)}
 @media(max-width:640px){.lv{grid-template-columns:repeat(4,1fr)}.wcard{padding:18px}}
+.ag{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#fbe3ea,#fdf8f8 55%,#efe4f6)}
+.ag.off{display:none}.agb{max-width:420px;width:100%;background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px 24px;text-align:center;line-height:1.9}
+.agb h2{margin:0 0 4px;font-size:24px;letter-spacing:.15em;color:var(--accent)}.agb p{margin:12px 0 0;font-size:14px}
+.agb .q{font-size:17px;font-weight:600;margin-top:18px}.agb button{display:block;width:100%;margin-top:12px;padding:12px;border-radius:999px;font-family:inherit;font-size:15px;cursor:pointer}
+.agb .yes{background:var(--accent);color:#fff;border:1px solid var(--accent)}.agb .no{background:#fff;color:var(--sub);border:1px solid var(--line)}
+.agb small{display:block;margin-top:14px;color:var(--sub);font-size:11px}
 footer{text-align:center;padding:30px;color:var(--sub);font-size:12px;border-top:1px solid var(--line)}
 </style></head><body>
+<div class="ag" id="ag" role="dialog" aria-modal="true" aria-labelledby="agt"><div class="agb">
+<h2 id="agt">いしかの</h2><p>このサイトは、大人の恋愛をえがく作品です。<br>18歳以上の方だけご覧いただけます。</p>
+<p class="q" id="agq">あなたは18歳以上ですか?</p>
+<div id="agbtn"><button class="yes" type="button" onclick="agOk()">はい、18歳以上です</button><button class="no" type="button" onclick="agNg()">いいえ、18歳未満です</button></div>
+<noscript><p>ご覧になるには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+<small>運営:リュウライド株式会社</small></div></div>
+<script>
+(function(){try{if(localStorage.getItem('ishikano_age_ok')==='1'){document.getElementById('ag').classList.add('off');return}}catch(e){}document.documentElement.style.overflow='hidden'})();
+function agOk(){try{localStorage.setItem('ishikano_age_ok','1')}catch(e){}document.getElementById('ag').classList.add('off');document.documentElement.style.overflow=''}
+function agNg(){document.getElementById('agq').textContent='申し訳ありません。18歳未満の方はご覧いただけません。';document.getElementById('agbtn').style.display='none'}
+</script>
 <div class="kv"><h1>いしかの<span class="sub">〜天然石彼女〜</span></h1><p>369シリーズ 第三弾</p></div>
 <nav class="gnav"><a href="#world">世界観</a><a href="#zukan">彼女図鑑</a></nav>
 <section class="world" id="world">
