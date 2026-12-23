@@ -459,7 +459,8 @@ body.dragging{user-select:none;-webkit-user-select:none}
 #aiRank p{background:white;border:1px solid #d9cfc2;border-radius:13px;padding:12px;font-size:1rem;margin:8px 0}
 #aiSteps span{display:inline-block;border-radius:50%;background:#f9eacc;min-width:2em;line-height:2;margin:8px}
 #aiSteps [aria-current]{background:#d4a143}
-@media(prefers-reduced-motion:no-preference){#aiRank .paper,#aiRes{animation:land .45s ease-out}}
+@media(prefers-reduced-motion:no-preference){#aiRank .paper,#aiRes{animation:matchReveal .45s ease-out}}
+@keyframes matchReveal{from{transform:scale(.96);opacity:.65}to{transform:scale(1);opacity:1}}
 #bkDialog{max-width:min(90vw,420px);border:none;border-radius:18px;padding:22px;background:var(--bg);color:var(--ink)}
 #csvBtn,#bkDialog button{white-space:normal;max-width:100%;height:auto}
 #bkDialog::backdrop{background:#0008}

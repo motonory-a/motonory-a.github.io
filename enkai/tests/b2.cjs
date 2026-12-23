@@ -104,11 +104,19 @@ async function test(browser,lang,n){
   await page.reload();
   await page.setViewportSize({width:320,height:640});
   await page.addStyleTag({content:'html{font-size:200%!important}'});
+  await page.emulateMedia({reducedMotion:'no-preference'});
   for(const ids of [['aiOpen','aiCheck'],['aiTop','aiNext']]){
     for(const id of ids)await click(id);
     const names=ids[0]==='aiOpen'?'#aiPair .pick b':'#aiRank .paper b';
     assert((await page.locator(names).allTextContents()).every(name=>name.endsWith('LongName'.repeat(6))));
     assert.equal(await page.locator(names).count(),2);
+    // Freeze the opening frame so transient overflow cannot slip past a slow test run.
+    await page.evaluate(()=>{
+      for(const animation of document.querySelector('#ai').getAnimations({subtree:true})){
+        animation.pause();
+        animation.currentTime=0;
+      }
+    });
     const overflow=await page.evaluate(()=>[...document.querySelectorAll('#aiCard,#ai .mbox,#ai .pick b,#aiPct,#aiRank .paper')].filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.outerHTML.slice(0,70)));
     assert.deepEqual(overflow,[]);
     await click('aiClose');
