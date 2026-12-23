@@ -50,6 +50,8 @@ async function test(browser,lang,n){
   const event=await read();
   assert.equal(event.mode,'aisho');
   assert.deepEqual(event.tables.flatMap(t=>t.seats.filter(Boolean)).sort(),people.map(p=>p.id).sort());
+  await click('sharePreview summary');
+  assert(await page.isVisible('#shareList'));
   await click('shareMake');
   await page.waitForFunction(()=>document.querySelector('#shareUrl').value.includes('#s='));
   const hash=(await page.inputValue('#shareUrl')).split('#s=')[1];
@@ -58,6 +60,8 @@ async function test(browser,lang,n){
   assert.deepEqual(Object.keys(link).sort(),['d','s','t']);
   assert.deepEqual(link.s.flatMap(t=>t[1]).sort(),people.map(p=>p.name).sort());
   assert.doesNotMatch(JSON.stringify(link),/1987|groupA/);
+  assert.deepEqual(await page.locator('#shareList p').allInnerTexts(),
+    [link.t+'\n'+link.d,...link.s.map(([t,ns])=>t+'\n'+ns.join(' · '))]);
   async function download(id){
     const wait=page.waitForEvent('download');
     await click(id);
@@ -89,6 +93,23 @@ async function test(browser,lang,n){
   const backup=JSON.parse(await download('bkDialog [value=save]'));
   assert.equal(files,1);
   assert.deepEqual(backup.events[backup.cur].people.map(p=>p.birth),people.map(p=>p.birth));
+  if(n===10){
+    await click('plist [data-edit="p0"]');
+    await click('pmAbs');await click('pmClose');
+    assert(await page.isHidden('#shareOut'));
+    assert.equal(await page.inputValue('#shareUrl'),'');
+    assert.equal(await page.locator('#lineBtn').getAttribute('href'),null);
+    assert.equal(await page.locator('#shareCount').innerText(),lang==='en'?'(9)':'（9人）');
+    const guest=(await download('guestCsv')).toString().trim().split('\r\n');
+    assert.equal(guest.length,n);
+    assert(guest.every(row=>row.split(',').length===3));
+    assert(!guest.join('').includes('"'+people[0].name+'"'));
+    assert.doesNotMatch(guest.join(''),/1987|groupA|Absent|欠席/);
+    const roster=(await download('csvBtn')).toString();
+    assert(roster.includes('"'+people[0].name+'"'));
+    await page.fill('#evTitle','<b>Event</b>');
+    assert.equal(await page.innerText('#shareList p:first-child b'),'<b>Event</b>');
+  }
   await page.goto(url+'#s='+hash);
   await page.reload();
   await page.waitForSelector('#vAll li');
