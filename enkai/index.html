@@ -79,7 +79,7 @@ h2{letter-spacing:.01em}
 .menu-box{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:6px;min-width:220px;display:grid}
 .mitem{all:unset;cursor:pointer;padding:12px;border-radius:8px;font-size:15px}.mitem:hover{background:var(--page)}.mitem.danger{color:var(--shu)}
 .minfo{font-size:12px;color:var(--sub);padding:6px 12px 4px;border-top:1px solid var(--line);margin-top:4px}
-.snav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--page) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:0 max(4vw,14px)}
+.snav{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line);padding:0 max(4vw,14px)}
 .snav .wrap{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}.snav .wrap::-webkit-scrollbar{display:none}
 .snav button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:12px 8px;font-size:14px;font-weight:700;white-space:nowrap;color:var(--sub);border-bottom:3px solid transparent}
 .snav button b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--ink);font-size:12px}
@@ -124,7 +124,7 @@ h2{letter-spacing:.01em}
 </div></nav>
 
 <style>
-#s1,#s2,#s3,#feeSec,#s5{scroll-margin-top:60px}
+#s1,#s2,#s3,#feeSec,#s5,#tables{scroll-margin-top:60px}
 .phint{margin:-4px 0 12px;font-size:13px;color:var(--sub)}
 .lab2{font-size:14px;font-weight:700;margin:4px 0 6px}
 #mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -137,7 +137,7 @@ h2{letter-spacing:.01em}
 @media(max-width:760px){#mode{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sheetcard{padding:18px clamp(12px,2vw,22px)}
 .sheetcard .meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--sub);font-size:14px}
-.shufwrap{display:flex;justify-content:center;margin:2px 0 14px}.shufwrap .btn{min-width:min(100%,380px);font-size:19px}
+.shufwrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:2px 0 14px}.shufwrap .btn{min-width:min(100%,380px);font-size:19px}
 .pcard{padding:18px clamp(14px,2vw,22px)}
 .sharegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sharegrid .btn{min-height:52px}
 @media(max-width:600px){.sharegrid{grid-template-columns:minmax(0,1fr)}}
@@ -165,6 +165,8 @@ textarea{width:100%;min-height:120px;border:1.5px solid var(--line);border-radiu
 .chip button:hover{background:var(--card)}
 .chip.bk{cursor:pointer;padding:6px 12px;border-style:dashed;min-height:40px}.chip.bk:hover{border-color:var(--ink)}
 #bookBox.edit .chip.bk{border-color:var(--shu);color:var(--shu)}
+.foldb{display:none}
+@media(max-width:760px){.plist{max-height:none!important;overflow:visible}.plist.fold{max-height:236px!important;overflow:hidden}.foldb{display:block;width:100%;margin-top:6px}.foldb[hidden]{display:none}}
 .plist .none{color:var(--sub);font-size:14px;padding:8px 0}
 .bulk{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.bulk summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600;font-size:15px}
 .bulk .drop{margin-top:8px}
@@ -181,8 +183,15 @@ label.f input,label.f select{min-height:44px;border:1.5px solid var(--line);bord
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:36px}
 .chk input{width:20px;height:20px}
 @media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.aicard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:center;background:var(--shu2);border:2px solid var(--shu);border-radius:16px;padding:18px clamp(14px,2vw,22px);margin-bottom:18px}
+.aicard h2{font-size:clamp(24px,4vw,32px);color:var(--shu)}.aicard p{margin:6px 0 0;font-size:15px}
+.aibtns{display:grid;gap:8px}
+@media(max-width:760px){.aicard{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band"><div class="wrap steps">
+<section class="band"><div class="wrap"><div class="aicard" id="aiCard">
+  <div><h2>相性で席を決める</h2><p>名前と生年月日の占いで、話がはずみそうな人を隣どうしに。その場で盛り上がる「ふたりの相性」もどうぞ。</p></div>
+  <div class="aibtns"><button class="btn hero big" id="aiGo" type="button">相性で席を決める</button><button class="btn" id="aiOpen" type="button">ふたりの相性をみる</button></div>
+</div></div><div class="wrap steps">
   <div class="panel" id="s1">
     <h2><span class="num">1</span>参加者のお名前を入力</h2>
     <p class="phint">名前は必須。所属・性別・生年月日は分かる分だけでOK</p>
@@ -194,9 +203,9 @@ label.f input,label.f select{min-height:44px;border:1.5px solid var(--line);bord
       <label class="bday">生年月日(任意・相性で決めるとき使います)<input id="aBirth" type="date" aria-label="生年月日"></label>
     </div>
     <p class="hint">名前を入れて「追加」(またはキーボードの改行)。所属は続けて同じ人を入れやすいよう残ります。<b>名前の変更</b>は、下の一覧や座席の名前を選んで「直す」から。</p>
-    <div id="bookBox" hidden><div class="plist-head"><span>前に入れた人(タップで追加)</span><button class="link" id="bookEdit" type="button">名簿を整理</button></div><div class="plist" id="book" style="max-height:170px"></div></div>
+    <div id="bookBox" hidden><div class="plist-head"><span>前に入れた人(タップで追加)</span><button class="link" id="bookEdit" type="button">名簿を整理</button></div><div class="plist" id="book" style="max-height:170px"></div><button class="btn foldb" id="bookMore" type="button" hidden></button></div>
     <div class="plist-head"><span>参加者 <span class="count" id="cnt">0</span> 人<span id="absCnt"></span></span><button class="link" id="clearBtn" type="button">全員消す</button></div>
-    <div class="plist" id="plist"></div>
+    <div class="plist" id="plist"></div><button class="btn foldb" id="plistMore" type="button" hidden></button>
     <details class="bulk">
       <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l8 8M16 8l-8 8"/></svg>エクセル・名簿からまとめて入れる</summary>
       <div class="drop" id="drop">エクセル(.xlsx / .xls)や CSV をここに置くか
@@ -215,8 +224,8 @@ label.f input,label.f select{min-height:44px;border:1.5px solid var(--line);bord
     <div class="grid2">
       <label class="f">1卓の席数<input type="number" id="cap" min="2" max="20" value="6" inputmode="numeric"></label>
       <label class="f">テーブル数<input type="number" id="tcount" min="1" max="40" placeholder="自動" inputmode="numeric"></label>
-      <label class="f">テーブルの形<select id="shape"><option value="round">丸テーブル</option><option value="long">長テーブル(座敷)</option></select></label>
-      <label class="f">卓の呼び方<select id="naming"><option value="abc">A卓・B卓…</option><option value="num">1卓・2卓…</option></select></label>
+      <label class="f">テーブルの形<select id="shape"><option value="long">四角テーブル</option><option value="round">丸テーブル</option></select></label>
+      <label class="f">卓の呼び方<select id="naming"><option value="num">1卓・2卓…</option><option value="abc">A卓・B卓…</option></select></label>
     </div>
     <div class="lab2">混ぜ方(チームの作り方)</div>
     <div class="seg" id="mode" role="group" aria-label="混ぜ方">
@@ -283,6 +292,10 @@ body.tpick .tbl:not(.tsel) button.board{border-style:dashed;animation:tp 1.2s ea
 .ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-115%) scale(1.15);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 14px;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.3);white-space:nowrap}
 body.dragging{user-select:none;-webkit-user-select:none}
 .dock{display:none}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:70;max-width:min(92vw,520px);width:max-content;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 18px;font-size:16px;font-weight:700;line-height:1.4;box-shadow:0 10px 24px rgba(0,0,0,.3);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .2s,visibility .2s}
+.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.seat.spin{border-color:var(--shu);background:var(--shu2);animation:spin .24s linear infinite}@keyframes spin{25%{transform:translateY(-3px) rotate(-1.5deg)}75%{transform:translateY(3px) rotate(1.5deg)}}
+.seat.land{animation:land .4s ease-out}@keyframes land{0%{transform:scale(1.22);background:var(--shu);color:#fff}60%{transform:scale(.96)}}
 @media(max-width:760px){
  .round{max-width:340px}.seat .n{font-size:15px}.seat{min-height:50px}
  .tables{grid-template-columns:minmax(0,1fr)}
@@ -292,6 +305,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
  #dockShuffle{flex:1;font-size:16px}#dockUndo span,#dockPdf span{font-size:13px}
  .dock.on{background:var(--ink);color:var(--bg)}.dock.on .btn{background:var(--bg);color:var(--ink)}
  body{padding-bottom:84px}
+ .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
 }
 .legend{display:flex;gap:14px;font-size:13px;color:var(--sub);flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
@@ -301,7 +315,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
     <h2><span class="num">3</span>座席シート</h2>
     <div class="meta"><span id="sheetStats"></span><span id="sheetMeta"></span></div>
   </div>
-  <div class="shufwrap"><button class="btn hero big" id="againBtn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8M18 14l4 4-4 4"/></svg><span id="againLbl">もう一度シャッフル</span></button></div>
+  <div class="shufwrap"><button class="btn hero big" id="againBtn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8M18 14l4 4-4 4"/></svg><span id="againLbl">もう一度シャッフル</span></button><button class="btn big" id="aiBest" type="button" hidden>ベストコンビ発表</button></div>
   <p class="tip" id="tip">名前をタップ → 移したい席をタップで入れ替え。スマホは<b>長押し</b>でそのまま引っぱって移動、パソコンはドラッグでも動かせます。卓の真ん中(卓の名前)をタップすると、卓ごと入れ替えられます。</p>
   <div class="legend" style="margin-bottom:12px"><span><i style="background:var(--ai)"></i>男性</span><span><i style="background:var(--shu)"></i>女性</span><span>卓の名前はタップで書き換えられます</span></div>
   <div id="tables" class="tables"></div>
@@ -312,7 +326,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
     <button class="btn" id="undoBtn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>ひとつ戻す</button>
     <button class="btn" id="copyBtn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>席順をコピー</button>
     <button class="btn" id="csvBtn" type="button">名簿をCSVで保存</button>
-    <span class="msg" id="msg"></span>
+    <span class="msg" id="msg" hidden></span>
   </div>
 </div></section>
 
@@ -325,7 +339,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .feesum b{display:block;font-size:clamp(15px,4.4vw,22px);font-family:"Zen Maru Gothic";white-space:nowrap;letter-spacing:-.01em}.feesum span{font-size:12px;color:var(--sub);white-space:nowrap;display:block}
 .feesum div{min-width:0;overflow:hidden}
 .feesum .left b{color:var(--shu)}
-.flist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 14px}
+.flist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px 14px}
 .frow{display:grid;grid-template-columns:minmax(0,1fr) 110px 76px;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
 .frow .fn{font-weight:600;overflow-wrap:anywhere}.frow .fn small{color:var(--sub);font-weight:400;margin-left:4px}
 .frow input{min-height:40px;border:1.5px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg);font-size:16px;text-align:right;color:var(--ink);width:100%}
@@ -361,6 +375,12 @@ body.dragging{user-select:none;-webkit-user-select:none}
   </div>
 </div></section>
 
+<section class="band" style="padding-top:0" id="s6"><div class="wrap card pcard">
+  <h2 class="sec-h">友だちに紹介する</h2>
+  <p class="hint" style="margin:0 0 10px">次の幹事さんに、このアプリを教えてあげてください。</p>
+  <div class="sharegrid"><button class="btn pri" id="invGo" type="button">紹介リンクを送る</button><a class="btn lineb" id="invLine" href="https://line.me/R/" target="_blank" rel="noopener">LINEで紹介</a><button class="btn" id="invCopy" type="button">紹介リンクをコピー</button></div>
+</div></section>
+
 <style>
 .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:grid;place-items:end center;padding:0}
 .modal[hidden]{display:none}
@@ -393,6 +413,25 @@ body.dragging{user-select:none;-webkit-user-select:none}
 </div></div>
 
 <style>
+.aiseg{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--page)}.aiseg h4{margin:0 0 8px;font-size:18px;font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif}
+.airank{display:grid;gap:8px}.airank button{min-height:62px;border-radius:12px;border:2px dashed var(--shu);background:var(--bg);color:var(--shu);font-weight:700;font-size:17px;cursor:pointer;padding:8px 12px;overflow-wrap:anywhere}
+.airank button.open{border-style:solid;background:var(--shu);color:#fff;animation:land .4s ease-out}.airank button b{font-size:22px}
+.aires{text-align:center;padding:10px 0 2px}.aires .pct{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:64px;line-height:1.1;color:var(--shu)}.aires .cm{font-size:18px;font-weight:700}
+.aires .who{font-size:16px;overflow-wrap:anywhere}
+</style>
+<div class="modal" id="ai" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="aiT">
+  <h3 id="aiT">相性ゲーム</h3>
+  <div class="aiseg" id="aiRankBox"><h4>今日のベストコンビ</h4><div class="airank" id="aiRank"></div></div>
+  <div class="aiseg"><h4>ふたりの相性</h4>
+    <div class="mrow"><select id="aiA" aria-label="1人目"></select><select id="aiB" aria-label="2人目"></select></div>
+    <div class="mrow" style="margin-top:8px"><button class="btn" id="aiRand" type="button">だれかと、だれか</button><button class="btn pri" id="aiCheck" type="button">相性をみる</button></div>
+    <div class="aires" id="aiRes" hidden aria-live="polite"><div class="who" id="aiWho"></div><div class="pct" id="aiPct"></div><div class="cm" id="aiCm"></div><button class="btn" id="aiNear" type="button" style="margin-top:10px">このふたりを隣の席にする</button></div>
+  </div>
+  <p class="hint">九星と名前の画数をもとにした占いです。目安としてお楽しみください。</p>
+  <button class="btn" id="aiClose" type="button">閉じる</button>
+</div></div>
+
+<style>
 body.viewing>header~section,body.viewing .evbar,body.viewing .dock{display:none!important}
 body.viewing #viewer{display:block!important}
 #vQ{width:100%;min-height:56px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;font-size:20px;background:var(--bg);color:var(--ink)}
@@ -413,6 +452,7 @@ body.viewing #viewer{display:block!important}
 </div></section>
 
 <div class="dock" id="dock" aria-live="polite"><div class="t" id="dockT"></div><button class="btn" id="dockUndo" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6M21 17a9 9 0 0 0-15-6.7L3 13"/></svg><span>戻す</span></button><button class="btn hero" id="dockShuffle" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8M18 14l4 4-4 4"/></svg><span id="dockShufLbl">もう一度シャッフル</span></button><button class="btn" id="dockEdit" type="button" hidden>直す</button><button class="btn" id="dockPdf" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg><span>PDF</span></button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="cap-area" style="position:fixed;left:-20000px;top:0"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
@@ -424,7 +464,7 @@ body.viewing #viewer{display:block!important}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='enkai-seating-v1';
-let S={people:[],tables:[],mode:'mix',shape:'round',rules:[],caps:[],fee:''};
+let S={people:[],tables:[],mode:'mix',shape:'long',rules:[],caps:[],fee:''};
 const BASE='https://motonory-a.github.io/enkai/';
 let sel=null, hist=[];
 const SAMPLE=`名前,所属,性別
@@ -451,7 +491,7 @@ const KEY2='enkai-seating-v2';
 let ST={events:{},cur:null,book:{}};
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const fmtDay=v=>{if(!v)return'';const[y,m,d]=v.split('-').map(Number);const w='日月火水木金土'[new Date(y,m-1,d).getDay()];return`${m}月${d}日(${w})`};
-function blankEv(){return{id:'e'+Date.now().toString(36),title:'',day:today(),place:'',people:[],tables:[],mode:'mix',shape:'round',cap:'6',tc:'',nm:'abc',gb:true}}
+function blankEv(){return{id:'e'+Date.now().toString(36),title:'',day:today(),place:'',people:[],tables:[],mode:'mix',shape:'long',cap:'6',tc:'',nm:'num',gb:true}}
 function persist(){try{localStorage.setItem(KEY2,JSON.stringify(ST))}catch(e){}}
 function save(){const e=ST.events[ST.cur];if(!e)return;Object.assign(e,{rules:S.rules,caps:S.caps,fee:S.fee,hav:$('#hav').checked,title:$('#evTitle').value,day:$('#evDay').value,place:$('#evDate').value,people:S.people,tables:S.tables,mode:S.mode,shape:S.shape,cap:$('#cap').value,tc:$('#tcount').value,nm:$('#naming').value,gb:$('#gbal').checked,upd:Date.now()});persist();evMeta()}
 function applyEv(e){S={people:e.people||[],tables:e.tables||[],mode:e.mode||'mix',shape:e.shape||'round',rules:e.rules||[],caps:e.caps||[],fee:e.fee||''};$('#fee').value=S.fee;$('#hav').checked=e.hav!==false;$('#evTitle').value=e.title||'';$('#evDay').value=e.day||'';$('#evDate').value=e.place||'';$('#cap').value=e.cap||6;$('#tcount').value=e.tc||'';$('#naming').value=e.nm||'abc';$('#gbal').checked=e.gb!==false;$('#shape').value=S.shape;setMode(S.mode);hist=[];sel=null;serialize()}
@@ -576,7 +616,7 @@ function pastPairs(){const P={};pastEvents().forEach((e,k)=>{const M=Object.from
   e.tables.forEach(t=>{const n=t.seats.filter(Boolean).map(x=>M[x]).filter(Boolean);for(let a=0;a<n.length;a++)for(let b=a+1;b<n.length;b++){const K=pkey(n[a],n[b]);P[K]=(P[K]||0)+w}})});return P}
 function capsFor(n,cap){let tc=+$('#tcount').value;if(!tc){tc=0;let sum=0;while(sum<n&&tc<40){sum+=S.caps[tc]||cap;tc++}}tc=Math.max(1,Math.min(40,tc));return Array.from({length:tc},(_,i)=>Math.max(2,Math.min(20,S.caps[i]||cap)))}
 function go(){
-  const P=S.people.filter(p=>!p.absent);if(!P.length){S.tables=[];render();return}
+  const P=S.people.filter(p=>!p.absent);if(!P.length){S.tables=[];render();flash('先に参加者の名前を入れてください');return}
   snap();
   const cap=Math.max(2,Math.min(20,+$('#cap').value||6));
   const caps=capsFor(P.length,cap),tc=caps.length;
@@ -622,7 +662,7 @@ function go(){
   S.tables=T.map(t=>{let m=t.m;if(AF){m=orderAisho(m)}else if(gb){const a=m.filter(p=>p.gender==='m'),b=m.filter(p=>p.gender==='w'),c=m.filter(p=>!p.gender);m=[];while(a.length||b.length){if(a.length)m.push(a.shift());if(b.length)m.push(b.shift())}m.push(...c)}
     for(const[a,b]of nearPairs){const ia=m.findIndex(p=>p.id===a),ib=m.findIndex(p=>p.id===b);if(ia<0||ib<0||Math.abs(ia-ib)===1)continue;const q=m.splice(ib,1)[0];m.splice(m.findIndex(p=>p.id===a)+1,0,q)}
     const seats=Array(t.cap).fill(null);m.forEach((p,i)=>seats[i]=p.id);return{id:t.id,name:t.name,seats}});
-  sel=null;render();
+  sel=null;clearInterval(fxT);$('#tables').classList.remove('shuffling');render();shuffleFx();
   const broken=rules.filter(r=>{const ta=S.tables.findIndex(t=>t.seats.includes(r.a)),tb=S.tables.findIndex(t=>t.seats.includes(r.b));return r.type==='apart'?ta>=0&&ta===tb:ta!==tb}).length;
   flash(left.length?`${left.length}人が席からあふれました。卓を増やすか席数を増やしてください`:`${tc}卓に分けました`+(broken?`(守れなかった決めごとが${broken}件あります)`:''));
 }
@@ -668,11 +708,11 @@ function render(){
   const ab=absentIds();$('#absN').textContent=ab.length;
   $('#absent').innerHTML=ab.map((pid,i)=>seatHTML(pid,'absent',i,M)).join('')+`<button class="seat empty" data-ref="absent:x" type="button">欠席にする</button>`;
   counts();sideLater();
-  const has=S.tables.length>0;$('#againLbl').textContent=has?'もう一度シャッフル':'チーム分けする';$('#dockShufLbl').textContent=has?'シャッフル':'チーム分け';
+  const has=S.tables.length>0;$('#aiBest').hidden=!has;$('#againLbl').textContent=has?'もう一度シャッフル':'チーム分けする';$('#dockShufLbl').textContent=has?'シャッフル':'チーム分け';
   const seated=S.tables.reduce((n,t)=>n+t.seats.filter(Boolean).length,0);$('#sheetStats').textContent=has?`参加者 ${S.people.filter(p=>!p.absent).length}人|テーブル ${S.tables.length}卓|着席 ${seated}人`:'';
 }
 let sideT=0,saveT=0;
-function sideLater(){cancelAnimationFrame(sideT);sideT=requestAnimationFrame(()=>setTimeout(()=>{plist();bookRender();rulesRender();feeRender();saveSoon()},0))}
+function sideLater(){cancelAnimationFrame(sideT);sideT=requestAnimationFrame(()=>setTimeout(()=>{plist();bookRender();foldFit();rulesRender();feeRender();saveSoon()},0))}
 function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,300)}
 addEventListener('pagehide',()=>{clearTimeout(saveT);save()});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(saveT);save()}});
 function markSel(){document.body.classList.toggle('picking',!!sel);document.querySelectorAll('.seat.sel').forEach(x=>x.classList.remove('sel'));if(sel){const el=document.querySelector(`.seat[data-ref="${sel}"]`);if(el)el.classList.add('sel')}}
@@ -689,7 +729,19 @@ function move(a,b){
   render();[a,b].forEach(r=>{const el=document.querySelector(`.seat[data-ref="${r}"]`);if(el)el.classList.add('pop')});
 }
 function dock(p){const d=$('#dock');$('#dockShuffle').hidden=!!p;if(p){d.classList.add('on');$('#dockT').innerHTML=`<b style="color:inherit">${esc(p.name)}</b> さんを選択中<br>移す先をタップ`;$('#dockUndo').textContent='やめる';$('#dockPdf').hidden=true;$('#dockEdit').hidden=false}else{$('#dockEdit').hidden=true;d.classList.remove('on');$('#dockT').innerHTML='席をタップで選んで入れ替え。<b>長押し</b>で引っぱって移動';$('#dockUndo').textContent='戻す';$('#dockPdf').hidden=false}}
-const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
+const haptic=k=>{try{if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify({type:'haptic',kind:k}));else if(navigator.vibrate)navigator.vibrate(k==='shuffle'?[30,50,30,50,30]:k==='done'?[20,40,60]:15)}catch(e){}};
+const buzz=()=>haptic('tap');
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let fxT=0,fxE=0;
+/* シャッフルの演出:名前がくるくる変わり、1席ずつ決まる */
+function shuffleFx(){clearInterval(fxT);clearTimeout(fxE);haptic('shuffle');
+  if(calm()){haptic('done');return}
+  const box=$('#tables'),L=[...box.querySelectorAll('.seat:not(.empty)')].map(el=>({el,n:el.querySelector('.n')}));if(!L.length)return;
+  const names=L.map(x=>x.n.textContent),t0=Date.now(),step=Math.min(45,700/L.length);
+  box.classList.add('shuffling');L.forEach(x=>x.el.classList.add('spin'));
+  const tick=()=>{const t=Date.now()-t0-700;let rest=0;L.forEach((x,i)=>{if(x.ok)return;if(t>=i*step){x.ok=1;x.n.textContent=names[i];x.el.classList.remove('spin');x.el.classList.add('land')}else{rest++;x.n.textContent=names[Math.random()*names.length|0]}});
+    if(!rest){clearInterval(fxT);box.classList.remove('shuffling');haptic('done');fxE=setTimeout(()=>L.forEach(x=>x.el.classList.remove('land')),500)}};
+  fxT=setInterval(tick,60)}
 function onTap(ref){if(tsel){tsel=null;document.body.classList.remove('tpick');dock(null);render()}
   if(sel){const s=sel;sel=null;dock(null);if(s!==ref)move(s,ref);else markSel();$('#tip').innerHTML='名前をタップ → 移したい席をタップで入れ替え。スマホは<b>長押し</b>でそのまま引っぱって移動、パソコンはドラッグでも動かせます。卓の真ん中(卓の名前)をタップすると、卓ごと入れ替えられます。';return}
   if(!getRef(ref))return;sel=ref;buzz();markSel();
@@ -769,6 +821,50 @@ async function viewer(){if(!location.hash.startsWith('#s='))return false;
     $('#vQ').addEventListener('input',find);return true}
   catch(e){document.body.classList.add('viewing');$('#viewer').hidden=false;$('#vT').textContent='席を開けませんでした';$('#vD').textContent='リンクが途中で切れているか、この画面のブラウザが古い可能性があります。SafariやChromeで開き直すか、幹事さんに座席表をもらってください。';$('#vQ').style.display='none';return true}}
 
+/* ---- 相性ゲーム ---- */
+function aiPct(p,q){const a=fate(p),b=fate(q),m=(a.sel&&b.sel?3:0)+(a.nel&&b.nel?1.8:0);if(!m)return null;
+  return Math.max(40,Math.min(99,Math.round(66+24*aisho(p,q)/m)+(a.t*3+b.t*3+a.st+b.st)%10))}
+const aiWord=v=>v>=90?'運命の飲み仲間!':v>=80?'話がどんどんはずむ':v>=65?'ほどよく楽しい':'新しい発見がありそう';
+const aiPeople=()=>S.people.filter(p=>!p.absent);
+let aiT=0;
+function aiPairs(){const P=aiPeople(),L=[];const add=(p,q)=>{const v=aiPct(p,q);if(v!=null)L.push({p,q,v})};
+  if(S.tables.length){const M=pmap();S.tables.forEach(t=>{const m=t.seats.map(x=>M[x]).filter(Boolean);for(let i=0;i<m.length;i++)for(let k=i+1;k<m.length;k++)add(m[i],m[k])})}
+  else for(let i=0;i<P.length;i++)for(let k=i+1;k<P.length;k++)add(P[i],P[k]);
+  L.sort((a,b)=>b.v-a.v);const out=[],used=new Set();for(const x of L){if(used.has(x.p.id)||used.has(x.q.id))continue;used.add(x.p.id);used.add(x.q.id);out.push(x);if(out.length===3)break}return out}
+function aiShow(){const P=aiPeople();if(P.length<2){flash('先に参加者を2人以上入れてください');$('#s1').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const R=aiPairs();$('#aiRankBox').hidden=!R.length;
+  $('#aiRank').innerHTML=R.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<button type="button" data-h="${esc(x.p.name)} × ${esc(x.q.name)}" data-v="${x.v}">${i+1}位 タップでめくる</button>`).join('');
+  const o=P.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$('#aiA').innerHTML=o;$('#aiB').innerHTML=o;$('#aiB').selectedIndex=1;$('#aiRes').hidden=true;
+  $('#ai').hidden=false;document.body.style.overflow='hidden'}
+function aiHide(){clearInterval(aiT);$('#ai').hidden=true;document.body.style.overflow=''}
+function aiRun(){const M=pmap(),p=M[$('#aiA').value],q=M[$('#aiB').value];if(!p||!q||p===q){flash('ちがう2人を選んでください');return}
+  const v=aiPct(p,q);if(v==null){flash('生年月日を入れると相性が出ます');return}
+  clearInterval(aiT);$('#aiRes').hidden=false;$('#aiWho').textContent=`${p.name} × ${q.name}`;$('#aiCm').textContent='…';$('#aiNear').hidden=true;
+  const end=()=>{clearInterval(aiT);$('#aiPct').textContent=v+'%';$('#aiCm').textContent=aiWord(v);$('#aiNear').hidden=false;$('#aiNear').dataset.p=p.id+','+q.id;haptic('done')};
+  $('#aiRes').scrollIntoView({behavior:'smooth',block:'nearest'});if(calm()){end();return}
+  haptic('shuffle');const t0=Date.now();aiT=setInterval(()=>{if(Date.now()-t0>1100)end();else $('#aiPct').textContent=(40+Math.random()*60|0)+'%'},70)}
+$('#aiGo').onclick=()=>{const P=aiPeople();if(P.length<2){flash('先に参加者を2人以上入れてください');$('#s1').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(P.filter(p=>p.birth||nameStrokes(p.name)).length<2){flash('生年月日を入れると相性が出ます');return}setMode('aisho');goScroll()};
+$('#aiOpen').onclick=aiShow;$('#aiBest').onclick=aiShow;$('#aiClose').onclick=aiHide;
+$('#ai').addEventListener('click',e=>{if(e.target.id==='ai')aiHide()});
+$('#aiRank').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('open'))return;b.classList.add('open');b.innerHTML=`${esc(b.dataset.h)}<br><b>${b.dataset.v}%</b>`;haptic('done')});
+$('#aiCheck').onclick=aiRun;
+$('#aiRand').onclick=()=>{const n=$('#aiA').options.length,i=Math.random()*n|0;let k=Math.random()*(n-1)|0;if(k>=i)k++;$('#aiA').selectedIndex=i;$('#aiB').selectedIndex=k;aiRun()};
+$('#aiNear').onclick=()=>{const[a,b]=$('#aiNear').dataset.p.split(',');addRule('near',a,b);aiHide();goScroll()};
+
+/* ---- 友だちに紹介 ---- */
+const INV_T='飲み会の席決めが、名前を入れるだけで終わるアプリ「セキワケ」です。相性で席を決める占いもできます。\n\niPhoneアプリ\nhttps://apps.apple.com/app/id6848894361\n\nアプリを入れずに使う\nhttps://motonory-a.github.io/enkai/';
+$('#invLine').href='https://line.me/R/share?text='+encodeURIComponent(INV_T);
+const invCopy=async()=>{try{await copyText(INV_T);flash('紹介の文とリンクをコピーしました')}catch(e){flash('コピーできませんでした')}};
+$('#invCopy').onclick=invCopy;
+$('#invGo').onclick=async()=>{if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage(JSON.stringify({type:'invite'}));return}
+  if(navigator.share){try{await navigator.share({text:INV_T})}catch(e){if(!e||e.name!=='AbortError')invCopy()}}else invCopy()};
+
+/* 一覧の中だけが動いてページの滑りが止まるのを防ぐ:スマホでは中で動かさず、ボタンで開く */
+const foldOpen={plist:false,book:false};
+function foldFit(){for(const id of['plist','book']){const L=$('#'+id),b=$('#'+id+'More');L.classList.remove('fold');const tall=L.scrollHeight>300;L.classList.toggle('fold',tall&&!foldOpen[id]);b.hidden=!tall;b.textContent=foldOpen[id]?'たたむ':'全員を見る'}}
+['plist','book'].forEach(id=>$('#'+id+'More').onclick=()=>{foldOpen[id]=!foldOpen[id];foldFit()});
+
 /* ---- イベント ---- */
 let noClick=0;
 document.addEventListener('click',e=>{if(Date.now()<noClick)return;const s=e.target.closest('.seat');if(s)onTap(s.dataset.ref)});
@@ -797,7 +893,7 @@ document.addEventListener('dragend',()=>{dragRef=null;document.querySelectorAll(
 document.addEventListener('change',e=>{if(e.target.dataset.tid){const T=S.tables.find(t=>t.id===e.target.dataset.tid);if(T){T.name=e.target.value.trim()||T.name;render()}}});
 function setMode(v){S.mode=v;const h=document.getElementById('aishoHint');if(h)h.hidden=v!=='aisho';document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 $('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setMode(b.dataset.v);save()}});
-const goScroll=()=>{go();if(innerWidth<=760&&S.tables.length)$('#tip').scrollIntoView({behavior:'smooth',block:'start'})};
+const goScroll=()=>{go();if(innerWidth<=760&&S.tables.length)$('#tables').scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'})};
 $('#aBtn').onclick=addOne;
 $('#aGen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';$('#aGen').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',on)});
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){delOne(b.dataset.del);return}const c=e.target.closest('[data-edit]');if(c)pmOpen(c.dataset.edit)});
@@ -826,7 +922,7 @@ $('#tcount').addEventListener('change',()=>{clearTimeout(layT);applyLayout(false
 $('#naming').addEventListener('change',()=>{S.tables.forEach((t,i)=>{if(DEFNAME.test(t.name))t.name=tname(i)});render();flash('卓の呼び方を変えました')});
 $('#pm').addEventListener('click',e=>{if(e.target.id==='pm')pmClose();const b=e.target.closest('[data-rr]');if(b){S.rules.splice(+b.dataset.rr,1);save();pmFill()}});
 $('#pmClose').onclick=pmClose;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pm').hidden)pmClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#pm').hidden)pmClose();if(!$('#ai').hidden)aiHide()}});
 $('#pmName').addEventListener('change',e=>{const p=pmP();if(p&&e.target.value.trim()){p.name=clean(e.target.value)||p.name;remember([p]);serialize();$('#pmT').textContent=p.name+' さん';save()}});
 $('#pmBirth').addEventListener('change',e=>{const p=pmP();if(p){p.birth=normBirth(e.target.value);serialize();save();pmFill()}});
 $('#pmName').addEventListener('input',()=>{const p=pmP();if(!p)return;const F=fate({name:$('#pmName').value,birth:p.birth});$('#pmFate').innerHTML=`本命星:${F.st?esc(STAR[F.st])+'('+F.sel+')':'生年月日を入れると出ます'}<br>名前の画数:${F.t?F.t+'画('+F.nel+')':'数えられませんでした'}`});
@@ -848,8 +944,8 @@ $('#urlCopy').onclick=async()=>{try{await copyText($('#shareUrl').value);flash('
 $('#lineCopy').onclick=async()=>{if(!S.tables.length){flash('先にチーム分けしてください');return}const link=lastLink||await makeLink();try{await copyText(lineText(link));flash('LINE用の文をコピーしました。LINEに貼り付けてください')}catch(e){flash('コピーできませんでした')}};
 $('#qrSave').onclick=()=>{if(!qrCanvas){flash('先にリンクを作ってください');return}qrCanvas.toBlob(b=>saveFile(`席の二次元コード_${stamp()}.png`,b),'image/png')};
 $('#clearBtn').onclick=()=>{if(!S.people.length)return;const b=$('#clearBtn');if(b.dataset.arm){delete b.dataset.arm;b.textContent='全員消す';snap();S.people=[];S.tables=[];serialize();render();flash('全員消しました(「ひとつ戻す」では戻りません)')}else{b.dataset.arm=1;b.textContent='本当に消す?もう一度押す';setTimeout(()=>{delete b.dataset.arm;b.textContent='全員消す'},3000)}};$('#aName').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addOne()}});
-$('#goBtn').onclick=goScroll;$('#againBtn').onclick=()=>go();
-$('#shape').onchange=e=>{S.shape=e.target.value;render();flash(S.shape==='long'?'長テーブルにしました':'丸テーブルにしました')};
+$('#goBtn').onclick=goScroll;$('#againBtn').onclick=goScroll;
+$('#shape').onchange=e=>{S.shape=e.target.value;render();flash(S.shape==='long'?'四角テーブルにしました':'丸テーブルにしました')};
 $('#names').addEventListener('input',()=>{fromText();render()});
 $('#names').addEventListener('change',()=>{if(!/山田 太郎,営業部/.test($('#names').value))remember(S.people);render()});
 ['evTitle','evDay','evDate','cap','tcount','naming','gbal'].forEach(id=>$('#'+id).addEventListener('change',save));
@@ -876,14 +972,14 @@ dz.addEventListener('dragleave',()=>dz.classList.remove('on'));
 dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('on');const f=e.dataTransfer.files[0];if(f)readFile(f)});
 $('#dockUndo').onclick=()=>{if(tsel){tsel=null;document.body.classList.remove('tpick');dock(null);render();return}if(sel){sel=null;dock(null);$('#tip').innerHTML='名前をタップ → 移したい席をタップで入れ替え。スマホは<b>長押し</b>でそのまま引っぱって移動、パソコンはドラッグでも動かせます。卓の真ん中(卓の名前)をタップすると、卓ごと入れ替えられます。';render()}else $('#undoBtn').click()};
 $('#dockPdf').onclick=()=>$('#pdfBtn').click();
-$('#dockShuffle').onclick=()=>{if(S.tables.length)go();else goScroll()};
+$('#dockShuffle').onclick=()=>{const b=$('#tables').getBoundingClientRect();if(S.tables.length&&b.top<innerHeight*.6&&b.bottom>innerHeight*.3)go();else goScroll()};
 document.querySelector('.snav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const el=document.getElementById(b.dataset.go);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
 (()=>{const ids=['s1','s2','s3','feeSec','s5'],bs=[...document.querySelectorAll('.snav [data-go]')];if(!('IntersectionObserver'in window))return;const vis={};const io=new IntersectionObserver(es=>{es.forEach(e=>vis[e.target.id]=e.isIntersecting?e.intersectionRatio:0);let best=null,bv=0;ids.forEach(i=>{if((vis[i]||0)>bv){bv=vis[i];best=i}});if(best)bs.forEach(b=>b.classList.toggle('on',b.dataset.go===best))},{threshold:[0,.15,.4,.7]});ids.forEach(i=>{const el=document.getElementById(i);if(el)io.observe(el)})})();
 document.addEventListener('click',e=>{const m=document.querySelector('.menu[open]');if(m&&!m.contains(e.target))m.removeAttribute('open')});
 $('#tip').addEventListener('click',e=>{if(e.target.id==='tipEdit')$('#dockEdit').onclick()});
 $('#dockEdit').onclick=()=>{const id=sel&&getRef(sel);if(!id)return;sel=null;markSel();dock(null);pmOpen(id)};
 $('#undoBtn').onclick=()=>{const h=hist.pop();if(!h){flash('これ以上戻せません');return}const o=JSON.parse(h);S.tables=o.t||o;if(o.c)S.caps=o.c;if(o.a){const A=new Set(o.a);S.people.forEach(p=>p.absent=A.has(p.id))}sel=null;render()};
-let ft;function flash(t){$('#msg').textContent=t;clearTimeout(ft);ft=setTimeout(()=>$('#msg').textContent='',5000)}
+let ft;function flash(t){const o=$('#toast');$('#msg').textContent=t;if(t)o.textContent=t;o.classList.toggle('on',!!t);clearTimeout(ft);ft=setTimeout(()=>{$('#msg').textContent='';o.classList.remove('on')},4000)}
 
 /* ---- 出力 ---- */
 function listing(){const M=pmap();return S.tables.map(t=>`【${t.name}】\n`+t.seats.map((p,i)=>p&&M[p]?`  ${i+1}. ${M[p].name}${M[p].group?`(${M[p].group})`:''}`:null).filter(Boolean).join('\n')).join('\n\n')}
