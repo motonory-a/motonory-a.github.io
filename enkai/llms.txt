@@ -1,0 +1,11 @@
+# セキワケ｜宴会・新年会・同窓会の席決めとチーム分け
+
+> 参加者の名前を入力するか、ExcelやCSVの名簿を読み込んで、チーム分けと座席表の作成ができます。席の入れ替え、PDF保存、参加者への座席案内に対応しています。
+
+## 使い方とよくある質問
+
+- [よくある質問](https://motonory-a.github.io/enkai/#faq)
+- [参加者入力](https://motonory-a.github.io/enkai/#s1)
+- [座席シート](https://motonory-a.github.io/enkai/#s3)
+- [共有前の確認](https://motonory-a.github.io/enkai/#s5)
+- [プライバシーポリシー](https://motonory-a.github.io/enkai/privacy.html)
