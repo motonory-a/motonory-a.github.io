@@ -1,0 +1,10 @@
+# いしかの〜天然石彼女〜｜天然石と名前で探せる369人の彼女図鑑
+
+> 天然石をモチーフにした369人の登場人物を、名前やよみ、石の名前から探せる図鑑です。街の世界観や登場人物との出会いの物語を紹介します。18歳以上の方が対象です。
+
+## 使い方とよくある質問
+
+- [よくある質問](https://motonory-a.github.io/ishikano/#faq)
+- [世界観を読む](https://motonory-a.github.io/ishikano/#world)
+- [彼女図鑑へ](https://motonory-a.github.io/ishikano/#zukan)
+- [名前や石で探す](https://motonory-a.github.io/ishikano/#q)
