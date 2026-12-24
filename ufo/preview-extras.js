@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const all=document.querySelector('[data-category="all"]');if(all)all.click();
     const search=document.querySelector('#spot-search');search.value=document.querySelector('#hero-search').value;
     search.dispatchEvent(new Event('input',{bubbles:true}));
-    document.querySelector('#spots').scrollIntoView({behavior:'smooth'});
+    document.querySelector('#spots').scrollIntoView({behavior:'instant'});
   });
   document.querySelectorAll('[data-quick-category]').forEach(a=>a.addEventListener('click',()=>{
     const id=a.dataset.quickCategory;
