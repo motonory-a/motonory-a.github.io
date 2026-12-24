@@ -1,10 +1,11 @@
 // Only indices into public marketing labels cross the frame boundary.
+// 同じファイルを ishikano・enkai・kasuka・ufo の各フォルダに置く(フォルダごと別ドメインへ送っても動くように)。直すときは4つとも同じにする。
 // Extend these lists with reviewed labels, never with user-provided values.
 (() => {
   const source = ['google','yahoo','bing','instagram','ig','facebook','x','twitter','line','youtube','tiktok','newsletter','threads','qr','website'];
   const medium = ['social','organic','referral','email','cpc','paid_social','qr','banner','post','profile','bio','link'];
   const campaign = ['launch','spring','summer','autumn','winter','newyear','new_year','profile','bio','story','stories','reel','reels','post','app','ishikano','enkai','kasuka','ufo'];
-  const hosts = ['google.com','google.co.jp','yahoo.co.jp','bing.com','instagram.com','facebook.com','t.co','x.com','twitter.com','line.me','youtube.com','tiktok.com','threads.net','motonory-a.github.io','ryuride.co.jp'];
+  const hosts = ['google.com','google.co.jp','yahoo.co.jp','bing.com','instagram.com','facebook.com','t.co','x.com','twitter.com','line.me','youtube.com','tiktok.com','threads.net','motonory-a.github.io','ryuride.co.jp','nigihayahi03.com'];
   const tag = document.currentScript;
   if (tag.hasAttribute('data-collector')) {
     const [path,s,m,c,h] = location.hash.slice(1).split('|');
@@ -13,7 +14,7 @@
     if (!/^(?:ishikano\/|enkai\/(?:privacy(?:-en)?\.html|find-en\.html)?|(?:kasuka|ufo)\/(?:p\/(?:[a-z-]+\.html)?)?)$/.test(path)) return;
     const host = pick(hosts,h);
     const options = {
-      page_location:'https://motonory-a.github.io/'+path,
+      page_location:location.origin+'/'+path,
       page_title:titles[path.split('/')[0]],page_referrer:host?'https://'+host+'/':'',
       allow_google_signals:false,allow_ad_personalization_signals:false
     };
@@ -26,6 +27,7 @@
     gtag('config','G-CX2WH9VGQ5',options);
     return;
   }
+  if (document.documentElement.dataset.app) return; // アプリ版(セキワケ)では計測しない
   if (document.getElementById('ga-view')) return;
   const config = JSON.parse(document.getElementById('ga-page').textContent);
   if (config.measurement !== 'G-CX2WH9VGQ5') return;

@@ -69,7 +69,7 @@ def verify_tag(doc,path,rel):
         data = [json.loads(x) for x in configs]
     except ValueError:
         data = []
-    expected = '../'*path.count('/')+'page-view.js'
+    expected = '../'*(path.count('/')-1)+'page-view.js'
     if path in ('kasuka/index.html','ufo/index.html','ishikano/index.html') and 'Google Analytics' not in doc.text_content():
         flag('privacy text',path)
     if (data != [dict(measurement=measurement,page=rel)] or
@@ -97,11 +97,11 @@ def verify(path):
         except (ValueError,html.etree.ParserError):
             flag('HTML unreadable',path)
             return
-        if portal and path.split('/')[0] in {'ishikano','enkai','kasuka','ufo'}:
+        if portal and path.split('/')[0] in {'ishikano','enkai','kasuka','ufo'} and not path.endswith('/page-view.html'):
             verify_tag(doc,path,rel)
         hidden = any(re.search(r'\b(noindex|none)\b',m.get('content',''),re.I)
                      for m in doc.iter('meta') if m.get('name','').lower() in ('robots','googlebot'))
-        if not hidden and (path in ('enkai/find-en.html','page-view.html','ig/w1/review.html','preview.html') or
+        if not hidden and (path.endswith('/page-view.html') or path in ('enkai/find-en.html','ig/w1/review.html','preview.html') or
                            (name=='my-first-project' and path.startswith(('s/','works/')))):
             flag('expected noindex',path)
         if hidden:
@@ -157,14 +157,17 @@ def check():
     if portal:
         for m in ('kasuka/sitemap.xml','ufo/sitemap.xml'):
             read_map(m)
-        for p,parts in {
+        needs={
           'page-view.html':[measurement,'data-collector','no-referrer', 'https://analytics.google.com'],
-          'page-view.js':['no-referrer','config.page',measurement,'campaign_source','campaign_medium','campaign_name','page_referrer:host','page_location:','labels.indexOf','hosts.findIndex']
-        }.items():
+          'page-view.js':['no-referrer','config.page',measurement,'dataset.app','campaign_source','campaign_medium','campaign_name','page_referrer:host','page_location:','labels.indexOf','hosts.findIndex']
+        }
+        for p,parts in [(f+'/'+n,v) for f in ('ishikano','enkai','kasuka','ufo') for n,v in needs.items()]:
             code=Path(p).read_text() if p in files else ''
             code = code.replace("new URLSearchParams(location.search)", "").replace("new URL(document.referrer)", "")
             if any(v not in code for v in parts) or re.search(r'(?:location\.(?:search|href)|document\.(?:referrer|title)|\.value\b|parent\.|URLSearchParams)',code.split('(() => {')[-1]):
                 flag('GA isolation',p)
+            if p in files and Path(p).read_bytes() != Path('ufo/'+p.split('/')[1]).read_bytes():
+                flag('GA copies differ',p)
     notices={
       'motonory-a.github.io':['enkai/privacy.html','enkai/privacy-en.html','kasuka/index.html','ufo/index.html','ishikano/index.html'],
       'kippoui-hikkoshi':['index.html'],'japan-power-spots':['onsen/index.html','privacy/index.html'],
