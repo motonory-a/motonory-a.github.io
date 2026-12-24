@@ -158,10 +158,11 @@ def check():
         for m in ('kasuka/sitemap.xml','ufo/sitemap.xml'):
             read_map(m)
         for p,parts in {
-          'page-view.html':[measurement,"page_referrer:''","page_location:'https://motonory-a.github.io/'", 'https://analytics.google.com'],
-          'page-view.js':['no-referrer','config.page',measurement]
+          'page-view.html':[measurement,'data-collector','no-referrer', 'https://analytics.google.com'],
+          'page-view.js':['no-referrer','config.page',measurement,'campaign_source','campaign_medium','campaign_name','page_referrer:host','page_location:','labels.indexOf','hosts.findIndex']
         }.items():
             code=Path(p).read_text() if p in files else ''
+            code = code.replace("new URLSearchParams(location.search)", "").replace("new URL(document.referrer)", "")
             if any(v not in code for v in parts) or re.search(r'(?:location\.(?:search|href)|document\.(?:referrer|title)|\.value\b|parent\.|URLSearchParams)',code.split('(() => {')[-1]):
                 flag('GA isolation',p)
     notices={

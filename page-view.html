@@ -3,22 +3,9 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.googletagmanager.com; connect-src https://analytics.google.com https://*.google-analytics.com https://*.analytics.google.com; img-src https://*.google-analytics.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; connect-src https://analytics.google.com https://*.google-analytics.com https://*.analytics.google.com; img-src https://*.google-analytics.com">
 <title>ページ閲覧数の計測 | Google Analytics</title>
 <meta name="description" content="入力欄を含まない独立したページで、公開ページの閲覧を集計します。">
+<script src="page-view.js" data-collector></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-CX2WH9VGQ5"></script>
-<script>
-window.dataLayer=window.dataLayer||[];
-function gtag(){dataLayer.push(arguments);}
-const path = location.hash.slice(1);
-const titles = {ishikano:'いしかの図鑑',enkai:'セキワケ',kasuka:'幽かの地図',ufo:'UFOミステリーマップ'};
-if (/^(?:ishikano\/|enkai\/(?:privacy(?:-en)?\.html|find-en\.html)?|(?:kasuka|ufo)\/(?:p\/(?:[a-z-]+\.html)?)?)$/.test(path)) {
-  gtag('js',new Date());
-  gtag('config','G-CX2WH9VGQ5',{
-    page_location:'https://motonory-a.github.io/'+path,
-    page_title:titles[path.split('/')[0]],page_referrer:'',
-    allow_google_signals:false,allow_ad_personalization_signals:false
-  });
-}
-</script>
 </head><body></body></html>
