@@ -353,7 +353,8 @@ body.dragging{user-select:none;-webkit-user-select:none}
     <button class="btn pri" id="pdfBtn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg>PDFで保存(印刷用)</button>
     <button class="btn" id="undoBtn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>ひとつ戻す</button>
     <button class="btn" id="copyBtn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>席順をコピー</button>
-    <button class="btn" id="csvBtn" type="button" data-en="Save roster CSV (no birth dates)">名簿をCSVで保存（生年月日なし）</button>
+    <button class="btn" id="guestCsv" type="button">配布用CSV（卓・席・名前のみ）</button>
+    <button class="btn" id="csvBtn" type="button" data-en="Organizer CSV (includes group and gender)">幹事用CSV（所属・性別あり）</button>
     <span class="msg" id="msg" hidden></span>
   </div>
 </div></section>
@@ -373,6 +374,11 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .frow input{min-height:40px;border:1.5px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg);font-size:16px;text-align:right;color:var(--ink);width:100%}
 .paid{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;color:var(--sub)}
 .paid[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:#fff}
+#sharePreview{margin:0 0 12px;overflow-wrap:anywhere}
+#sharePreview summary{cursor:pointer;padding:10px 0;min-height:44px;font-weight:700}
+#shareList{max-height:35vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:12px}
+#shareList p{margin:0 0 8px}
+#s5 .btn{white-space:normal;max-width:100%;height:auto;overflow-wrap:anywhere}
 .share{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 #qr{background:#fff;padding:8px;border-radius:10px;width:220px}#qr svg,#qr img{width:100%;height:auto;display:block}
 #shareUrl{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:14px;color:var(--ink);margin-bottom:8px}
@@ -392,7 +398,11 @@ body.dragging{user-select:none;-webkit-user-select:none}
 
 <section class="band" style="padding-top:0" id="s5"><div class="wrap card pcard">
   <h2 class="sec-h"><span class="num">5</span>参加者に知らせる</h2>
-  <p class="hint" style="margin:0 0 10px">リンクか二次元コードを送ると、参加者が自分の名前で席を探せます。受付に貼っておくのもおすすめです。</p>
+  <p class="hint" style="margin:0 0 10px">リンク・QRを知る人は、会の情報と全卓の着席者名を見られます。LINE用の文には所属も入ります。</p>
+  <details id="sharePreview" hidden>
+    <summary>受け取る人に見える内容 <span id="shareCount"></span></summary>
+    <div id="shareList" tabindex="0"></div>
+  </details>
   <div class="sharegrid"><button class="btn pri" id="shareMake" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>席を探せるリンク・QR</button><button class="btn" id="lineCopy" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>LINE用の文をコピー</button><button class="btn" id="cardBtn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 12 6l9 12zM7 18h10"/></svg>席札を印刷(PDF)</button></div>
   <div class="share" id="shareOut" hidden>
     <div id="qr"></div>
@@ -462,7 +472,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 @media(prefers-reduced-motion:no-preference){#aiRank .paper,#aiRes{animation:matchReveal .45s ease-out}}
 @keyframes matchReveal{from{transform:scale(.96);opacity:.65}to{transform:scale(1);opacity:1}}
 #bkDialog{max-width:min(90vw,420px);border:none;border-radius:18px;padding:22px;background:var(--bg);color:var(--ink)}
-#csvBtn,#bkDialog button{white-space:normal;max-width:100%;height:auto}
+#guestCsv,#csvBtn,#bkDialog button{white-space:normal;max-width:100%;height:auto}
 #bkDialog::backdrop{background:#0008}
 </style>
 <div class="modal" id="ai" hidden><div class="mbox b2" role="dialog" aria-modal="true" aria-labelledby="aiT">
@@ -764,6 +774,7 @@ function tableHTML(t,M,forPdf){
 function benchIds(){const used=new Set(S.tables.flatMap(t=>t.seats).filter(Boolean));return S.people.filter(p=>!used.has(p.id)&&!p.absent).map(p=>p.id)}
 function absentIds(){return S.people.filter(p=>p.absent).map(p=>p.id)}
 function render(){
+  refreshShare();
   const M=pmap();
   $('#tables').innerHTML=S.tables.length?S.tables.map(t=>tableHTML(t,M)).join(''):`<div class="empty-state" style="grid-column:1/-1">参加者を入れて「チーム分けする」を押すと、ここに座席が並びます</div>`;
   const b=benchIds();$('#benchCnt').textContent=b.length;
@@ -860,12 +871,38 @@ const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const s=atob(t);const u=n
 async function pack(o){const txt=JSON.stringify(o);if(window.CompressionStream){const b=await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();return'z'+b64u(new Uint8Array(b))}return'u'+b64u(new TextEncoder().encode(txt))}
 async function unpack(t){const u=ub64(t.slice(1));if(t[0]==='z')return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());return JSON.parse(new TextDecoder().decode(u))}
 function evHead(){return[$('#evTitle').value,fmtDay($('#evDay').value),$('#evDate').value].filter(Boolean).join(' ')}
-async function makeLink(){const M=pmap();const o={t:$('#evTitle').value||'座席表',d:[fmtDay($('#evDay').value),$('#evDate').value].filter(Boolean).join(' '),s:S.tables.map(t=>[t.name,t.seats.filter(x=>x&&M[x]).map(x=>M[x].name)]).filter(x=>x[1].length)};return BASE+'#s='+await pack(o)}
-let lastLink='';
+function seatLinkData(){const M=pmap();return {t:$('#evTitle').value||'座席表',d:[fmtDay($('#evDay').value),$('#evDate').value].filter(Boolean).join(' '),s:S.tables.map(t=>[t.name,t.seats.filter(x=>x&&M[x]).map(x=>M[x].name)]).filter(x=>x[1].length)}}
+async function makeLink(o){return BASE+'#s='+await pack(o)}
+let shareSnapshot='';
+function refreshShare(){
+  const data=seatLinkData(),snapshot=JSON.stringify([data,listing()]);
+  if(snapshot===shareSnapshot)return;
+  shareSnapshot=snapshot;
+  // A generated URL and its QR code describe one specific seating plan.
+  $('#shareOut').hidden=true;
+  $('#shareUrl').value='';
+  $('#lineBtn').removeAttribute('href');
+  $('#qr').replaceChildren();
+  qrCanvas=null;
+  const preview=$('#sharePreview');
+  preview.hidden=!data.s.length;
+  if(!data.s.length)preview.open=false;
+  const count=data.s.reduce((n,[,names])=>n+names.length,0);
+  $('#shareCount').textContent=aiText(`（${count}人）`,`(${count})`);
+  $('#shareList').innerHTML=`<p><b>${esc(data.t)}</b><br>${esc(data.d)}</p>`+
+    data.s.map(([table,names])=>`<p><b>${esc(table)}</b><br>${names.map(esc).join(' · ')}</p>`).join('');
+}
+for(const id of ['evTitle','evDay','evDate'])$('#'+id).addEventListener('input',refreshShare);
+async function currentLink(){
+  refreshShare();
+  const snapshot=shareSnapshot;
+  const link=await makeLink(seatLinkData());
+  return snapshot===shareSnapshot?link:null;
+}
 function lineText(link){return`${$('#evTitle').value||'飲み会'}の席が決まりました${evHead()?'\n'+[fmtDay($('#evDay').value),$('#evDate').value].filter(Boolean).join(' '):''}\n\n${listing()}${link?`\n\n自分の名前で席を探せます\n${link}`:''}`}
 let qrCanvas=null;
 async function shareMake(){if(!S.tables.length){flash('先にチーム分けしてください');return}
-  lastLink=await makeLink();$('#shareOut').hidden=false;$('#shareUrl').value=lastLink;$('#lineBtn').href='https://line.me/R/share?text='+encodeURIComponent(lineText(lastLink));
+  const lastLink=await currentLink();if(!lastLink)return;$('#shareOut').hidden=false;$('#shareUrl').value=lastLink;$('#lineBtn').href='https://line.me/R/share?text='+encodeURIComponent(lineText(lastLink));
   $('#qrNote').textContent='';
   if(window.qrcode){try{const q=qrcode(0,'L');q.addData(lastLink);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});
     const n=q.getModuleCount();qrCanvas=document.createElement('canvas');const c=8,sz=(n+4)*c;qrCanvas.width=qrCanvas.height=sz;const g=qrCanvas.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,sz,sz);g.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect((k+2)*c,(r+2)*c,c,c);
@@ -1063,7 +1100,7 @@ $('#feeList').addEventListener('change',e=>{const i=e.target.closest('[data-fee]
 $('#unpaidCopy').onclick=async()=>{const L=S.people.filter(p=>!p.absent&&!p.paid);if(!L.length){flash('全員から集まっています');return}try{await copyText(`会費がまだの人(${L.length}人)\n`+L.map(p=>`・${p.name} ${yen(amt(p))}`).join('\n'));flash('まだの人をコピーしました')}catch(e){flash('コピーできませんでした')}};
 $('#shareMake').onclick=shareMake;
 $('#urlCopy').onclick=async()=>{try{await copyText($('#shareUrl').value);flash('リンクをコピーしました')}catch(e){$('#shareUrl').select();flash('リンクを長押ししてコピーしてください')}};
-$('#lineCopy').onclick=async()=>{if(!S.tables.length){flash('先にチーム分けしてください');return}const link=lastLink||await makeLink();try{await copyText(lineText(link));flash('LINE用の文をコピーしました。LINEに貼り付けてください')}catch(e){flash('コピーできませんでした')}};
+$('#lineCopy').onclick=async()=>{if(!S.tables.length){flash('先にチーム分けしてください');return}const link=await currentLink();if(!link)return;try{await copyText(lineText(link));flash('LINE用の文をコピーしました。LINEに貼り付けてください')}catch(e){flash('コピーできませんでした')}};
 $('#qrSave').onclick=()=>{if(!qrCanvas){flash('先にリンクを作ってください');return}qrCanvas.toBlob(b=>saveFile(`席の二次元コード_${stamp()}.png`,b),'image/png')};
 $('#clearBtn').onclick=()=>{if(!S.people.length)return;const b=$('#clearBtn');if(b.dataset.arm){delete b.dataset.arm;b.textContent='全員消す';snap();S.people=[];S.tables=[];serialize();render();flash('全員消しました(「ひとつ戻す」では戻りません)')}else{b.dataset.arm=1;b.textContent='本当に消す?もう一度押す';setTimeout(()=>{delete b.dataset.arm;b.textContent='全員消す'},3000)}};$('#aName').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addOne()}});
 $('#goBtn').onclick=goScroll;$('#againBtn').onclick=goScroll;
@@ -1150,11 +1187,19 @@ async function saveFile(name,data){
   try{await DL.save({filename:name,data});flash('保存しました')}catch(e){flash(e&&e.code==='declined'?'保存をやめました':'保存できませんでした')}
 }
 const stamp=()=>(($('#evDay').value||today()).replace(/-/g,''))+($('#evTitle').value?'_'+$('#evTitle').value.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,30):'');
-$('#csvBtn').onclick=()=>{if(!S.tables.length){flash('先にチーム分けしてください');return}const M=pmap();const rows=[aiEnglish?['Table','Seat','Name','Group','Gender']:['卓','席','名前','所属','性別']];
+function exportCsv(guestsOnly){if(!S.tables.length){flash('先にチーム分けしてください');return}const M=pmap();const rows=[aiEnglish?['Table','Seat','Name','Group','Gender']:['卓','席','名前','所属','性別']];
   S.tables.forEach(t=>t.seats.forEach((p,i)=>{if(p&&M[p])rows.push([t.name,i+1,M[p].name,M[p].group,(aiEnglish?{m:'Male',w:'Female'}:{m:'男',w:'女'})[M[p].gender]||''])}));
+  if(guestsOnly){
+    // Only occupied seats, with no organizer-only columns or event title in the filename.
+    return saveFile(`guest-seats_${today()}.csv`,csvText(rows.map(row=>row.slice(0,3))));
+  }
   benchIds().forEach(p=>rows.push([aiText('未定','Unassigned'),'',M[p].name,M[p].group,'']));
   absentIds().forEach(p=>rows.push([aiText('欠席','Absent'),'',M[p].name,M[p].group,'']));
-  saveFile(`座席表_${stamp()}.csv`,'\uFEFF'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n'))};
+  saveFile(`座席表_${stamp()}.csv`,csvText(rows));
+}
+$('#csvBtn').onclick=()=>exportCsv(false);
+$('#guestCsv').onclick=()=>exportCsv(true);
+function csvText(rows){return '\uFEFF'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n')}
 $('#pdfBtn').onclick=async()=>{
   if(!S.tables.length){flash('先にチーム分けしてください');return}
   if(!window.html2canvas||!window.jspdf){flash('PDFの準備中です。数秒後にもう一度どうぞ');return}
