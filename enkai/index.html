@@ -67,7 +67,7 @@ h2{letter-spacing:.01em}
       "name": "名簿を用意する前に試せますか？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "参加者入力のファイル取り込み欄で「見本を入れる」を押します。入力済みの名簿は置き換わるのでご注意ください。"
+        "text": "参加者入力のファイル取り込み欄で「見本の名簿に置き換える」を押します。入力済みの名簿は置き換わるのでご注意ください。"
       }
     },
     {
@@ -267,7 +267,7 @@ label.f input,label.f select{min-height:44px;border:1.5px solid var(--line);bord
     <button class="action" id="aiGo" type="button" data-en="Arrange seats">相性で席を決める</button>
   </div>
   <div>
-    <button class="choice" id="aiTop" type="button"><span data-en="Top pairs">今日のベストコンビ</span><small data-en="Reveal up to three pairs">最大3組を順に発表</small></button>
+    <button class="choice" id="aiTop" type="button"><span data-en="Top pairs">今日のベストコンビ</span><small data-en="Reveal up to three pairs">3組まで順に発表</small></button>
     <button class="choice" id="aiOpen" type="button"><span data-en="Pair match">ふたりの相性</span><small data-en="Choose two guests">気になる2人を選ぶ</small></button>
     <button class="plain" id="aiNormal" type="button" data-en="Regular seating">通常の席決めへ</button>
     <small data-en="Just for fun. Scores do not define anyone.">相性は占いゲームの目安です。人の価値を決めるものではありません。</small>
@@ -292,7 +292,7 @@ label.f input,label.f select{min-height:44px;border:1.5px solid var(--line);bord
       <div class="drop" id="drop">エクセル(.xlsx / .xls)や CSV をここに置くか
         <div class="row" style="justify-content:center;margin-top:8px">
           <label class="btn" style="display:inline-flex;align-items:center">ファイルを選ぶ<input type="file" id="file" accept=".xlsx,.xls,.csv,.txt" hidden></label>
-          <button class="btn" id="sampleBtn" type="button">見本を入れる</button>
+          <button class="btn" id="sampleBtn" type="button">見本の名簿に置き換える</button>
         </div>
       </div>
       <textarea id="names" placeholder="1行に1人。「名前,所属,性別」の順でカンマ区切りもOK&#10;例)山田太郎,営業部,男"></textarea>
@@ -468,7 +468,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 
 <section id="faq" aria-labelledby="faq-heading">
 <h2 id="faq-heading">よくある質問</h2>
-<details><summary>名簿を用意する前に試せますか？</summary><p>参加者入力のファイル取り込み欄で「見本を入れる」を押します。入力済みの名簿は置き換わるのでご注意ください。</p></details>
+<details><summary>名簿を用意する前に試せますか？</summary><p>参加者入力のファイル取り込み欄で「見本の名簿に置き換える」を押します。入力済みの名簿は置き換わるのでご注意ください。</p></details>
 <details><summary>決めた席を入れ替えるには？</summary><p>座席シートで移したい人の名前を押し、次に移動先の席を押します。</p></details>
 <details><summary>座席のリンクを送る前に何を確認しますか？</summary><p>「受け取る人に見える内容」で、会の情報と全卓の着席者名を確認します。席を変えたらリンクを作り直してください。</p></details>
 <div class="faq-links"><a href="#s1">参加者入力</a><a href="#s3">座席シート</a><a href="#s5">共有前の確認</a><a href="privacy.html">プライバシーポリシー</a></div>
@@ -968,7 +968,7 @@ async function shareMake(){if(!S.tables.length){flash('先にチーム分けし�
     const n=q.getModuleCount();qrCanvas=document.createElement('canvas');const c=8,sz=(n+4)*c;qrCanvas.width=qrCanvas.height=sz;const g=qrCanvas.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,sz,sz);g.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect((k+2)*c,(r+2)*c,c,c);
     if(n>89)$('#qrNote').textContent='人数が多いので二次元コードが細かくなっています。読み取りにくいときはリンクを送ってください。'}catch(e){$('#qr').innerHTML='';$('#qrNote').textContent='人数が多すぎて二次元コードにできません。リンクを送ってください。'}}
   else $('#qr').innerHTML='<p class="hint" style="color:#333">二次元コードの準備中です。もう一度押してください</p>';
-  flash('リンクを作りました')}
+  flash('座席表のリンクを作りました。送る前に内容を確認してください。')}
 
 /* ---- 見る側 ---- */
 async function viewer(){if(!location.hash.startsWith('#s='))return false;
@@ -979,7 +979,7 @@ async function viewer(){if(!location.hash.startsWith('#s='))return false;
       const hits=[];o.s.forEach(([t,ns])=>ns.forEach(n=>{if(n.replace(/\s/g,'').includes(q))hits.push([n,t,ns])}));
       $('#vRes').innerHTML=hits.length?hits.slice(0,5).map(([n,t,ns])=>`<div class="vhit"><div>${esc(n)} さんの席は</div><div class="big">${esc(t)}</div><div style="margin-top:6px;font-size:14px">同じ卓:${ns.filter(x=>x!==n).map(esc).join('、')}</div></div>`).join(''):'<p class="hint" style="font-size:15px">見つかりません。名字だけ、または名前だけで試してください</p>'};
     $('#vQ').addEventListener('input',find);return true}
-  catch(e){document.body.classList.add('viewing');$('#viewer').hidden=false;$('#vT').textContent='席を開けませんでした';$('#vD').textContent='リンクが途中で切れているか、この画面のブラウザが古い可能性があります。SafariやChromeで開き直すか、幹事さんに座席表をもらってください。';$('#vQ').style.display='none';return true}}
+  catch(e){document.body.classList.add('viewing');$('#viewer').hidden=false;$('#vT').textContent='座席表を開けませんでした';$('#vD').textContent='リンクが途中で切れているか、この画面のブラウザが古い可能性があります。SafariやChromeで開き直すか、幹事さんに座席表をもらってください。';$('#vQ').style.display='none';return true}}
 
 /* ---- 相性ゲーム ---- */
 function aiPct(p,q){const a=fate(p),b=fate(q),m=(a.sel&&b.sel?3:0)+(a.nel&&b.nel?1.8:0);if(!m)return null;
@@ -1157,11 +1157,11 @@ $('#pmDel').onclick=()=>{const id=pmId;$('#pm').hidden=true;document.body.style.
 $('#fee').addEventListener('input',e=>{S.fee=e.target.value.replace(/[^\d]/g,'');feeRender();save()});
 $('#feeList').addEventListener('click',e=>{const b=e.target.closest('[data-paid]');if(!b)return;const p=S.people.find(x=>x.id===b.dataset.paid);if(p){p.paid=!p.paid;buzz();feeRender();save()}});
 $('#feeList').addEventListener('change',e=>{const i=e.target.closest('[data-fee]');if(!i)return;const p=S.people.find(x=>x.id===i.dataset.fee);if(p){const v=i.value.replace(/[^\d]/g,'');p.fee=v===''?null:+v;feeRender();save()}});
-$('#unpaidCopy').onclick=async()=>{const L=S.people.filter(p=>!p.absent&&!p.paid);if(!L.length){flash('全員から集まっています');return}try{await copyText(`会費がまだの人(${L.length}人)\n`+L.map(p=>`・${p.name} ${yen(amt(p))}`).join('\n'));flash('まだの人をコピーしました')}catch(e){flash('コピーできませんでした')}};
+$('#unpaidCopy').onclick=async()=>{const L=S.people.filter(p=>!p.absent&&!p.paid);if(!L.length){flash('未払いの記録はありません');return}try{await copyText(`会費がまだの人(${L.length}人)\n`+L.map(p=>`・${p.name} ${yen(amt(p))}`).join('\n'));flash('未払いの人の名前と金額をコピーしました')}catch(e){flash('コピーできませんでした')}};
 $('#shareMake').onclick=shareMake;
 $('#urlCopy').onclick=async()=>{try{await copyText($('#shareUrl').value);flash('リンクをコピーしました')}catch(e){$('#shareUrl').select();flash('リンクを長押ししてコピーしてください')}};
 $('#lineCopy').onclick=async()=>{if(!S.tables.length){flash('先にチーム分けしてください');return}const link=await currentLink();if(!link)return;try{await copyText(lineText(link));flash('LINE用の文をコピーしました。LINEに貼り付けてください')}catch(e){flash('コピーできませんでした')}};
-$('#qrSave').onclick=()=>{if(!qrCanvas){flash('先にリンクを作ってください');return}qrCanvas.toBlob(b=>saveFile(`席の二次元コード_${stamp()}.png`,b),'image/png')};
+$('#qrSave').onclick=()=>{if(!qrCanvas){flash('先に座席表のリンクを作ってください');return}qrCanvas.toBlob(b=>saveFile(`席の二次元コード_${stamp()}.png`,b),'image/png')};
 $('#clearBtn').onclick=()=>{if(!S.people.length)return;const b=$('#clearBtn');if(b.dataset.arm){delete b.dataset.arm;b.textContent='全員消す';snap();S.people=[];S.tables=[];serialize();render();flash('全員消しました(「ひとつ戻す」では戻りません)')}else{b.dataset.arm=1;b.textContent='本当に消す?もう一度押す';setTimeout(()=>{delete b.dataset.arm;b.textContent='全員消す'},3000)}};$('#aName').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addOne()}});
 $('#goBtn').onclick=goScroll;$('#againBtn').onclick=goScroll;
 $('#shape').onchange=e=>{S.shape=e.target.value;render();flash(S.shape==='long'?'四角テーブルにしました':'丸テーブルにしました')};
@@ -1308,7 +1308,7 @@ $('#cardBtn').onclick=async()=>{
 /* 作っている途中の2回押しを防ぐ */
 let busyMk=false;
 ['#pdfBtn','#cardBtn'].forEach(sel=>{const el=$(sel),fn=el.onclick;el.onclick=async ev=>{if(busyMk){flash('いま作っています。少しお待ちください');return}busyMk=true;try{await fn.call(el,ev)}finally{busyMk=false}}});
-async function importLink(){if(!location.hash.startsWith('#import='))return;let o;try{o=await unpack(location.hash.slice(8))}catch(e){flash('取り込み用のリンクを読めませんでした');return}
+async function importLink(){if(!location.hash.startsWith('#import='))return;let o;try{o=await unpack(location.hash.slice(8))}catch(e){flash('リンクを読み込めません。リンク全体を開き直してください。');return}
   const dup=Object.values(ST.events).find(e=>e.importKey&&e.importKey===o.key);
   $('#impT').textContent=`「${o.title||'会'}」の参加者 ${o.people.length}人を取り込みますか?`+(dup?'(前にも取り込んだ会です。新しく別に作ります)':'');$('#impBar').hidden=false;
   const clear=()=>{$('#impBar').hidden=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}};
