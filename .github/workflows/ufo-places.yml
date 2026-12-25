@@ -1,0 +1,19 @@
+name: UFO place data
+on:
+  pull_request:
+    paths: ['ufo/**', 'tools/*ufo*.py', 'tests/ufo-places.py', '.github/workflows/ufo-places.yml']
+  push:
+    branches: [main]
+    paths: ['ufo/**', 'tools/*ufo*.py']
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tests/ufo-places.py

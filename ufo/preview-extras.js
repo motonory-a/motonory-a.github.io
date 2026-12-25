@@ -1,7 +1,6 @@
 document.addEventListener('DOMContentLoaded',()=>{
   const data=window.UFO_DATA;
   const sc=document.querySelector('#spot-count');if(sc)sc.textContent=data.spots.length;
-  const pc=document.querySelector('#people-count');if(pc)pc.textContent=data.people.length;
   const featuredIds=['senganmori','hakui-cosmo','ufo-line','kofu'];
   const icons={'senganmori':'⛰️','hakui-cosmo':'🪐','ufo-line':'🛣️','kofu':'✨'};
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
