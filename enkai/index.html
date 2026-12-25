@@ -1395,12 +1395,20 @@ async function saveFile(name,data){
   try{await DL.save({filename:name,data});flash('保存しました')}catch(e){flash(e&&e.code==='declined'?'保存をやめました':'保存できませんでした')}
 }
 const stamp=()=>(($('#evDay').value||today()).replace(/-/g,''))+($('#evTitle').value?'_'+$('#evTitle').value.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,30):'');
-function exportCsv(guestsOnly){if(!S.tables.length){flash('先にチーム分けしてください');return}const M=pmap();const rows=[aiEnglish?['Table','Seat','Name','Group','Gender']:['卓','席','名前','所属','性別']];
-  S.tables.forEach(t=>t.seats.forEach((p,i)=>{if(p&&M[p])rows.push([t.name,i+1,M[p].name,M[p].group,(aiEnglish?{m:'Male',w:'Female'}:{m:'男',w:'女'})[M[p].gender]||''])}));
+function exportCsv(guestsOnly){if(!S.tables.length){flash('先にチーム分けしてください');return}const M=pmap();
   if(guestsOnly){
-    // Only occupied seats, with no organizer-only columns or event title in the filename.
-    return saveFile(`guest-seats_${today()}.csv`,csvText(rows.map(row=>row.slice(0,3))));
+    // 元の席番号を保ち、共有リンクと同じ処理を通した3列だけを作る。
+    const rows=[aiEnglish?['Table','Seat','Name']:['卓','席','名前']],dates=births();
+    S.tables.forEach((t,k)=>{
+      const table=shareView.table(t.name,k,dates);
+      t.seats.forEach((id,i)=>{
+        if(id&&M[id])rows.push([table,i+1,shareView.person(M[id].name)]);
+      });
+    });
+    return saveFile(`guest-seats_${today()}.csv`,csvText(rows));
   }
+  const rows=[aiEnglish?['Table','Seat','Name','Group','Gender']:['卓','席','名前','所属','性別']];
+  S.tables.forEach(t=>t.seats.forEach((p,i)=>{if(p&&M[p])rows.push([t.name,i+1,M[p].name,M[p].group,(aiEnglish?{m:'Male',w:'Female'}:{m:'男',w:'女'})[M[p].gender]||''])}));
   benchIds().forEach(p=>rows.push([aiText('未定','Unassigned'),'',M[p].name,M[p].group,'']));
   absentIds().forEach(p=>rows.push([aiText('欠席','Absent'),'',M[p].name,M[p].group,'']));
   saveFile(`座席表_${stamp()}.csv`,csvText(rows));
