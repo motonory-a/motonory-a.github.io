@@ -1,4 +1,4 @@
-// 日本全国UFOミステリーマップ データ（2026-11-30 更新：114件・人物6件）
+// 日本全国UFOミステリーマップ データ（2026-11-30 更新：114件）
 window.UFO_DATA = {
   "reviewedAt": "2026-11-30",
   "spots": [
@@ -3365,104 +3365,6 @@ window.UFO_DATA = {
           "https://ryukyushimpo.jp/photo/entry-1354832.html"
         ]
       ]
-    }
-  ],
-  "people": [
-    {
-      "id": "mikami",
-      "name": "三上丈晴",
-      "kana": "みかみ たけはる",
-      "role": "研究者・観測イベント主催",
-      "area": "福島県",
-      "initial": "三",
-      "color": "violet",
-      "bio": "月刊『ムー』編集長。国際未確認飛行物体研究所の初代所長として、千貫森での観測ツアーなどに関わっています。",
-      "record": "千貫森でのUFO探索ツアー（2025・2026年に告知あり）",
-      "contactLabel": "研究所の公式お問い合わせ",
-      "contactUrl": "https://ufo-laboratory.com/contact/",
-      "sourceLabel": "研究所の活動案内",
-      "sourceUrl": "https://ufo-laboratory.com/",
-      "note": "本人への直接依頼ではなく、研究所の公開窓口です。"
-    },
-    {
-      "id": "kusaka",
-      "name": "日下慶太",
-      "kana": "くさか けいた",
-      "role": "UFOコンタクティ・観測会主催",
-      "area": "大阪府／全国",
-      "initial": "日",
-      "color": "cyan",
-      "bio": "コピーライター・写真家。「U活」と呼ぶ観測活動やUFOを呼ぶという音楽活動を展開。青森県大黒森山での観測会が取材されています。",
-      "record": "大黒森山の観測会（2025年）、バンド「エンバーン」の各地での活動",
-      "contactLabel": "本人公式サイトのお問い合わせ",
-      "contactUrl": "https://keitata.com/contact/",
-      "sourceLabel": "本人の活動ページ",
-      "sourceUrl": "https://keitata.com/ufo/",
-      "note": "本人サイトに「召喚確率66%超」という自己申告がありますが、独立した科学的検証値ではありません。"
-    },
-    {
-      "id": "mura",
-      "name": "武良信行",
-      "kana": "むら のぶゆき",
-      "role": "UFOコンタクティ・撮影家",
-      "area": "関西／全国",
-      "initial": "武",
-      "color": "amber",
-      "bio": "「UFOおじさん」として知られ、銚子・道頓堀・東京の公開イベントなどでUFO撮影会に参加してきました。",
-      "record": "銚子の召喚イベント（2016年）、道頓堀撮影会（2023年）",
-      "contactLabel": "日本UFO協会イベント事務局",
-      "contactUrl": "mailto:dj.kyoukaipg@gmail.com?subject=UFO%E6%92%AE%E5%BD%B1%E4%BC%9A%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6",
-      "sourceLabel": "2023年撮影会の報道",
-      "sourceUrl": "https://www.nikkansports.com/general/nikkan/news/202306240001204.html",
-      "note": "このメールはイベント主催団体の公開連絡先であり、本人直通ではありません。"
-    },
-    {
-      "id": "carro",
-      "name": "ミスターキャロ",
-      "kana": "ミスターキャロ",
-      "role": "UFOコンタクティ・団体代表",
-      "area": "大阪府",
-      "initial": "C",
-      "color": "rose",
-      "bio": "日本UFO協会の会長として、道頓堀などで開かれるUFO撮影会に関わっています。",
-      "record": "道頓堀UFO撮影会（2023年・2026年の案内を確認）",
-      "contactLabel": "日本UFO協会イベント事務局",
-      "contactUrl": "mailto:dj.kyoukaipg@gmail.com?subject=UFO%E6%92%AE%E5%BD%B1%E4%BC%9A%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6",
-      "sourceLabel": "2026年イベント主催者情報",
-      "sourceUrl": "https://lp.p.pia.jp/event/leisure/469437/index.html",
-      "note": "撮影会の告知に記載された団体窓口です。今後の開催を保証するものではありません。"
-    },
-    {
-      "id": "kawamata",
-      "name": "川又淳一",
-      "kana": "かわまた じゅんいち",
-      "role": "UFOコンタクティ",
-      "area": "茨城県",
-      "initial": "川",
-      "color": "violet",
-      "bio": "茨城県笠間市で店を営むUFOコンタクティ。子どものころからUFOに乗ったと語り、宇宙人との交流体験を雑誌やネットのインタビューで話しています。2025年には著書『多次元おじさんの宇宙人ライフ』（ナチュラルスピリット）を出しました。",
-      "record": "著書『多次元おじさんの宇宙人ライフ』（2025年）、StarPeopleのインタビュー連載、出版記念トークイベント（2025年9月・オンライン）",
-      "contactLabel": "出版社の著者ページ",
-      "contactUrl": "https://www.naturalspirit.co.jp/author/a286586.html",
-      "sourceLabel": "インタビュー連載",
-      "sourceUrl": "https://starpeople.jp/interview/20191118/8308/",
-      "note": "UFOに乗った・宇宙人と交流したという話は本人の体験談で、第三者による確認はありません。本人の公式な問い合わせ窓口は確認できていないため、出版社の著者ページを案内しています。"
-    },
-    {
-      "id": "nao-owllodge",
-      "name": "なお（OWL LODGE）",
-      "kana": "なお",
-      "role": "UFOコンタクティ・カフェ店主",
-      "area": "埼玉県所沢市",
-      "initial": "な",
-      "color": "rose",
-      "bio": "埼玉県所沢市のカフェ＆バー「OWL LODGE（アウルロッジ）」の店主。UFOを呼べるコンタクティとして「もやもやさまぁ～ず2」「月曜から夜ふかし」などのテレビ番組で紹介されました。YouTubeの生配信「UFO千夜一夜NEO」にも出演しています。",
-      "record": "テレビ出演（もやもやさまぁ～ず2・2021年7月ほか）、YouTube生配信「UFO千夜一夜NEO」、店でのUFO関連イベント",
-      "contactLabel": "本人の公式リンク集",
-      "contactUrl": "https://1link.jp/owllodge",
-      "sourceLabel": "店の公式サイト",
-      "sourceUrl": "https://owllodge.amebaownd.com/",
-      "note": "「UFOを呼べる」は本人と店の紹介による主張で、科学的に確かめられた能力ではありません。営業日・イベントは店の公式情報で確認してください。"
     }
   ],
   "categories": [
