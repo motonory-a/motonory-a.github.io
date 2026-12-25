@@ -53,14 +53,47 @@ async function unpack(t){const u=ub64(t.slice(1));if(t[0]==='z')return JSON.pars
 // 名前は「文字」と「誕生日になりえない番号」だけを残す(日付の形を追いかけるのではなく、残してよい数字を決める)。
 // 同じ文を enkai/index.html・enkai/find-en.html・アプリの page.patch に置く。直すときは3つとも同じにする。
 const shareView=(()=>{
+  // Reserve unchanged labels first, even on empty tables. The reader may
+  // project the output again, so generated numbers must also be safe labels.
+  function tableNames(raw,clean){
+    const key=s=>s.normalize('NFKC').replace(/[\s\u200b-\u200f\ufeff]/g,'').toLowerCase();
+    const names=raw.map(clean),used=new Set();
+    for(const original of [true,false])names.forEach((name,i)=>{
+      if(!name||(name===raw[i])!==original)return;
+      const k=key(name);
+      if(!k||used.has(k))names[i]='';
+      else used.add(k);
+    });
+    // Avoid assigning 3 when the venue already has 第3卓 or Table 3.
+    for(const k of [...used]){
+      const m=/^(?:table#?|第|z)?(\d{1,4})(?:卓)?$/.exec(k);
+      if(m)used.add(String(+m[1]));
+    }
+    const number=n=>n<100?String(n):'Table #'+n;
+    let next=1;
+    return names.map((name,i)=>{
+      if(name)return name;
+      let id=number(i+1);
+      while(used.has(key(id))||used.has(id.replace('Table #','')))id=number(next++);
+      used.add(key(id));
+      return id;
+    });
+  }
+  function seats(rows,view){
+    const valid=rows.filter(Array.isArray),names=view.tables(valid.map(row=>row[0]));
+    return valid.map(([,ns],i)=>[names[i],(Array.isArray(ns)?ns:[]).map(view.person)]);
+  }
   // 古いブラウザ(iOS 16.3以前など)で下の部品が動かないときは、数字や月の入った物を出さない簡単な版に切り替える
   const plain=(o,b)=>{
     if(!o||!Array.isArray(o.s))throw new TypeError();
     const day=/^\d{1,2}月\d{1,2}日\(.\)/.exec(o.d||'');
-    return{t:plain.text(o.t)||'—',d:day?day[0]:plain.text(o.d),s:o.s.filter(Array.isArray).map(([t,ns],i)=>[plain.table(t,i),(Array.isArray(ns)?ns:[]).map(plain.person)])};
+    return{t:plain.text(o.t)||'—',d:day?day[0]:plain.text(o.d),s:seats(o.s,plain)};
   };
   plain.text=v=>typeof v!=='string'||/[月年生]|birth|born/i.test(v)&&/[0-9０-９〇一二三四五六七八九十]/.test(v)?'':v.replace(/[0-9０-９]+(?:[^0-9０-９]{1,3}[0-9０-９]+)+|[0-9０-９]{3,}/g,'').trim();
-  plain.table=(t,i)=>plain.text(t)||String(i+1);
+  plain.tables=raw=>tableNames(raw,t=>{
+    if(typeof t==='string'&&/^(?:[0-9０-９]{1,2}|Table +#?[0-9０-９]{1,3}|Table +#1000|(?:第|Z)?[0-9０-９]{1,3}卓)$/i.test(t))return t;
+    return plain.person(t)==='—'?'':t;
+  });
   plain.person=v=>typeof v!=='string'||!v.trim()||/[^\u0020-\u007e\u00c0-\u024f\u3005\u3040-\u30ff\u3400-\u9fff\uff08\uff09\u3000]|\d|[月年]|がつ|ガツ|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\W/i.test(v)||/[一二三四五六七八九十][\/.\-・ 　][一二三四五六七八九十]/.test(v)?'—':v;
   try{return full()}catch(e){return plain}
   function full(){
@@ -171,16 +204,24 @@ const shareView=(()=>{
     const rest=v.slice(m[0].length);
     return(m[0]+(rest&&' ')+label(rest.trim(),{...o,day:m[1]?`${+m[1]}-${+m[2]}`:''})).trim();
   }
-  const table=(t,i,births)=>label(t,{births,table:true})||String(i+1);
+  // Surname exceptions apply to people only. A residual "卓" is not a name.
+  function tableLabel(t){
+    if(typeof t!=='string'||!t.trim()||t.length>160)return '';
+    const n=norm(t);
+    if(/^(?:Table +#?\d{1,3}|Table +#1000|(?:第|Z)?\d{1,3}卓)$/i.test(n))return t;
+    if(!risky(n))return t;
+    const safe=letters(n);
+    return !/\p{L}/u.test(safe)||/^(?:第?\s*卓|table|席|班|組)$/i.test(safe)||risky(safe)?'':safe;
+  }
   const days=births=>births.map(b=>/^\d{4}-(\d\d)-(\d\d)$/.exec(b)).filter(Boolean).map(b=>`${+b[1]}-${+b[2]}`);
   const view=(o,births=[])=>{
     if(!o||!Array.isArray(o.s)||o.s.length>1000)throw new TypeError();
     births=days(births);
     const dm=typeof o.d==='string'&&/^(\d{1,2})月(\d{1,2})日\(/.exec(o.d),day=dm?`${+dm[1]}-${+dm[2]}`:'';
     return{t:label(o.t,{births,day})||'—',d:when(o.d,{births}),
-      s:o.s.filter(Array.isArray).map(([t,ns],i)=>[table(t,i,births),(Array.isArray(ns)?ns:[]).map(person)])};
+      s:seats(o.s,view)};
   };
-  view.person=person;view.table=(t,i,births=[])=>table(t,i,days(births));
+  view.person=person;view.tables=raw=>tableNames(raw,tableLabel);
   return view;
   }
 })();
