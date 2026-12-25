@@ -8,6 +8,7 @@ out=Path(sys.argv[1]);out.mkdir(exist_ok=True,parents=True)
 data=json.loads((root/'ishikare/data.json').read_text())
 assert set(c['n'] for c in data)==set(range(1,370)) and len(data)==369
 assert all(c['age']>=20 and all((root/f"ishikare/i/{c['n']:03d}{suffix}.webp").is_file() for suffix in 'bef') for c in data)
+from verify import verify,expected
 def check_size(page):
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
  assert page.evaluate("""()=>[...document.querySelectorAll('dialog[open],dialog[open] button,dialog[open] p,.card,.card button')].every(e=>e.scrollWidth<=e.clientWidth+1)""")
@@ -17,8 +18,9 @@ def tap(el):
 with sync_playwright() as pw,open(out/'操作結果.csv','w',encoding='utf-8-sig') as f:
  b=pw.chromium.launch(executable_path=shutil.which('chromium'))
  report=csv.writer(f);report.writerow(['幅','倍率','条件','人物','問','答','判定'])
- for w,h in [(360,740),(393,852)]:
-  for z in [1,1.3]:
+ extra='--extra' in sys.argv
+ for w,h in ([(320,568)] if extra else [(360,740),(393,852)]):
+  for z in ([1.5] if extra else [1,1.3]):
    for mode in ['regular','lost','no-data']:
     errors=[];requests=[];offline=False
     def serve(r):
@@ -34,46 +36,51 @@ with sync_playwright() as pw,open(out/'操作結果.csv','w',encoding='utf-8-sig
     t.locator('.card').first.wait_for(state='attached')
     prefix=out/f'{w}-{z}-{mode}'
     def shot(name):
-     if z==1.3:
+     if z>1:
       t.wait_for_timeout(360)
       t.screenshot(path=str(prefix)+'-'+name+'.png')
     if z>1:
-     t.add_style_tag(content='html {font-size:130%}')
-     t.evaluate("""()=>{let zoom=()=>{for(const x of document.querySelectorAll('body *:not([data-zoomed])')){
+     t.add_style_tag(content='html {font-size:'+str(int(z*100))+'%}')
+     t.evaluate("""z=>{let zoom=()=>{for(const x of document.querySelectorAll('body *:not([data-zoomed])')){
        if(x.matches('style,script,img')||![...x.childNodes].some(c=>c.nodeType===3&&c.data.trim()))continue
        x.dataset.zoomed='1'
-       if(!x.matches('#trial *,.talk,#trial-filter'))x.style.fontSize=(parseFloat(getComputedStyle(x).fontSize)*1.3)+'px'
+       if(!x.matches('#trial *,.talk,#trial-filter'))x.style.fontSize=(parseFloat(getComputedStyle(x).fontSize)*z)+'px'
       }}
-      new MutationObserver(zoom).observe(document.body,{subtree:true,childList:true});zoom()}""")
+      new MutationObserver(zoom).observe(document.body,{subtree:true,childList:true});zoom()}""",z)
     assert t.locator('h1').count()==1
     assert t.locator('link[rel=canonical]').get_attribute('href')=='https://motonory-a.github.io/ishikare/'
     for s in ['meta[name=description]','meta[property="og:description"]']:assert t.locator(s).get_attribute('content')
-    assert t.locator('.card .talk').count()==6
+    verify(t.evaluate('samples'))
+    assert t.locator('.card .talk').count()==12
     if mode!='no-data':
      assert t.locator('.card').count()==369
      assert t.evaluate("samples.every(x=>['n','name','job','age','stone'].every(k=>x[k]===D.find(p=>p.n===x.n)[k]))")
      if mode=='lost':offline=True
      tap(t.locator('a[href="#zukan"]'))
-     tap(t.locator('#trial-filter'));assert t.locator('.card').count()==6
+     tap(t.locator('#trial-filter'));assert t.locator('.card').count()==12
     else:
-     assert t.locator('#load-error').is_visible() and t.locator('.card').count()==6
+     assert t.locator('#load-error').is_visible() and t.locator('.card').count()==12
      tap(t.locator('a[href="#zukan"]'))
     t.wait_for_timeout(110);check_size(t);shot('list')
-    for n in range(1,7):
+    for n in range(1,13):
      x=data[n-1];btn=t.locator('.card .talk').nth(n-1)
      tap(btn)
      assert t.locator('#his-name').inner_text()==x['name']
      assert x['job'] in t.locator('#his-job').inner_text()
      if mode=='no-data':t.locator('#portrait').wait_for(state='hidden')
-     if n==1:shot('questions')
+     assert t.locator('#portrait').get_attribute('src')==f'i/{n:03d}b.webp'
+     if n==1:
+      assert t.locator('#trial header span').evaluate('e=>e.scrollWidth<=e.clientWidth+1 && e.offsetHeight<2*parseFloat(getComputedStyle(e).fontSize)')
+     if n in (1,7):shot(f'questions{n}')
      assert t.locator('#trial input,#trial textarea,#trial form').count()==0
      for i in range(2):
       q=t.locator('#choices .question').nth(i);question=q.inner_text()
       check_size(t);tap(q)
       a=t.locator('#answer').inner_text()
+      assert [question,a]==expected[str(n)]['lines'][i],(n,i)
       assert a and question==t.locator('#said').inner_text()
       check_size(t)
-      if n==1 and i==1:shot('answer')
+      if n in (1,7,12) and i==1:shot(f'answer{n}')
       if n==5 and i==1 and mode=='regular':shot('ko')
       report.writerow([w,z,mode,n,question,a,'合格']);f.flush()
       if i==0:tap(t.locator('#again'))
@@ -86,9 +93,9 @@ with sync_playwright() as pw,open(out/'操作結果.csv','w',encoding='utf-8-sig
      t.locator('#q').fill('ラピスラズリ');tap(t.locator('.profile').first)
      for tab in t.locator('.tab').all():tap(tab);t.locator('#pv img').evaluate('e=>e.decode()')
      tap(t.locator('#detail-talk'));assert t.locator('#his-name').inner_text()=='璃人'
-     t.keyboard.press('Escape');t.locator('dialog').wait_for(state='hidden')
+     t.keyboard.press('Escape');t.wait_for_function("!document.querySelector('#trial').open && document.activeElement.matches('.profile')")
      assert t.locator('#q').input_value()=='ラピスラズリ'
-     t.locator('#q').fill('');tap(t.locator('.profile').nth(6))
+     t.locator('#q').fill('');tap(t.locator('.profile').nth(12))
      assert not t.locator('#detail-talk').is_visible()
      tap(t.locator('.x').first)
     assert not errors,errors

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>いしかれ〜天然石彼氏〜 369人の彼氏図鑑</title>
-<meta name="description" content="天然石を宿した369人の大人の彼を、名前・よみ・石から探せる「いしかれ」の図鑑。透真たち6人には、質問を選んでひと言ずつ話しかけられます。">
-<meta property="og:description" content="ガラス工房で働く透真、星を見つめる璃人。369人の彼氏図鑑から、気になる彼を探してみませんか。6人との会話を体験できます。">
+<meta name="description" content="天然石を宿した369人の大人の彼を、名前・よみ・石から探せる「いしかれ」の図鑑。透真たち12人には、質問を選んでひと言ずつ話しかけられます。">
+<meta property="og:description" content="ガラス工房で働く透真、星を見つめる璃人。369人の彼氏図鑑から、気になる彼を探してみませんか。12人との会話を体験できます。">
 <link rel="canonical" href="https://motonory-a.github.io/ishikare/">
 <meta name="claude:search" content="天然石を男性キャラにした「いしかれ」の369人の彼氏図鑑の見本ページ。キービジュアルの下に彼のカードが並び、石の系統で絞り込んだり名前で探したりできる。カードを押すとバストアップ・全身・表情の絵とプロフィールが見られる。キャラクター図鑑、乙女ゲームの紹介ページに近い。">
 <style>
@@ -125,9 +125,9 @@ button:focus-visible{outline:3px solid #4e3279;outline-offset:-3px}
 </section>
 <div class="lead" id="zukan"><h1>369人の彼氏図鑑</h1>
 <p>天然石が、彼になった。<br>水晶、アメジスト、ローズクォーツ…369の石から生まれた、大人の彼たち。<br>気になる彼を見つけてください。</p>
-<button type="button" id="trial-filter" aria-pressed="false" aria-controls="grid">話せる6人を見る</button>
+<button type="button" id="trial-filter" aria-pressed="false" aria-controls="grid">話せる12人を見る</button>
 <p>質問を選んで、ひと言ずつ。<br>会話の内容は保存されません。</p></div>
-<div id="load-error" hidden>図鑑を読み込めませんでした。<br>6人との会話はこのまま楽しめます。<br><button id="retry" type="button">図鑑を再読み込み</button></div>
+<div id="load-error" hidden>図鑑を読み込めませんでした。<br>12人との会話はこのまま楽しめます。<br><button id="retry" type="button">図鑑を再読み込み</button></div>
 <div class="tools"><div class="row"><input id="q" aria-label="名前・よみ・石の名前でさがす" placeholder="名前・よみ・石の名前でさがす"><span class="count" id="cnt" aria-live="polite"></span></div>
 <div class="chips" id="chips"></div></div>
 
@@ -135,7 +135,7 @@ button:focus-visible{outline:3px solid #4e3279;outline-offset:-3px}
 <div class="modal" id="m"><div class="box"><div class="bh"><h3 id="mt"></h3><button class="x" onclick="closeM()">×</button></div>
 <button id="detail-talk" class="talk" hidden>彼と話す</button><div class="tabs" id="tabs"></div><div class="pv" id="pv"></div><dl id="dl"></dl></div></div>
 <dialog id="trial" aria-labelledby="his-name" aria-describedby="intro">
- <header>彼と話す　／　体験版<button id="dismiss" class="x" aria-label="図鑑へ戻る" type="button">×</button></header>
+ <header><span>彼と話す<wbr>（体験版）</span><button id="dismiss" class="x" aria-label="図鑑へ戻る" type="button">×</button></header>
  <div class="talk-body">
   <div class="meet"><img id="portrait" alt=""><div><small id="his-stone"></small><h2 id="his-name"></h2><small id="his-job"></small></div></div>
   <div id="choices">
@@ -154,7 +154,7 @@ button:focus-visible{outline:3px solid #4e3279;outline-offset:-3px}
 </dialog>
 <footer>いしかれ〜天然石彼氏〜 ／ いしけん！〜天然石研究部〜と同じ街の物語<br>公式Instagram(準備中)</footer>
 <script>
-// 図鑑の「基本の6人」。通信できない時にも質問と返事だけはこのページで読める。
+// 図鑑の「基本の6人」と会話設定007〜012。通信できない時にも質問と返事だけはこのページで読める。
 const samples = [
  {n:1,name:'透真',stone:'水晶',age:24,job:'ガラス工房の職人',lines:[
   ['何を作っているの？','窓辺に吊るすガラスのしずく。朝になると、壁に小さな虹が出るんだ。君の部屋には、朝日が入る？'],
@@ -179,6 +179,30 @@ const samples = [
  {n:6,name:'璃人',stone:'ラピスラズリ',age:25,job:'天文台の研究員',lines:[
   ['星が見えない夜はどうするの？','昨日の観測記録を読み返す。雲が切れた時刻も書いてあるよ。……君が隣でくしゃみをした時刻も。'],
   ['流れ星に願い事をした？','三度唱えるには短すぎる。……でも、次に晴れたら、また君とここに来たい。それだけは間に合ったよ。']
+ ]},
+ {"n": 7, "name": "朔", "stone": "スモーキークォーツ", "age": 29, "job": "探偵事務所の調査員", "lines": [
+  ["傘、借りてもいい？", "傘、そこ。余ってる。"],
+  ["朔も甘いもの、食べる？", "そのクッキー、半分くれ。今日は俺の分、買い忘れた。"]
+ ]},
+ {"n": 8, "name": "晴", "stone": "シトリン", "age": 22, "job": "パン屋の見習い", "lines": [
+  ["パンの端っこ、まだある？", "いらっしゃい！　端っこ好きのお客さま、一名様！"],
+  ["閉店まで、ここで待ってようか？", "看板、裏返してきていい？　今日は笑うの、ちょっと休みたい。"]
+ ]},
+ {"n": 9, "name": "玄", "stone": "モリオン", "age": 31, "job": "神社の神職", "lines": [
+  ["もう帰る時間？", "門を閉める。忘れ物はないか。"],
+  ["さっき猫に話してたの、玄？", "今の声は忘れろ。いや、猫には内緒だぞ。"]
+ ]},
+ {"n": 10, "name": "瞬", "stone": "ハーキマー水晶", "age": 21, "job": "大学生(地質学科)", "lines": [
+  ["この水晶、下もとがってるの？", "両方とがってるだろ。俺、最初だまされた！"],
+  ["この面の模様、絵にしてみようか？", "え、そこに気づいたの？　俺のノートに描いてよ。"]
+ ]},
+ {"n": 11, "name": "嶺", "stone": "ヒマラヤ水晶", "age": 30, "job": "山岳ガイド", "lines": [
+  ["どのくらいの速さで歩けばいい？", "歩きながら話せるくらいがいい。"],
+  ["駅に着いたら私が案内しようか？", "駅の出口、十八もあるのか。……ここからは頼む。"]
+ ]},
+ {"n": 12, "name": "紡", "stone": "レムリアンシードクォーツ", "age": 26, "job": "古書店の店主", "lines": [
+  ["子どもの頃の坂道の話、覚えてる？", "その坂道の名前、もう一度聞いてもいい？"],
+  ["二人で歩いた道、どうして書くの？", "今日の頁に残したいな。ふたりだけの地図として。"]
  ]}
 ];
 const byNumber=new Map(samples.map(x=>[x.n,x]));
@@ -222,9 +246,15 @@ function talk(person,card){
 }
 el('dismiss').onclick=el('back').onclick=()=>dialog.close();
 dialog.onclose=()=>{
- document.body.style.overflow='';
+ // close は後から届く。すでに別の会話を開いたときや検索を始めたときは邪魔しない。
+ if(dialog.open)return;
+ if(!el('m').classList.contains('on'))document.body.style.overflow='';
  el('said').textContent=el('answer').textContent='';
- sourceCard?.focus({preventScroll:true});
+ const active=document.activeElement;
+ if(active===document.body || active===el('detail-talk') || dialog.contains(active)){
+  sourceCard?.focus({preventScroll:true});
+ }
+ sourceCard=null;
 };
 let D=[],FAMS=[];const IMG=n=>{const p="i/"+String(n).padStart(3,"0");return {bust:p+"b.webp",full:p+"f.webp",face:p+"e.webp"}};
 const pal=['#9b84c9','#c98aa8','#7fa8c9','#8fbf9f','#c9a46a','#a38fc0','#6fb1b0','#c97f7f','#8a9ac9','#b39a7a'];
@@ -234,7 +264,7 @@ let onlyTalk=false;
 function filterTalk(on){
  onlyTalk=on;
  el('trial-filter').setAttribute('aria-pressed',String(on));
- el('trial-filter').textContent=on?'369人の図鑑に戻る':'話せる6人を見る';
+ el('trial-filter').textContent=on?'369人の図鑑に戻る':'話せる12人を見る';
 }
 el('trial-filter').onclick=()=>{
  filterTalk(!onlyTalk);fam='すべて';el('q').value='';
