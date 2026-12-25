@@ -943,7 +943,11 @@ const shareView=(()=>{
     return{t:plain.text(o.t)||'—',d:day?day[0]:plain.text(o.d),s:o.s.filter(Array.isArray).map(([t,ns],i)=>[plain.table(t,i),(Array.isArray(ns)?ns:[]).map(plain.person)])};
   };
   plain.text=v=>typeof v!=='string'||/[月年生]|birth|born/i.test(v)&&/[0-9０-９〇一二三四五六七八九十]/.test(v)?'':v.replace(/[0-9０-９]+(?:[^0-9０-９]{1,3}[0-9０-９]+)+|[0-9０-９]{3,}/g,'').trim();
-  plain.table=(t,i)=>plain.text(t)||String(i+1);
+  plain.table=(t,i)=>{
+    if(typeof t==='string'&&/^(?:Table +#?[0-9０-９]{1,3}|(?:第|Z)?[0-9０-９]{1,3}卓)$/i.test(t))return t;
+    const safe=plain.person(t);
+    return safe==='—'?String(i+1):safe;
+  };
   plain.person=v=>typeof v!=='string'||!v.trim()||/[^\u0020-\u007e\u00c0-\u024f\u3005\u3040-\u30ff\u3400-\u9fff\uff08\uff09\u3000]|\d|[月年]|がつ|ガツ|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\W/i.test(v)||/[一二三四五六七八九十][\/.\-・ 　][一二三四五六七八九十]/.test(v)?'—':v;
   try{return full()}catch(e){return plain}
   function full(){
@@ -1054,24 +1058,34 @@ const shareView=(()=>{
     const rest=v.slice(m[0].length);
     return(m[0]+(rest&&' ')+label(rest.trim(),{...o,day:m[1]?`${+m[1]}-${+m[2]}`:''})).trim();
   }
-  const table=(t,i,births)=>label(t,{births,table:true})||String(i+1);
+  // A table is a public label, not an event date or address. Use the same
+  // rules as for a guest name. Keep explicitly numbered tables intact.
+  const table=(t,i)=>{
+    if(typeof t==='string'&&/^(?:Table +#?\d{1,3}|(?:第|Z)?\d{1,3}卓)$/i.test(norm(t)))return t;
+    const safe=person(t);
+    return safe==='—'?String(i+1):safe;
+  };
   const days=births=>births.map(b=>/^\d{4}-(\d\d)-(\d\d)$/.exec(b)).filter(Boolean).map(b=>`${+b[1]}-${+b[2]}`);
   const view=(o,births=[])=>{
     if(!o||!Array.isArray(o.s)||o.s.length>1000)throw new TypeError();
     births=days(births);
     const dm=typeof o.d==='string'&&/^(\d{1,2})月(\d{1,2})日\(/.exec(o.d),day=dm?`${+dm[1]}-${+dm[2]}`:'';
     return{t:label(o.t,{births,day})||'—',d:when(o.d,{births}),
-      s:o.s.filter(Array.isArray).map(([t,ns],i)=>[table(t,i,births),(Array.isArray(ns)?ns:[]).map(person)])};
+      s:o.s.filter(Array.isArray).map(([t,ns],i)=>[table(t,i),(Array.isArray(ns)?ns:[]).map(person)])};
   };
-  view.person=person;view.table=(t,i,births=[])=>table(t,i,days(births));
+  view.person=person;view.table=table;
   return view;
   }
 })();
 // share-guard:end
 const births=()=>S.people.map(p=>p.birth||'');
+// Keep table order and empty seats. Never pass editable labels to a file renderer.
+function outputTables(){
+  return S.tables.map((t,i)=>({id:t.id,name:shareView.table(t.name,i),seats:t.seats.slice()}));
+}
 const rawWhen=()=>[fmtDay($('#evDay').value),$('#evDate').value].filter(Boolean).join(' ');
 function evHead(){const o=shareView({t:$('#evTitle').value,d:rawWhen(),s:[]},births());return[$('#evTitle').value&&o.t,o.d].filter(Boolean).join(' ')}
-function seatLinkData(){const M=pmap();return shareView({t:$('#evTitle').value||'座席表',d:rawWhen(),s:S.tables.map(t=>[t.name,t.seats.filter(x=>x&&M[x]).map(x=>M[x].name)]).filter(x=>x[1].length)},births())}
+function seatLinkData(){const M=pmap();return shareView({t:$('#evTitle').value||'座席表',d:rawWhen(),s:outputTables().map(t=>[t.name,t.seats.filter(x=>x&&M[x]).map(x=>M[x].name)]).filter(x=>x[1].length)},births())}
 async function makeLink(o){return BASE+'#s='+await pack(o)}
 let shareSnapshot='';
 function refreshShare(){
@@ -1398,17 +1412,16 @@ const stamp=()=>(($('#evDay').value||today()).replace(/-/g,''))+($('#evTitle').v
 function exportCsv(guestsOnly){if(!S.tables.length){flash('先にチーム分けしてください');return}const M=pmap();
   if(guestsOnly){
     // 元の席番号を保ち、共有リンクと同じ処理を通した3列だけを作る。
-    const rows=[aiEnglish?['Table','Seat','Name']:['卓','席','名前']],dates=births();
-    S.tables.forEach((t,k)=>{
-      const table=shareView.table(t.name,k,dates);
+    const rows=[aiEnglish?['Table','Seat','Name']:['卓','席','名前']];
+    outputTables().forEach(t=>{
       t.seats.forEach((id,i)=>{
-        if(id&&M[id])rows.push([table,i+1,shareView.person(M[id].name)]);
+        if(id&&M[id])rows.push([t.name,i+1,shareView.person(M[id].name)]);
       });
     });
     return saveFile(`guest-seats_${today()}.csv`,csvText(rows));
   }
   const rows=[aiEnglish?['Table','Seat','Name','Group','Gender']:['卓','席','名前','所属','性別']];
-  S.tables.forEach(t=>t.seats.forEach((p,i)=>{if(p&&M[p])rows.push([t.name,i+1,M[p].name,M[p].group,(aiEnglish?{m:'Male',w:'Female'}:{m:'男',w:'女'})[M[p].gender]||''])}));
+  outputTables().forEach(t=>t.seats.forEach((p,i)=>{if(p&&M[p])rows.push([t.name,i+1,M[p].name,M[p].group,(aiEnglish?{m:'Male',w:'Female'}:{m:'男',w:'女'})[M[p].gender]||''])}));
   benchIds().forEach(p=>rows.push([aiText('未定','Unassigned'),'',M[p].name,M[p].group,'']));
   absentIds().forEach(p=>rows.push([aiText('欠席','Absent'),'',M[p].name,M[p].group,'']));
   saveFile(`座席表_${stamp()}.csv`,csvText(rows));
@@ -1422,10 +1435,10 @@ $('#pdfBtn').onclick=async()=>{
   flash('PDFを作っています…');
   const M=pmap(),W=1123,area=$('#cap-area');
   const title=esc($('#evTitle').value||'座席表'),date=esc([fmtDay($('#evDay').value),$('#evDate').value].filter(Boolean).join(' '));
-  const per=S.shape==='round'?8:6,pages=[];
-  for(let i=0;i<S.tables.length;i+=per)pages.push(S.tables.slice(i,i+per));
+  const tables=outputTables(),per=S.shape==='round'?8:6,pages=[];
+  for(let i=0;i<tables.length;i+=per)pages.push(tables.slice(i,i+per));
   const act=S.people.filter(p=>!p.absent);if(act.some(p=>!yomiOf(p))){flash('名前の読みを調べています…(はじめての時は少し時間がかかります)');if(!await fillYomi(act))flash('読みを自動で調べられませんでした。読みのない人は最後にまとめます');flash('PDFを作っています…')}
-  const idx=act.map(p=>{const t=S.tables.find(t=>t.seats.includes(p.id));return{n:p.name,g:p.group,t:t?t.name:'未定',y:yomiOf(p)}}).sort((a,b)=>(!a.y)-(!b.y)||(a.y||a.n).localeCompare(b.y||b.n,'ja')||a.n.localeCompare(b.n,'ja'));
+  const idx=act.map(p=>{const t=tables.find(t=>t.seats.includes(p.id));return{n:p.name,g:p.group,t:t?t.name:'未定',y:yomiOf(p)}}).sort((a,b)=>(!a.y)-(!b.y)||(a.y||a.n).localeCompare(b.y||b.n,'ja')||a.n.localeCompare(b.n,'ja'));
   const rowsI=[];let lastG='';idx.forEach(r=>{const g=r.y?gyoOf(r.y):'読みなし';if(g!==lastG){rowsI.push({h:g});lastG=g}rowsI.push(r)});
   const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
   const shot=async html=>{area.innerHTML=`<div data-theme="light" style="width:${W}px;min-height:794px;padding:34px 40px;background:#fff;color:#1d1a17;font-family:'Noto Sans JP',sans-serif;color-scheme:light">${html}</div>`;
@@ -1450,7 +1463,7 @@ $('#pdfBtn').onclick=async()=>{
 };
 
 $('#cardBtn').onclick=async()=>{
-  const M=pmap();const L=[];S.tables.forEach(t=>t.seats.forEach(x=>{if(x&&M[x])L.push([M[x].name,t.name])}));
+  const M=pmap();const L=[];outputTables().forEach(t=>t.seats.forEach(x=>{if(x&&M[x])L.push([M[x].name,t.name])}));
   if(!L.length){flash('先にチーム分けしてください');return}
   if(!window.html2canvas||!window.jspdf){flash('PDFの準備中です。数秒後にもう一度どうぞ');return}
   flash(`席札を作っています…(${L.length}枚)`);
