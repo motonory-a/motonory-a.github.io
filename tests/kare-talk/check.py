@@ -93,7 +93,7 @@ with sync_playwright() as pw,open(out/'操作結果.csv','w',encoding='utf-8-sig
      t.locator('#q').fill('ラピスラズリ');tap(t.locator('.profile').first)
      for tab in t.locator('.tab').all():tap(tab);t.locator('#pv img').evaluate('e=>e.decode()')
      tap(t.locator('#detail-talk'));assert t.locator('#his-name').inner_text()=='璃人'
-     t.keyboard.press('Escape');t.locator('dialog').wait_for(state='hidden')
+     t.keyboard.press('Escape');t.wait_for_function("!document.querySelector('#trial').open && document.activeElement.matches('.profile')")
      assert t.locator('#q').input_value()=='ラピスラズリ'
      t.locator('#q').fill('');tap(t.locator('.profile').nth(12))
      assert not t.locator('#detail-talk').is_visible()

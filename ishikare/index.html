@@ -246,9 +246,15 @@ function talk(person,card){
 }
 el('dismiss').onclick=el('back').onclick=()=>dialog.close();
 dialog.onclose=()=>{
- document.body.style.overflow='';
+ // close は後から届く。すでに別の会話を開いたときや検索を始めたときは邪魔しない。
+ if(dialog.open)return;
+ if(!el('m').classList.contains('on'))document.body.style.overflow='';
  el('said').textContent=el('answer').textContent='';
- sourceCard?.focus({preventScroll:true});
+ const active=document.activeElement;
+ if(active===document.body || active===el('detail-talk') || dialog.contains(active)){
+  sourceCard?.focus({preventScroll:true});
+ }
+ sourceCard=null;
 };
 let D=[],FAMS=[];const IMG=n=>{const p="i/"+String(n).padStart(3,"0");return {bust:p+"b.webp",full:p+"f.webp",face:p+"e.webp"}};
 const pal=['#9b84c9','#c98aa8','#7fa8c9','#8fbf9f','#c9a46a','#a38fc0','#6fb1b0','#c97f7f','#8a9ac9','#b39a7a'];
