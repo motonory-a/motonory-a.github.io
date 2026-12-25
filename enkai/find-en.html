@@ -47,10 +47,156 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const s=atob(t);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 async function unpack(t){const u=ub64(t.slice(1));if(t[0]==='z')return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());return JSON.parse(new TextDecoder().decode(u))}
+// share-guard:start
+// 共有リンクに入る物・リンクから画面に出る物は、必ず shareView を通す。通すのは
+//   t(会の名前) d(日時と場所) s([卓の名前,[名前,...]]) の3つだけ。ほかの項目は捨てる。
+// 名前は「文字」と「誕生日になりえない番号」だけを残す(日付の形を追いかけるのではなく、残してよい数字を決める)。
+// 同じ文を enkai/index.html・enkai/find-en.html・アプリの page.patch に置く。直すときは3つとも同じにする。
+const shareView=(()=>{
+  // 古いブラウザ(iOS 16.3以前など)で下の部品が動かないときは、数字や月の入った物を出さない簡単な版に切り替える
+  const plain=(o,b)=>{
+    if(!o||!Array.isArray(o.s))throw new TypeError();
+    const day=/^\d{1,2}月\d{1,2}日\(.\)/.exec(o.d||'');
+    return{t:plain.text(o.t)||'—',d:day?day[0]:plain.text(o.d),s:o.s.filter(Array.isArray).map(([t,ns],i)=>[plain.table(t,i),(Array.isArray(ns)?ns:[]).map(plain.person)])};
+  };
+  plain.text=v=>typeof v!=='string'||/[月年生]|birth|born/i.test(v)&&/[0-9０-９〇一二三四五六七八九十]/.test(v)?'':v.replace(/[0-9０-９]+(?:[^0-9０-９]{1,3}[0-9０-９]+)+|[0-9０-９]{3,}/g,'').trim();
+  plain.table=(t,i)=>plain.text(t)||String(i+1);
+  plain.person=v=>typeof v!=='string'||!v.trim()||/[^\u0020-\u007e\u00c0-\u024f\u3005\u3040-\u30ff\u3400-\u9fff\uff08\uff09\u3000]|\d|[月年]|がつ|ガツ|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\W/i.test(v)||/[一二三四五六七八九十][\/.\-・ 　][一二三四五六七八九十]/.test(v)?'—':v;
+  try{return full()}catch(e){return plain}
+  function full(){
+  const K='[〇零一二三四五六七八九十廿卅百千壱壹弐貳参參拾元]',KD='[初朔晦〇零一二三四五六七八九十廿卅壱壹弐貳参參拾]';
+  const ERA='(?:明治|大正|昭和|平成|令和)',SP='[^\\p{L}\\p{N}\\0]*';
+  const MON='(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|janvier|février|fevrier|avril|juin|juillet|août|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|januar|februar|märz|juni|juli|oktober|okt|dezember|dez)(?![a-z\\u00e0-\\u00ff])';
+  const ORD='(?:(?:twenty|thirty)[\\s-]*)?(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|[a-z]+teenth|twentieth|thirtieth)(?![a-z])';
+  const KEY='生年月日|誕生日?|生まれ|うまれ|バースデ[ーイィ]*|date of birth|birth\\s*(?:day|date)?|born|b-?day|(?<![a-z])d\\.?o\\.?b\\.?(?![a-z])';
+  const re=(s,f='giu')=>new RegExp(s,f);
+  const md=(m,d)=>+m>0&&+m<13&&+d>0&&+d<=[31,29,31,30,31,30,31,31,30,31,30,31][m-1];
+  const either=(a,b)=>md(a,b)||md(b,a);
+  // 全角・丸数字・ローマ数字・ほかの国の数字を、くらべるためだけに 0-9 へそろえる
+  const norm=v=>String(v).replace(/[\u2160-\u216b\u2170-\u217b]/g,c=>' '+((c.charCodeAt(0)-0x2160)%16+1)+' ').normalize('NFKC')
+    .replace(/[\p{Cf}\ufe0f\u20e3]/gu,'').replace(/\p{Nd}/gu,c=>{
+      if(c<='9')return c;
+      let z=c.codePointAt(0),n=0;while(n<9&&/\p{Nd}/u.test(String.fromCodePoint(z-1))){z--;n++}return n});
+  function num(k){
+    k=k.replace(/[壱壹]/g,'一').replace(/[弐貳]/g,'二').replace(/[参參]/g,'三').replace(/拾/g,'十').replace(/廿/g,'二十').replace(/卅/g,'三十').replace(/[初朔元]/g,m=>m==='初'?'':'一').replace('晦','三十')
+      .replace(/[〇零一二三四五六七八九]/g,c=>c==='零'?0:'〇一二三四五六七八九'.indexOf(c));
+    if(!/[十百千]/.test(k))return k;
+    let n=0,cur='';for(const c of k){const u={十:10,百:100,千:1000}[c];if(u){n+=(+cur||1)*u;cur=''}else cur+=c}
+    return String(n+ +cur);
+  }
+  const kDate=re(`(?:(?:${ERA}|[明大昭平令])?\\s*(?:${K}+|\\d+)\\s*年\\s*)?(?:${K}{1,3}|\\d{1,2})\\s*月\\s*の?\\s*(?:${KD}{1,4}|\\d{1,2})\\s*(?:日|(?=生|うまれ)|(?![\\p{L}\\d]))`);
+  const kHead=`(?:(?<![\\p{L}\\d])(${K}+|\\d+)\\s*[\\s・,、:;_\\-\\u2010-\\u2015]\\s*|(${K}+|\\d+)\\s*[/.]\\s*)`,kTail=`(${KD}+|\\d+)(?!(?!生|日|うまれ)[\\p{L}\\d])`;
+  const kPair=re(kHead+kTail),kPairs=re(`${kHead}(?=${kTail})`);  // kPairs は 63/08/二十一 のように続く組も全部見る
+  const kanaHead=/(?:じゅう|ジュウ)?(?:いち|イチ|に|ニ|さん|サン|し|シ|よん|ヨン|ご|ゴ|ろく|ロク|しち|シチ|なな|ナナ|はち|ハチ|く|ク|きゅう|キュウ|じゅう|ジュウ|\d+|[一二三四五六七八九十]+)\s*(?:がつ|ガツ)[\p{L}\d]*/gu;
+  const monthDay=re(`(?<![a-z])${MON}${SP}(?:the\\s+)?(?:\\d|${ORD})|(?:\\d\\s*(?:st|nd|rd|th)?|(?<![a-z])${ORD})${SP}(?:of\\s+|de\\s+)?${MON}|\\d\\s*\\.?\\s*mai(?![\\p{L}])`);
+  const has=(r,s)=>{r.lastIndex=0;return r.test(s)};
+
+  // 数字1つだけを見て、誕生日の一部になりえるか
+  function numberIsDate(d,before){
+    const n=d.length,at=(...p)=>{let i=0;return p.map(l=>d.slice(i,i+=l))};
+    const label=/(?:no\.?|#|番号)\s*$/i.test(before);
+    if(n<3)return false;
+    if(n===3){const[a,b]=at(1,2),[e,f]=at(2,1);return !label&&(md(a,b)||d[0]!=='0'&&md(e,f))}
+    if(n===4){const[a,b]=at(2,2),[y,m,x]=at(2,1,1);return either(a,b)||(+y>31&&md(m,x))||(/^(?:19|20)/.test(d)&&!label)}
+    if(n===5)return !has(re('(?<![a-z])[a-gi-lnopqu-z]-$'),before);
+    if(n===6){const[a,b,c]=at(2,2,2);return md(b,c)||either(a,b)||/^(?:19|20)/.test(d)}
+    if(n===8){const[a,b,c]=at(4,2,2),[e,f]=at(2,2);return md(b,c)||either(e,f)}
+    return true;
+  }
+  function risky(n){
+    if(has(kDate,n)||has(kanaHead,n)||has(monthDay,n))return true;
+    for(const m of n.matchAll(kPairs)){const a=num(m[1]||m[2]),b=num(m[3]);if(either(a,b))return true}
+    for(const m of n.matchAll(/[〇零一二三四五六七八九]{4,}/g))if(m[0].length>4||numberIsDate(num(m[0]),''))return true;
+    if(has(re(`(?:${ERA}\\s*(?:\\d|${K}+\\s*年)|(?<!\\p{L})[明大昭平令]\\s*(?:\\d\\d|\\d\\s*年|元\\s*年)|(?<![a-z])[sh]\\.?\\s?\\d\\d(?!\\d))`),n))return true;
+    if(has(re(KEY),n)&&(/\d/.test(n)||has(re(`${K}+\\s*[年月日]`),n)))return true;
+    // 「12番」「3年2組」「30名」のように、番号・人数と分かる数字は先によける
+    let q=n.replace(re('(?<![\\d/.\\-_:,・月年]\\s*)\\d{1,3}\\s*(?:号室|号|番|組|班|卓|席|名|人|部|課|期|階)'),' ');
+    q=q.replace(re('(?<=[1-6]年)\\s*\\d{1,2}\\s*組'),' ').replace(re('(?<!\\d\\s*)[1-6]年(?:生(?!ま))?(?!\\s*\\d)'),' ');
+    if(/\d\s*(?:年|月|日|歳|才|生)/.test(q))return true;
+    const g=[...q.matchAll(/\d+/g)];
+    if(g.some(m=>numberIsDate(m[0],q.slice(0,m.index))))return true;
+    return g.some((a,i)=>g.slice(i+1).some(b=>a[0].length<3&&b[0].length<3&&either(a[0],b[0])));
+  }
+  function letters(n){
+    const Z='\0',only=`(?:${K}|[年月日初朔晦])+(?:生まれ|うまれ|生)?`;
+    let s=n.replace(kDate,Z).replace(kanaHead,Z).replace(kPair,(m,a,b,c)=>either(num(a||b),num(c))?Z:m)
+      .replace(/[〇零一二三四五六七八九]{4,}/g,Z).replace(re(`${ERA}\\s*(?:\\d+|${K}+)\\s*年?`),Z)
+      .replace(re(`(?<![a-z])${ORD}(?=${SP}(?:of\\s+)?${MON})`),Z).replace(re(`(?<=(?<![a-z])${MON}${SP}(?:the\\s+)?)${ORD}`),Z)
+      .replace(/\d+\s*(?:(?:st|nd|rd|th)(?![a-z])|年|月|日|時|分|歳|才|にち|号室|号|番|組|班|卓|席|名|人|部|課|期|階)/giu,Z).replace(/\d+/g,Z).replace(re(KEY),Z);
+    const eat=[[`${Z}${SP}${Z}`,Z],[`${Z}${SP}[日月火水木金土](?:曜日?)?(?!\\p{L})`,Z],[`${Z}${SP}${only}(?!\\p{L})`,Z],[`(?<!\\p{L})${only}${SP}${Z}`,Z],
+      [`${Z}\\s*生(?!\\p{L})`,Z],[`${Z}\\s*[tz]\\s*(?=${Z}|$)`,Z],[`(?<![a-z])[mtshr]${SP}${Z}`,Z],[`${Z}${SP}の${SP}${Z}`,Z],[`(?:${ERA}|西暦|皇紀|満|(?<!\\p{L})[明大昭平令])${SP}${Z}`,Z],
+      [`(?<![a-z])(?:${MON}|mai(?!\\p{L}))${SP}(?:the\\s+)?${Z}`,Z],[`${Z}${SP}(?:of\\s+|de\\s+)?(?:${MON}|mai(?!\\p{L}))`,Z]].map(([a,b])=>[re(a),b]);
+    for(let p='';p!==s;){p=s;for(const[r,b]of eat)s=s.replace(r,b)}
+    s=s.replace(re(`${SP}${Z}${SP}`),' ').replace(/\s+/g,' ').trim();
+    if((s.match(/[(\[]/g)||[]).length!==(s.match(/[)\]]/g)||[]).length)s=s.replace(/[()\[\]]/g,' ').replace(/\s+/g,' ').trim();
+    return s;
+  }
+  function person(v){
+    if(typeof v!=='string'||!v.trim()||v.length>160)return'—';
+    const n=norm(v),head=n.match(/^(?:四月一日|八月一日)(?=\s*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])(?!\s*(?:生|誕))/u);  // わたぬき・ほづみ(名字)
+    const rest=head?n.slice(head[0].length):n;
+    if(!risky(rest))return v;
+    const s=letters(rest),out=((head?head[0]:'')+(head&&/^\s/.test(rest)?' ':'')+s).trim();
+    return /\p{L}/u.test(out)&&!risky(s)?out:'—';
+  }
+  // 会の名前・場所・卓の名前。開催日や番地は残し、生年月日と分かる日付だけ外す
+  function label(v,{births=[],table=false,day=''}={}){
+    if(typeof v!=='string')return'';
+    let n=norm(v).slice(0,500),hit=false;
+    n=n.replace(re(`${K}+(?=\\s*[年月])|(?<=月\\s*)${KD}+(?=\\s*日)`),num);
+    const S='\\s*[年月/.,:_・\\s\\u2010-\\u2015\\u2212-]\\s*',end='(?!\\d)\\s*日?\\s*(?:生まれ|うまれ|生)?',key=has(re(KEY),n);
+    const cut=(r,f)=>{n=n.replace(re(r),(...a)=>f(...a)?(hit=true,' '):a[0])};
+    const old=y=>+y<2025;
+    cut(`(?<!\\d)((?:19|20)\\d\\d)${S}(\\d{1,2})${S}(\\d{1,2})${end}`,(_,y,m,d)=>old(y)&&either(m,d));
+    cut(`(?<!\\d)(\\d{1,2})${S}(\\d{1,2})${S}((?:19|20)\\d\\d)(?!\\d)`,(_,a,b,y)=>old(y)&&either(a,b));
+    cut(`(?<!\\d)((?:19|20)\\d\\d)(\\d\\d)(\\d\\d)(?!\\d)`,(_,y,m,d)=>old(y)&&md(m,d));
+    cut(`(?<!\\d)(\\d\\d)(\\d\\d)(\\d\\d)(?!\\d)`,(_,y,m,d)=>+y>26&&md(m,d));
+    cut(`(${ERA}|(?<![a-z])[mtshr]|(?<!\\p{L})[明大昭平令])\\.?\\s*(元|\\d{1,2})(?:${S})?(\\d{1,2})(?:${S})(\\d{1,2})${end}`,(_,e,y,m,d)=>md(m,d)&&!(/^(?:令|r)/i.test(e)&&+y>6));
+    cut(`(?<![a-z])[mtshr]\\d\\d(\\d\\d)(\\d\\d)(?!\\d)`,(_,m,d)=>md(m,d));
+    cut(`(['‘’]?)(?<!\\d)(\\d\\d)(${S})(\\d{1,2})${S}(\\d{1,2})${end}`,(_,q,y,s,m,d)=>md(m,d)&&(q||+y>31&&(!/^\\s*[-\\u2010-\\u2015]/.test(s)||/^\d\d$/.test(m)&&/^\d\d$/.test(d))));
+    cut(`(?<![\\p{L}])${MON}${SP}\\d{1,2}(?:st|nd|rd|th)?${SP}((?:19|20)\\d\\d)(?!\\d)`,(_,y)=>old(y));
+    cut(`(?<!\\d)\\d{1,2}(?:st|nd|rd|th)?${SP}(?:of\\s+)?${MON}${SP}((?:19|20)\\d\\d)(?!\\d)`,(_,y)=>old(y));
+    const drop=(m,d)=>{const x=`${+m}-${+d}`,y=`${+d}-${+m}`;return either(m,d)&&x!==day&&(table||key||births.includes(x)||births.includes(y))};
+    cut(`(?<![\\d/.:-])(\\d{1,2})\\s*(?:/|月)\\s*(\\d{1,2})(?![\\d/:])\\s*日?\\s*(?:生まれ|うまれ|生)?`,(_,m,d)=>drop(m,d));
+    cut(`(?<![\\d/.:-])(\\d\\d)(\\d\\d)(?![\\d/:-])`,(_,m,d)=>md(m,d)&&(key||births.includes(`${+m}-${+d}`))&&`${+m}-${+d}`!==day);
+    if(table||key||births.length)cut(`(?<![\\p{L}])(${MON})${SP}(\\d{1,2})(?:st|nd|rd|th)?(?!\\d)|(?<!\\d)(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MON})`,(_,a,b,c,e)=>{
+      const m='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').indexOf((a||e).slice(0,3).toLowerCase())+1;return m>0&&drop(m,b||c)});
+    return hit?n.replace(/[(\[]\s*[)\]]/g,' ').replace(/\s+/g,' ').trim():v;
+  }
+  function when(v,o){
+    if(typeof v!=='string')return'';
+    // 先頭の開催日(日付の欄から作った物)はそのまま。後ろの場所だけを見る
+    const m=v.match(/^(\d{1,2})月(\d{1,2})日\([日月火水木金土]\)/)||v.match(/^\p{L}{2,4}\.?,? (?:\p{L}{3,9}\.? \d{1,2}|\d{1,2} \p{L}{3,9}\.?)(?!\d)/u);
+    if(!m)return label(v,o);
+    const rest=v.slice(m[0].length);
+    return(m[0]+(rest&&' ')+label(rest.trim(),{...o,day:m[1]?`${+m[1]}-${+m[2]}`:''})).trim();
+  }
+  const table=(t,i,births)=>label(t,{births,table:true})||String(i+1);
+  const days=births=>births.map(b=>/^\d{4}-(\d\d)-(\d\d)$/.exec(b)).filter(Boolean).map(b=>`${+b[1]}-${+b[2]}`);
+  const view=(o,births=[])=>{
+    if(!o||!Array.isArray(o.s)||o.s.length>1000)throw new TypeError();
+    births=days(births);
+    const dm=typeof o.d==='string'&&/^(\d{1,2})月(\d{1,2})日\(/.exec(o.d),day=dm?`${+dm[1]}-${+dm[2]}`:'';
+    return{t:label(o.t,{births,day})||'—',d:when(o.d,{births}),
+      s:o.s.filter(Array.isArray).map(([t,ns],i)=>[table(t,i,births),(Array.isArray(ns)?ns:[]).map(person)])};
+  };
+  view.person=person;view.table=(t,i,births=[])=>table(t,i,days(births));
+  return view;
+  }
+})();
+// share-guard:end
+const b64u=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const pack=async o=>'u'+b64u(new TextEncoder().encode(JSON.stringify(o)));
+// Old links go through shareView too. If anything was removed, the address bar gets the cleaned link.
+async function openShared(){
+  const raw=await unpack(location.hash.slice(3)),o=shareView(raw);
+  if(JSON.stringify(o)!==JSON.stringify(raw))try{history.replaceState(null,'','#s='+await pack(o))}catch(e){}
+  return o;
+}
 async function show(){
   if(!location.hash.startsWith('#s=')){$('#d').textContent='Open the seat finder link you received from the organizer.';return}
   try{
-    const o=await unpack(location.hash.slice(3));
+    const o=await openShared();
     document.title=o.t+': seating';$('#t').textContent=o.t+': seating';$('#d').textContent=o.d||'';
     $('#all').innerHTML=o.s.map(([t,ns])=>`<div class="card"><h3>${esc(t)}</h3><ul>${ns.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`).join('');
     const find=()=>{const q=$('#q').value.replace(/\s/g,'').toLowerCase();if(!q){$('#res').innerHTML='';return}
