@@ -69,6 +69,8 @@ with sync_playwright() as pw,open(out/'操作結果.csv','w',encoding='utf-8-sig
      assert x['job'] in t.locator('#his-job').inner_text()
      if mode=='no-data':t.locator('#portrait').wait_for(state='hidden')
      assert t.locator('#portrait').get_attribute('src')==f'i/{n:03d}b.webp'
+     if n==1:
+      assert t.locator('#trial header span').evaluate('e=>e.scrollWidth<=e.clientWidth+1 && e.offsetHeight<2*parseFloat(getComputedStyle(e).fontSize)')
      if n in (1,7):shot(f'questions{n}')
      assert t.locator('#trial input,#trial textarea,#trial form').count()==0
      for i in range(2):
