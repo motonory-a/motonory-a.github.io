@@ -1,0 +1,23 @@
+name: 公開サイトの日次確認
+on:
+  schedule:
+    - cron: '17 21 * * *' # 日本時間 06:17
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: daily-sites
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.repository == 'motonory-a/motonory-a.github.io' && github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+      - name: 同じ公開URLで2回続けて失敗した時だけ通知
+        run: python3 .github/daily_sites.py
