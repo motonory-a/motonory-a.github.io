@@ -589,8 +589,22 @@ function canSave(){
   return saved && localStorage.getItem(probe)===null;
  }catch{return false}
 }
+function rememberStop(){
+ stopped=true;
+ try{
+  localStorage.setItem(stopKey,'1');
+  if(localStorage.getItem(stopKey)==='1')return;
+ }catch{}
+ // 年齢確認の途中で保存できなくなった場合も、同じタブの再読込をまたいで止める。
+ try{sessionStorage.setItem(stopKey,'1')}catch{}
+}
 function blocked(){
- try{return stopped || localStorage.getItem(stopKey)!==null}catch{return true}
+ try{
+  if(stopped || localStorage.getItem(stopKey)!==null)return true;
+  if(sessionStorage.getItem(stopKey)===null)return false;
+  rememberStop(); // 保存先が復旧したら通常の停止の印にも戻す。
+  return true;
+ }catch{return true}
 }
 function gate(start){
  const deny=()=>{
@@ -630,12 +644,8 @@ function gate(start){
    return;
   }
   wipe();
-  if(result!=='adult'||blocked()){
-   stopped=true;
-   try{localStorage.setItem(stopKey,'1')}catch{}
-   return deny();
-  }
-  if(!canSave())return deny();
+  if(result==='minor'){rememberStop();return deny()}
+  if(result!=='adult'||blocked()||!canSave())return deny();
   adult=true;
   start();
  };
