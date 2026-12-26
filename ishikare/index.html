@@ -145,10 +145,11 @@ button:focus-visible{outline:3px solid #4e3279;outline-offset:-3px}
  <div class="talk-body">
   <section id="age" hidden>
     <p>会話の体験は18歳以上の方が対象です。</p>
-    <p class="detail">生まれた年を選んでください。確認に必要な場合だけ月も伺います。生年月は保存も送信もしません。対象年齢に満たない場合は、このブラウザに利用停止の印を残します。</p>
+    <p class="detail">生まれた年を選んでください。18歳になる年だけ月を、同じ月だけ日も伺います。生年月日は保存も送信もしません。対象年齢に満たない場合は、このブラウザに利用停止の印を残します。</p>
     <div id="age-fields">
      <select id="year" aria-label="生まれた年"><option value="">生まれた年</option></select>
      <select id="month" aria-label="生まれた月" hidden><option value="">生まれた月</option></select>
+     <select id="day" aria-label="生まれた日" hidden><option value="">生まれた日</option></select>
      <button type="button" id="proceed" class="question">年齢を確認して進む</button>
     </div>
     <p id="age-msg" role="status"></p>
@@ -202,14 +203,14 @@ const samples = [
 {"n":27,"name":"稜","yomi":"りょう","age":29,"job":"鉱山技師","stone":"ブランドバーグアメジスト","tone":"現場の判断は早いが、誘う口実だけは遠回りする。","lines":[["彼からの声かけ","この道は塞がってる。別の道で行こう。"],["会話のひとこま","向こうに、磨き上がった石が一つある。"],["彼の本音","石なら実はポケットだ。……もう少し歩きたかった。"]]},
 {"n":28,"name":"月詠","yomi":"つくよ","age":25,"job":"夜間の美術館警備員","stone":"ジラソル水晶","tone":"夜の静けさが得意。昼の約束には用意周到になる。","lines":[["彼からの声かけ","閉館の音って、外で聞くと優しいね。"],["会話のひとこま","君と昼に会うのは初めてか。"],["彼の本音","日傘、二本買った。一本で足りるなら、そのほうがいい。"]]},
 {"n":29,"name":"岳","yomi":"がく","age":34,"job":"写真家","stone":"ガネーシュヒマール水晶","tone":"豪快な旅の話が得意。帰宅の報告を習慣にしようと試みる。","lines":[["彼からの声かけ","ただいま！　土産、写真が八百枚だ！"],["会話のひとこま","一枚目か？　うちの玄関だよ。"],["彼の本音","次は帰る日、先に知らせる。待ち合わせっての、してみたい。"]]},
-{"n":30,"name":"湯玄","yomi":"ゆげん","age":27,"job":"温泉旅館の若旦那","stone":"マニカラン水晶","tone":"柔らかい声で数字には厳しい。のれんを下ろすと甘える。","lines":[["彼からの声かけ","湯上がりに、冷たいお水はいかがです。"],["会話のひとこま","お部屋の割引ですか。そこは一円も、ふふ。"],["彼の本音","帳場、代わってもらったんだ。散歩に連れ出してくれる？"]]},
+{"n":30,"name":"湯玄","yomi":"ゆげん","age":27,"job":"温泉旅館の若旦那","stone":"マニカラン水晶","tone":"柔らかい声で数字には厳しい。のれんを下ろすと甘える。","lines":[["彼からの声かけ","湯上がりに、冷たいお水はいかがです。"],["会話のひとこま","お部屋の割引ですか。そこはご内密に、ふふ。"],["彼の本音","帳場、代わってもらったんだ。散歩に連れ出してくれる？"]]},
 {"n":31,"name":"真澄","yomi":"ますみ","age":30,"job":"小学校の先生","stone":"アーカンソー水晶","tone":"空白に弱く何でも予定表に入れる。ふたりでまず予定を消す。","lines":[["彼からの声かけ","日曜の持ち物、一覧にしました。"],["会話のひとこま","あれ、散歩には要りませんか。"],["彼の本音","では空欄のままで。……なんだか、どきどきしますね。"]]},
 {"n":32,"name":"窓","yomi":"そう","age":24,"job":"カメラマン見習い","stone":"ウィンドウクォーツ","tone":"すぐ別の構図を試す。撮られる側になると口ごもる。","lines":[["彼からの声かけ","この小窓、のぞいてみて。街が一枚の絵だよ。"],["会話のひとこま","一歩だけ左。あ、君の目線だとそうなるんだ！"],["彼の本音","今度は僕？　待って、顔の赤いの、光で消せる？"]]},
 {"n":33,"name":"閃","yomi":"せん","age":27,"job":"弓道の師範","stone":"レーザークォーツ","tone":"比喩を文字通り受け取る。人を笑わせたい願いまで律儀に申告する。","lines":[["彼からの声かけ","的を外した。原因は分かっている。"],["会話のひとこま","君の冗談が、今になって分かった。"],["彼の本音","こちらも一つ用意した。……笑う準備はいいか。"]]},
 {"n":34,"name":"鉄真","yomi":"てっしん","age":26,"job":"鍛冶職人","stone":"ゲーサイトインクォーツ","tone":"褒められるより実際に使われるとうれしい。金物の音に敏感。","lines":[["彼からの声かけ","戸、鳴ってたな。"],["会話のひとこま","留め金を替えた。閉めてみてくれ。"],["彼の本音","……うん。お前の帰った音だけ、ちゃんと聞こえる。"]]},
 {"n":35,"name":"藍","yomi":"あい","age":23,"job":"染物職人の見習い","stone":"インディゴライトインクォーツ","tone":"褒め言葉がすぐ顔に出る。色の失敗にも名前を付けてもらいたい。","lines":[["彼からの声かけ","そのシャツ、前は夕方に見たよね！"],["会話のひとこま","今日は青がちょっと薄くなっちゃってさ。"],["彼の本音","雨上がり色？　それ、札に書いてもいい？"]]},
 {"n":36,"name":"晃","yomi":"あきら","age":28,"job":"建築士","stone":"ブルッカイトインクォーツ","tone":"論理から入るが最後は人の癖で図面を直す。","lines":[["彼からの声かけ","この椅子、窓から三十センチ離そう。"],["会話のひとこま","理由？　君が欠伸のたびに両手を広げるから。"],["彼の本音","僕の昼食か。……図面には入れ忘れたな。"]]},
-{"n":37,"name":"緑青","yomi":"ろくしょう","age":25,"job":"バーテンダー","stone":"オウロヴェルデ","tone":"軽口を叩きながら同時に何杯も作る。大事な一杯で手が止まる。","lines":[["彼からの声かけ","今夜のおすすめ？　氷まで僕の手作り、なんてね。"],["会話のひとこま","あれ、レモン二回入れた？"],["彼の本音","……ごめん。君の分、今日は両手で渡していい？"]]},
+{"n":37,"name":"緑青","yomi":"ろくしょう","age":25,"job":"バーテンダー","stone":"オウロヴェルデ","tone":"軽口を叩きながら同時に何杯も作る。大事な一杯だけは、急に慎重になる。","lines":[["彼からの声かけ","今夜のおすすめ？　氷まで僕の手作り、なんてね。"],["会話のひとこま","あれ、レモン二回入れた？"],["彼の本音","……ごめん。君の分、今日は両手で渡していい？"]]},
 {"n":38,"name":"朝陽","yomi":"あさひ","age":24,"job":"喫茶店のマスター","stone":"アメトリン","tone":"朝は掛け声、夜は問いかけで話す。どちらの自分も覚えていてほしい。","lines":[["彼からの声かけ","おはよう！　今日はトーストの耳が主役！"],["会話のひとこま","同じ席なのに、夜はこんなに広かったっけ。"],["彼の本音","明日の僕にも、今の話の続きを聞かせてね。"]]},
 {"n":39,"name":"苺雅","yomi":"いちが","age":21,"job":"パティシエの専門学生","stone":"ストロベリークォーツ","tone":"甘え上手で採点は厳しい。失敗を見せるのに小さな勇気が要る。","lines":[["彼からの声かけ","ね、一口目は僕の前で食べて？"],["会話のひとこま","そっちの箱はだめ。クリーム、傾いちゃったの。"],["彼の本音","……やっぱり開ける。次、どう直そうか一緒に考えて。"]]},
 {"n":40,"name":"紅蓮","yomi":"ぐれん","age":27,"job":"料理人(中華)","stone":"レッドルチルクォーツ","tone":"矢継ぎ早に世話を焼く。食卓に誘われると急に返事が小さくなる。","lines":[["彼からの声かけ","辛さは？　飯は？　よし、二分くれ！"],["会話のひとこま","ひと口いったか。……どうだ。"],["彼の本音","俺の箸まで並べたのかよ。じゃ、隣、いいか。"]]},
@@ -238,7 +239,7 @@ const samples = [
 {"n":63,"name":"誓","yomi":"せい","age":31,"job":"結婚式場のプランナー","stone":"サードオニキス","tone":"人の幸せを本気で喜べる。自分の恋は後回し。希望を復唱して余白を作る。","lines":[["彼からの声かけ","入場の曲、途中からでも素敵ですよ。"],["会話のひとこま","前奏がお好きなら、扉を開けるのを遅くしましょう。"],["彼の本音","友人の式まで進行表が頭に浮かぶんです。"]]},
 {"n":64,"name":"烈","yomi":"れつ","age":27,"job":"花火師","stone":"ファイアーアゲート","tone":"豪快で祭りが大好き。終わったあとの静けさに弱い。大声のあと小声で秒を数える。","lines":[["彼からの声かけ","来るぞ大輪！　三、二……。"],["会話のひとこま","腹まで響いただろ！"],["彼の本音","最後の一発の後、帰る客の背中を見るのが苦手だ。"]]},
 {"n":65,"name":"真白","yomi":"ましろ","age":25,"job":"和菓子職人","stone":"ホワイトカルセドニー","tone":"物腰が柔らかく丁寧。好みを一度聞いたら忘れない。季節を一口の大きさで話す。","lines":[["彼からの声かけ","春をひと口、いかがです？"],["会話のひとこま","ええ、桜の前のつぼみです。"],["彼の本音","新作の名だけ、毎年開花に間に合わなくて。"]]},
-{"n":66,"name":"辰巳","yomi":"たつみ","age":28,"job":"彫刻家","stone":"ドラゴンベインアゲート","tone":"情熱的で気まぐれ。気に入った物に一直線。比喩を途中で彫り直す。","lines":[["彼からの声かけ","この影、羽みたいだ。いや、帆かな。"],["会話のひとこま","船に見えた？　少し離れてみよう。"],["彼の本音","削る前の石の方が好きだったらって、時々手が止まる。"]]},
+{"n":66,"name":"辰巳","yomi":"たつみ","age":28,"job":"彫刻家","stone":"ドラゴンベインアゲート","tone":"情熱的で気まぐれ。気に入った物に一直線。比喩を途中で彫り直す。","lines":[["彼からの声かけ","この影、羽みたいだ。いや、帆かな。"],["会話のひとこま","船に見えた？　少し離れてみよう。"],["彼の本音","削る前の石の方が好きだったらって、時々迷う。"]]},
 {"n":67,"name":"鷲","yomi":"しゅう","age":30,"job":"山岳救助隊員","stone":"コンドルアゲート","tone":"口数は少ないが、いざという時は必ず来る。短く復唱し安全な道を選ぶ。","lines":[["彼からの声かけ","聞こえるか。風が変わった。"],["会話のひとこま","戻ろう。頂上は逃げない。"],["彼の本音","家への無事の電話、最初の一言だけ詰まる。"]]},
 {"n":68,"name":"榊","yomi":"さかき","age":34,"job":"植物園の園長","stone":"ツリーアゲート","tone":"穏やかで忍耐強い。若い人の失敗を笑って見守る。年単位の変化を笑って待つ。","lines":[["彼からの声かけ","去年の葉書の木、覚えているかな。"],["会話のひとこま","そう、その木がやっと咲いたんだ。"],["彼の本音","後任に任せた区画につい水をやりたくなってね。"]]},
 {"n":69,"name":"祥","yomi":"しょう","age":26,"job":"神父見習い","stone":"ブルーホーリーアゲート","tone":"誠実で嘘がつけない。人に優しすぎて利用されることがある。分からないことを先に認める。","lines":[["彼からの声かけ","まだ答えは出ていません。一緒に考えても？"],["会話のひとこま","黙ってそばに、ですか。そうしましょう。"],["彼の本音","人前の祈りで、用意した言葉ほど遠く感じます。"]]},
@@ -410,7 +411,7 @@ const samples = [
 {"n":235,"name":"翼","yomi":"つばさ","age":25,"job":"パラグライダーのインストラクター","stone":"ブラックカイヤナイト","tone":"頼もしく明るい。地上ではわりとだらしない。「怖いなら、俺の背中だけ見てろ」","lines":[["彼からの声かけ","吹き流しが寝てる。今日は地上で待とう。"],["会話のひとこま","飛ばない日もあるさ。弁当を広げようぜ。"],["彼の本音","俺、脚立の上じゃ妙に足がすくむんだよ。"]]},
 {"n":236,"name":"旺介","yomi":"おうすけ","age":23,"job":"焼き芋屋の屋台主","stone":"オレンジカイヤナイト","tone":"陽気で食べ物の話が好き。寒い日ほど元気。「あっつ！ でもうまいから、ほら」","lines":[["彼からの声かけ","石の上で芋が鳴いたぞ！"],["会話のひとこま","端っこがいい？　蜜の濃いとこだな。"],["彼の本音","こいつだけ二重に包んだ。帰り道、冷めないようにさ。"]]},
 {"n":237,"name":"刻","yomi":"きざむ","age":31,"job":"墓石も彫る石工","stone":"キャストライト","tone":"口数が少なく、約束を絶対に守る。昔の約束を一人で抱えている。「…約束は、石に刻む」","lines":[["彼からの声かけ","この彫り、横から見てくれ。"],["会話のひとこま","……浅いか。もう一度、刃を入れる。"],["彼の本音","君の名は、まだ紙にしか書けん。"]]},
-{"n":238,"name":"朱鷺","yomi":"とき","age":26,"job":"日本画の絵の具職人","stone":"ピーモンタイト","tone":"無口だが、色の話になると止まらない。人づき合いは下手。「この色は、こうやって石から生まれるんだ」","lines":[["彼からの声かけ","同じ石だ。粒の粗さを変えた。"],["会話のひとこま","淡いほうか。胡粉は足してないよ。"],["彼の本音","君の言う夕方の青、まだ瓶に詰められない。"]]},
+{"n":238,"name":"朱鷺","yomi":"とき","age":26,"job":"日本画の絵の具職人","stone":"ピーモンタイト","tone":"無口だが、色の話になると急におしゃべりになる。人づき合いは下手。「この色は、こうやって石から生まれるんだ」","lines":[["彼からの声かけ","同じ石だ。粒の粗さを変えた。"],["会話のひとこま","淡いほうか。胡粉は足してないよ。"],["彼の本音","君の言う夕方の青、まだ瓶に詰められない。"]]},
 {"n":239,"name":"菖蒲","yomi":"しょうぶ","age":28,"job":"生け花の家元の跡取り","stone":"ヴァイオレーン","tone":"上品で礼儀正しい。家を継ぐことに迷っている。「花は、引き算で生けるんです」","lines":[["彼からの声かけ","一枝、どこに置きましょう。"],["会話のひとこま","寝かせますか。水面がよく見えますね。"],["彼の本音","台所の空き瓶に生けるの、実は初めてです。"]]},
 {"n":240,"name":"泉","yomi":"いずみ","age":24,"job":"温泉の湯守見習い","stone":"バライト","tone":"姉思いで甘え上手。重たい荷物を持つのは得意。「姉さんには内緒ね。…君にだけ話す」","lines":[["彼からの声かけ","湯口の音、昨日と違わない？"],["会話のひとこま","うん、先輩にも見てもらう。気づいてよかった。"],["彼の本音","今日は僕から、早めに交代を頼めたんだよ。"]]},
 {"n":241,"name":"浄","yomi":"じょう","age":30,"job":"ホテルのコンシェルジュ","stone":"セレナイト","tone":"丁寧で隙がない。水に弱く、雨の日は少しへこむ。「お困りのことは、何でもお申しつけください」","lines":[["彼からの声かけ","雨のかからない道をご案内しましょうか。"],["会話のひとこま","寄り道でしたら、屋根のある花市がございます。"],["彼の本音","私の傘ですか。……見事に玄関に置いてきました。"]]},
@@ -546,27 +547,48 @@ const samples = [
 const byNumber=new Map(samples.map(x=>[x.n,x]));
 const el=id=>document.getElementById(id);
 const dialog=el('trial');
-const minimum=18,clock=()=>Date.now(),year=el('year'),month=el('month');
+// いしかの app/src/age.ts の実際の入力手順。safe119.mjs で原文照合。
+const MINIMUM_AGE = 18;
+const FIRST_YEAR = 1920;
+// このアプリができた年より前の日付なら、端末の時計が合っていない
+const CLOCK_FLOOR = 2026;
+
+
+const japan = (now) => {
+  const d = new Date(now + 9 * 3600000);
+  return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
+};
+
+// 次に聞くこと、または結果。境目の年(今年18歳になる年)だけ月を、さらに同じ月だけ日を聞く
+function ageStep({ year, month, day }, now) {
+  const today = japan(now);
+  if (today.year < CLOCK_FLOOR) return "clock";
+  if (!Number.isInteger(year) || year < FIRST_YEAR || year > today.year) return "year";
+  const turning = today.year - year;
+  if (turning !== MINIMUM_AGE) return turning > MINIMUM_AGE ? "adult" : "minor";
+  if (!month) return "month";
+  if (month !== today.month) return month < today.month ? "adult" : "minor";
+  if (!day) return "day";
+  return day <= today.day ? "adult" : "minor";
+}
+
+const daysIn = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate();
+const year=el('year'),month=el('month'),day=el('day');
 const stopKey='ishikare.trial.minor.v1';
 let adult=false,stopped=false;
-const currentYear=new Date(clock()+9*3600e3).getUTCFullYear();
-for(let y=currentYear;y>=currentYear-120;y--)year.add(new Option(y+'年',String(y)));
+const currentYear=japan(Date.now()).year;
+for(let y=currentYear;y>=FIRST_YEAR;y--)year.add(new Option(y+'年',String(y)));
 for(let m=1;m<=12;m++)month.add(new Option(m+'月',String(m)));
-// ishikano-app safetyCore.js と同じ判定。
-function birthCheck(year, month) {
-    const y = Number(year), now = new Date(clock() + 9 * 3600e3);
-    const cur = now.getUTCFullYear();
-    if (!Number.isInteger(y) || y < cur - 120 || y > cur) return "invalid";
-    const age = cur - y;
-    if (age > minimum) return "ok";
-    if (age < minimum) return "minor";
-    const m = Number(month);
-    if (month === undefined || month === null || month === "") return "month";
-    if (!Number.isInteger(m) || m < 1 || m > 12) return "invalid";
-    // 生まれ月が今月より前なら、もう誕生日を過ぎている。今月は日が分からないので、まだとして扱う。
-    return m < now.getUTCMonth() + 1 ? "ok" : "minor";
-  }
-
+const wipe=()=>{year.value=month.value=day.value='';month.hidden=day.hidden=true};
+function canSave(){
+ try{
+  const probe=stopKey+'.probe';
+  localStorage.setItem(probe,'1');
+  const saved=localStorage.getItem(probe)==='1';
+  localStorage.removeItem(probe);
+  return saved && localStorage.getItem(probe)===null;
+ }catch{return false}
+}
 function blocked(){
  try{return stopped || localStorage.getItem(stopKey)!==null}catch{return true}
 }
@@ -578,27 +600,42 @@ function gate(start){
  el('choices').hidden=el('exchange').hidden=true;
  el('age').hidden=false;
  el('age-msg').textContent='';
- if(blocked())return deny();
+ el('age-fields').hidden=false;
+ if(blocked()||!canSave())return deny();
+ const clockError=()=>{
+  el('age-fields').hidden=true;
+  el('age-msg').textContent='端末の日付と時刻を確認して、もう一度開いてください。';
+ };
+ if(ageStep({},Date.now())==='clock')return clockError();
  if(adult)return start();
- year.value=month.value='';
- month.hidden=true;
+ wipe();
+ const step=()=>ageStep({year:+year.value,month:+month.value,day:+day.value},Date.now());
  year.onchange=()=>{
-  month.value='';
-  month.hidden=birthCheck(year.value)!=='month';
+  month.value=day.value='';
+  month.hidden=step()!=='month';
+  day.hidden=true;
+  el('age-msg').textContent='';
+ };
+ month.onchange=()=>{
+  day.replaceChildren(new Option('生まれた日',''));
+  day.hidden=step()!=='day';
+  if(!day.hidden)for(let i=1;i<=daysIn(+year.value,+month.value);i++)day.add(new Option(i+'日',String(i)));
   el('age-msg').textContent='';
  };
  el('proceed').onclick=()=>{
-  const result=birthCheck(year.value,month.value);
-  if(result==='invalid'||result==='month'){
-   el('age-msg').textContent='生まれた年と、表示されている場合は月も選んでください。';
+  const result=step();
+  if(result==='clock'){wipe();return clockError()}
+  if(['year','month','day'].includes(result)){
+   el('age-msg').textContent='表示されている欄をすべて選んでください。';
    return;
   }
-  year.value=month.value='';
-  if(result!=='ok'||blocked()){
+  wipe();
+  if(result!=='adult'||blocked()){
    stopped=true;
    try{localStorage.setItem(stopKey,'1')}catch{}
    return deny();
   }
+  if(!canSave())return deny();
   adult=true;
   start();
  };
@@ -641,7 +678,7 @@ function talk(person,card){
   questions.push(button);
   button.textContent=q;
   button.onclick=()=>{
-   if(!adult || blocked()){dialog.close();return}
+   if(!adult || blocked() || !canSave() || ageStep({},Date.now())==='clock'){dialog.close();return}
    el('said').textContent=q;
    el('answer').textContent=a;
    el('choices').hidden=true;
@@ -658,7 +695,7 @@ el('dismiss').onclick=el('back').onclick=()=>dialog.close();
 dialog.onclose=()=>{
  // close は後から届く。すでに別の会話を開いたときや検索を始めたときは邪魔しない。
  if(dialog.open)return;
- year.value=month.value='';
+ wipe();
  el('proceed').onclick=null;
  el('scenes').replaceChildren();
  el('tone').textContent='';

@@ -62,9 +62,10 @@ with sync_playwright() as driver:
  assert p.locator('.card .talk').count()==368
  p.locator('.card .talk').first.click()
  now=p.evaluate('currentYear')
- p.select_option('#year',str(now-18))
+ p.select_option("#year",str(now-18))
  assert p.is_visible('#month')
- p.select_option('#month','12')
+ p.select_option("#year",str(now-17))
+ assert not p.is_visible('#month')
  p.click('#proceed')
  assert not p.is_visible('#choices')
  p.reload()
