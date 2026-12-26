@@ -2,7 +2,8 @@
 """UFOミステリーマップの都道府県別ページとサイトマップを作る。
 data.js を更新したら、このスクリプトを実行する:  python3 tools/build_ufo_pages.py
 """
-import html, json, os, datetime
+import html, os, datetime
+from ufo_places import read_places
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ufo")
 BASE = "https://motonory-a.github.io/ufo/"
@@ -17,8 +18,7 @@ STATUS = {"official": "公式情報あり", "press": "報道あり", "archive": 
 e = html.escape
 
 def load():
-    t = open(os.path.join(ROOT, "data.js"), encoding="utf-8").read()
-    return json.loads(t[t.index("{"):t.rindex("}") + 1])
+    return read_places(os.path.join(ROOT, "data.js"))
 
 STYLE = """<style>body{margin:0;background:#090c27;color:#e8eaf6;font:16px/1.85 'Noto Sans JP',sans-serif}a{color:#9fd8ff}main{max-width:860px;margin:0 auto;padding:28px 22px 60px}
 h1{font-size:27px;line-height:1.5}h2{font-size:20px;margin-top:34px;border-top:1px solid rgba(160,180,255,.25);padding-top:16px}article{border-bottom:1px solid rgba(160,180,255,.18);padding:12px 0}

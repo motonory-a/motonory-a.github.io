@@ -1,0 +1,4 @@
+kasuka/index.html
+kasuka/p/index.html
+kasuka/p/tokyo.html
+kasuka/p/hokkaido.html

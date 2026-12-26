@@ -3,7 +3,6 @@
   const dataset = window.UFO_DATA;
   if (!dataset) return;
   const spots = dataset.spots;
-  const people = dataset.people;
   const categoryMap = Object.fromEntries(dataset.categories.map(x => [x.id,x.label]));
   const statusMap = {official:'自治体・公式の記録',press:'取材・報道あり',archive:'民間資料・研究記録',unverified:'真偽不明（あやしい話）'};
   const kindSymbols = {observe:'✦',event:'◉',case:'◈',legend:'◇',facility:'⌂',phenomenon:'✧',rumor:'？'};
@@ -113,10 +112,6 @@
     setTimeout(()=>{map.invalidateSize();if(bounds.length===1)map.setView(bounds[0],9);else if(bounds.length>1)map.fitBounds(bounds,{padding:[30,30],maxZoom:10})},100);
   }
 
-  function renderPeople(){
-    $('#people-grid').innerHTML=people.map(person=>`<article class="person-card"><div class="person-head"><div class="person-avatar ${escapeAttr(person.color)}" aria-hidden="true">${escapeHtml(person.initial)}</div><div><span class="person-role">${escapeHtml(person.role)} ｜ ${escapeHtml(person.area)}</span><h3>${escapeHtml(person.name)}</h3><span class="person-kana">${escapeHtml(person.kana)}</span></div></div><p>${escapeHtml(person.bio)}</p><div class="person-record"><span>PUBLIC ACTIVITY / 活動実績</span><p>${escapeHtml(person.record)}</p></div><div class="person-links"><a class="primary-contact" href="${escapeAttr(person.contactUrl)}" ${person.contactUrl.startsWith('http')?'target="_blank" rel="noopener noreferrer"':''}>${escapeHtml(person.contactLabel)} ↗</a>${openExternal(person.sourceUrl,'活動の出典')}</div><div class="person-note">※ ${escapeHtml(person.note)}</div></article>`).join('');
-  }
-
   function openSpot(id){
     const spot=spots.find(item=>item.id===id);if(!spot)return;
     $('#dialog-tag').textContent=categoryMap[spot.kind].toUpperCase();
@@ -133,7 +128,7 @@
   }
 
   function init(){
-    renderCategories();renderSpots();renderPeople();
+    renderCategories();renderSpots();
     $('#filter-chips').addEventListener('click',event=>{const button=event.target.closest('[data-category]');if(!button)return;state.category=button.dataset.category;renderCategories();renderSpots()});
     $('#spot-search').addEventListener('input',event=>{state.search=event.target.value;renderSpots()});
     $('#visit-only').addEventListener('change',event=>{state.visitOnly=event.target.checked;renderSpots()});const hu=$('#hide-unverified');if(hu)hu.addEventListener('change',event=>{state.hideUnverified=event.target.checked;renderSpots()});
@@ -147,6 +142,16 @@
     const nearButton=document.createElement('button');nearButton.type='button';nearButton.id='near-button';nearButton.className='near-button';nearButton.textContent='⌖ 現在地から近い順';nearButton.title='位置情報はサイトに保存しません';
     $('#result-count').insertAdjacentElement('afterend',nearButton);
     nearButton.addEventListener('click',()=>{if(state.userLocation){state.userLocation=null;nearButton.textContent='⌖ 現在地から近い順';renderSpots();return}if(!navigator.geolocation){showToast('このブラウザでは位置情報を利用できません');return}nearButton.disabled=true;nearButton.textContent='位置を確認中…';navigator.geolocation.getCurrentPosition(position=>{state.userLocation={lat:position.coords.latitude,lng:position.coords.longitude};nearButton.disabled=false;nearButton.textContent='✓ 近い順で表示中（解除）';renderSpots();showToast('現在地に近い順で並べました')},()=>{nearButton.disabled=false;nearButton.textContent='⌖ 現在地から近い順';showToast('位置情報が使えませんでした')},{timeout:9000,maximumAge:60000})});
+    // 旧ブックマーク。戻る操作で古いURLへ循環しないよう、同じ履歴を置き換える。
+    function redirectOldSection(){
+      if(location.hash!=='#people')return;
+      history.replaceState(history.state,'','#spots');
+      if($('#spot-dialog').open)$('#spot-dialog').close();
+      $('#map-button').click();
+      $('#spots').scrollIntoView({block:'start',behavior:'instant'});
+    }
+    window.addEventListener('hashchange',redirectOldSection);
+    redirectOldSection();
     if(location.hash.startsWith('#spot='))setTimeout(()=>openSpot(decodeURIComponent(location.hash.slice(6))),100);
   }
   document.addEventListener('DOMContentLoaded',init);
