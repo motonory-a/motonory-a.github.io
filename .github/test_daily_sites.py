@@ -11,6 +11,18 @@ class Checks(TestCase):
             for site in ("kasuka","ufo","enkai","ishikano","japan-power-spots/onsen")
         })
 
+    def test_public_entries(self):
+        urls=watch.sites()
+        self.assertNotIn("https://nigihayahi03.com/ufo/",urls)
+        self.assertNotIn("https://motonory-a.github.io/aki-reishi/",urls)
+        self.assertIn("https://nigihayahi03.com/aki-reishi/",urls)
+        self.assertEqual(urls["https://nigihayahi03.com/"],"活動ブログ")
+        for alternate,main in [
+            ("https://motonory-a.github.io/mukaebi/","https://mukaebi.or.jp/"),
+            ("https://nigihayahi03.com/my-first-project/","https://motonory-a.github.io/my-first-project/"),
+        ]:
+            self.assertEqual(urls[alternate],urls[main]+"（別名）")
+
     def test_all_good(self):
         pause=Mock()
         self.assertEqual(watch.monitor(watch.sites(),lambda _: None,pause),{})
