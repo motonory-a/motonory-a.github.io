@@ -51,20 +51,24 @@ with sync_playwright() as pw,open(out/'操作結果.csv','w',encoding='utf-8-sig
     assert t.locator('link[rel=canonical]').get_attribute('href')=='https://motonory-a.github.io/ishikare/'
     for s in ['meta[name=description]','meta[property="og:description"]']:assert t.locator(s).get_attribute('content')
     verify(t.evaluate('samples'))
-    assert t.locator('.card .talk').count()==12
+    assert t.locator('.card .talk').count()==369
     if mode!='no-data':
      assert t.locator('.card').count()==369
      assert t.evaluate("samples.every(x=>['n','name','job','age','stone'].every(k=>x[k]===D.find(p=>p.n===x.n)[k]))")
      if mode=='lost':offline=True
      tap(t.locator('a[href="#zukan"]'))
-     tap(t.locator('#trial-filter'));assert t.locator('.card').count()==12
+     tap(t.locator('#trial-filter'));assert t.locator('.card').count()==369
     else:
-     assert t.locator('#load-error').is_visible() and t.locator('.card').count()==12
+     assert t.locator('#load-error').is_visible() and t.locator('.card').count()==369
      tap(t.locator('a[href="#zukan"]'))
     t.wait_for_timeout(110);check_size(t);shot('list')
     for n in range(1,13):
      x=data[n-1];btn=t.locator('.card .talk').nth(n-1)
      tap(btn)
+     if n==1:
+      assert not t.locator('#choices').is_visible()
+      t.locator('#year').select_option('1990')
+      tap(t.locator('#proceed'))
      assert t.locator('#his-name').inner_text()==x['name']
      assert x['job'] in t.locator('#his-job').inner_text()
      if mode=='no-data':t.locator('#portrait').wait_for(state='hidden')
@@ -96,7 +100,7 @@ with sync_playwright() as pw,open(out/'操作結果.csv','w',encoding='utf-8-sig
      t.keyboard.press('Escape');t.wait_for_function("!document.querySelector('#trial').open && document.activeElement.matches('.profile')")
      assert t.locator('#q').input_value()=='ラピスラズリ'
      t.locator('#q').fill('');tap(t.locator('.profile').nth(12))
-     assert not t.locator('#detail-talk').is_visible()
+     assert t.locator('#detail-talk').is_visible()
      tap(t.locator('.x').first)
     assert not errors,errors
     assert all(m=='GET' and domain=='fixture.test' for m,domain,_ in requests)

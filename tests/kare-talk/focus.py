@@ -22,6 +22,9 @@ with sync_playwright() as pw:
             q.fill('ラピスラズリ')
             p.locator('.profile').first.tap()
             p.locator('#detail-talk').tap()
+            if i==0:
+                p.locator('#year').select_option('1990')
+                p.locator('#proceed').tap()
             p.evaluate("""()=>new Promise(done=>{
               const dlg=document.querySelector('#trial')
               dlg.addEventListener('close',()=>requestAnimationFrame(()=>done(true)),{once:true})

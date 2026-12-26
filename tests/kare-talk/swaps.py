@@ -27,7 +27,7 @@ for field in ['name','lines']:
  print(field,'66/66')
 for i in range(12):
  d=deepcopy(samples)
- a,b=d[i]['lines']
+ a,b=d[i]['lines'][:2]
  a[1],b[1]=b[1],a[1]
  must_fail(d)
 print('reply 12/12')
