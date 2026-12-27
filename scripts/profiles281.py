@@ -10,6 +10,12 @@ out=src/'stories'
 data=json.loads((src/'data.json').read_text())
 assert [r['n'] for r in data]==list(range(1,370))
 assert min(r['age'] for r in data)>=20
+original=json.loads(P('scripts/intros275.json').read_text())
+assert len(original)==369 and len({text for _,text in original})==369
+for r,(heading,text) in zip(data,original):
+    expected="{n:03}　{name}（{yomi}）｜{stone}".format(**r)+f'（{len(text)}字）'
+    assert heading==expected,(heading,expected)
+    assert str(r['age'])+'歳' in text,heading
 brand='いしかれ'
 ga=P('index.html').read_text().split('<head>')[1].split('<meta')[0]
 assert 'gtag(' in ga
@@ -86,7 +92,7 @@ for j in range(1,370,30):
         fn=f'{n:03}.html'
         page(fn,f'{name}（{yomi}）の紹介・{stone} {n:03}',name+'｜'+stone+'。'+pers,f"""<article class="story">{photo(n,True)}<div>
 <p class="id">{n:03}　／　{e(stone)}</p><h1>{e(name)}</h1><small>{e(yomi)}</small>
-<blockquote>{e(quote)}</blockquote><p>{e(pers)}</p><dl>{table}</dl></div></article>
+<p class="intro">{e(original[n-1][1])}</p><dl>{table}</dl></div></article>
 <nav>{prev}<a href="{group(n)}#p{n}">一覧に戻る</a>{nex}</nav>""")
         log.append([n,sha256((out/fn).read_bytes()).hexdigest(),sha256((out/url).read_bytes()).hexdigest()])
     batch=P('ai-reports/codex/281')/f'batch-{j:03}.json'
@@ -100,6 +106,6 @@ for f in out.glob('*.html'):
         assert (out/path).is_file(),path
     if f.stem.isnumeric():
         n,name,yomi,stone,url,pers,quote,facts=items[int(f.stem)-1]
-        assert soup.img['src']==url and soup.h1.text==name and soup.blockquote.text==quote and pers in soup.text
+        assert soup.img['src']==url and soup.h1.text==name and soup.select_one(".intro").get_text()==original[n-1][1]
 assert len(titles)==383
 print(len(titles),max(f.stat().st_size for f in out.glob('*.html')),max((out/r[4]).stat().st_size for r in items))
