@@ -133,7 +133,8 @@
         <button data-act="map">地図で見る</button>
       </div>
       <p class="d-count">この端末での記録 ― 行った ${S.went.has(s.id) ? 1 : 0}/ 気になる ${S.want.has(s.id) ? 1 : 0}/ ${fu ? '感謝' : '合掌'} ${S.gassho.has(s.id) ? 1 : 0}</p>
-      <section class="d-sec"><h3>動画で見る</h3><p class="d-video"><a href="${yt}" target="_blank" rel="noopener">YouTubeで「${esc(s.name)}」を探す ↗</a></p></section>`;
+      <section class="d-sec"><h3>動画で見る</h3><p class="d-video"><a href="${yt}" target="_blank" rel="noopener">YouTubeで「${esc(s.name)}」を探す ↗</a></p></section>
+      <p class="d-src"><a data-map-read href="https://motonory-a.github.io/ufo/" rel="noreferrer" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px">空の目撃談を「UFOミステリーマップ」で読む</a></p>`;
     $('#drawer').dataset.id = s.id;
     if (!$('#drawer').classList.contains('open')) lastFocus = document.activeElement;
     $('#sheetBack').hidden = false; $('#drawer').hidden = false;
