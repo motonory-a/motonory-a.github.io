@@ -10,7 +10,7 @@
 .lead{max-width:900px;margin:0 auto;padding:28px 20px 8px;text-align:center}
 .lead h2{font-size:22px;letter-spacing:.15em;margin:0 0 8px}.lead p{color:var(--sub);margin:0;line-height:1.9;font-size:14px}
 .soon{display:inline-block;margin-top:14px;padding:8px 18px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:13px}
-.tools{position:sticky;top:0;z-index:5;background:rgba(253,248,248,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 16px}
+.tools{position:sticky;top:var(--nav-height,56px);z-index:5;background:rgba(253,248,248,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 16px}
 .tools .row{max-width:1100px;margin:0 auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .tools input{flex:1;min-width:180px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit}
 .chips{max-width:1100px;margin:8px auto 0;display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
@@ -190,4 +190,13 @@ fetch('data.json').then(r=>r.json()).then(d=>{D=d;FAMS=[...new Set(d.map(x=>x.fa
 }
 if(document.getElementById('ag').classList.contains('off')) loadCatalog();
 else document.addEventListener('catalog-ready',loadCatalog,{once:true});
-</script></body></html>
+</script><script>
+{
+ const nav=document.querySelector('.gnav');
+ const syncNav=()=>document.documentElement.style.setProperty('--nav-height',nav.offsetHeight+'px');
+ syncNav();
+ if(window.ResizeObserver)new ResizeObserver(syncNav).observe(nav);
+ else window.addEventListener('resize',syncNav);
+}
+</script>
+</body></html>
