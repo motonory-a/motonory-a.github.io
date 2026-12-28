@@ -56,3 +56,8 @@
 .marker-cluster-small,.marker-cluster-medium,.marker-cluster-large{background:rgba(154,67,248,.35)!important}
 .marker-cluster-small div,.marker-cluster-medium div,.marker-cluster-large div{background:rgba(109,61,210,.92)!important;color:#fff!important;font-weight:800;border:1px solid #e2c4ff}
 .filter-search .visit-label+.visit-label{margin-left:6px}
+
+/* 一覧の出典、地域表示と絞り込み */
+.filter-chips .chip,.filter-footer button,.spot-card-foot button,.spot-card-foot a{min-height:44px;min-width:44px}
+.spot-card .spot-location,.spot-card .spot-tag,.spot-card .source-badge,.spot-card .region-badge{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.spot-card-foot{flex-wrap:wrap}
