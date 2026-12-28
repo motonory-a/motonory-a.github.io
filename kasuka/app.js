@@ -44,6 +44,17 @@
   const TILE = 'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png';
   const ATTR = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>';
   function mkTiles(m) { return L.tileLayer(TILE, { attribution: ATTR, maxZoom: 18, maxNativeZoom: 18, minZoom: 5, className: 'gsi' }).addTo(m); }
+async function readLocal(url, packed) {
+  if (packed && typeof DecompressionStream === 'function') {
+    try {
+      const r = await fetch(packed, {cache:'no-cache'});
+      if (r.ok) return await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+    } catch (_) { /* Old cache or interrupted transfer. Retry with plain JSON. */ }
+  }
+  const r = await fetch(url, {cache:'no-cache'});
+  if (!r.ok) throw Error('data unavailable');
+  return r.json();
+}
   function initMap() {
     map = L.map('map', { zoomControl: false, minZoom: 4, maxZoom: 17, worldCopyJump: false }).setView([36.3, 137.5], 5);
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
@@ -309,7 +320,7 @@
   async function boot() {
     initMap();
     $('#modeBtn').textContent = document.documentElement.dataset.mode === 'light' ? '暗くする' : '明るくする';
-    try { S.all = await (await fetch('data/spots.json', { cache: 'no-cache' })).json(); } catch (e) { $('#count').textContent = 'データを読み込めませんでした'; return; }
+    try { S.all = await readLocal('data/spots.json', 'data/spots.bin'); } catch (e) { $('#count').textContent = 'データを読み込めませんでした'; return; }
     S.all.forEach(s => S.byId.set(s.id, s));
     const types = [...new Set(S.all.map(s => s.type).filter(Boolean))];
     $('#typeChips').innerHTML = types.map(t => `<button data-type="${esc(t)}" aria-pressed="false" type="button">${esc(t)}</button>`).join('');
