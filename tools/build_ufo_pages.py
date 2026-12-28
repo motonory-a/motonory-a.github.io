@@ -24,14 +24,25 @@ STYLE = """<style>body{margin:0;background:#090c27;color:#e8eaf6;font:16px/1.85 
 h1{font-size:27px;line-height:1.5}h2{font-size:20px;margin-top:34px;border-top:1px solid rgba(160,180,255,.25);padding-top:16px}article{border-bottom:1px solid rgba(160,180,255,.18);padding:12px 0}
 article h3{font-size:18px;margin:0}.m{font-size:12px;color:#a9b3d6}.n{font-size:13px;color:#a9b3d6}nav a{margin-right:12px;font-size:14px;display:inline-block}.src a{font-size:12px;margin-right:10px}</style>"""
 
+PRIVACY = '<p class="n">プライバシーについて　閲覧状況の集計にGoogle Analyticsを使用します。GoogleがCookieや端末情報を利用する場合があります。検索した町や場所、現在地、生年月日、名前などの入力内容は計測に送りません。<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Googleによる情報の利用</a></p>'
+
+def tag(canonical):
+    """計測タグ。ページを作り直しても消えないように、ここで必ず入れる"""
+    data = json.dumps({"measurement": "G-CX2WH9VGQ5", "page": "ufo/" + canonical[len(BASE):]}, separators=(",", ":"))
+    return f'''
+<!-- Google tag (gtag.js) — fixed page only -->
+<script type="application/json" id="ga-page">{data}</script>
+<script defer src="../page-view.js"></script>
+'''
+
 def page(title, desc, canonical, body):
-    return f"""<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    return f"""<!DOCTYPE html><html lang="ja"><head>{tag(canonical)}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canonical}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">{STYLE}</head>
 <body><main>{body}
 <p class="n">このページは目撃談・伝承・イベントを調査して紹介するものです。UFOの出現や宇宙人との遭遇を保証するものではありません。立入禁止の場所や私有地には入らないでください。</p>
-<p class="n"><a href="{BASE}">日本全国UFOミステリーマップ（地図で見る）</a>／<a href="https://motonory-a.github.io/">高次元ネゴシエイター アッキー</a></p></main></body></html>"""
+<p class="n"><a href="{BASE}">日本全国UFOミステリーマップ（地図で見る）</a>／<a href="https://motonory-a.github.io/">高次元ネゴシエイター アッキー</a></p>{PRIVACY}</main></body></html>"""
 
 def main():
     d = load()
@@ -63,9 +74,9 @@ def main():
         made.append((pref, slug, len(spots)))
     links = "".join(f'<a href="{slug}.html">{e(pref)}（{n}）</a>' for pref, slug, n in made)
     idx = page("都道府県別 UFOスポット一覧｜日本全国UFOミステリーマップ", f"全国{len(d['spots'])}件のUFO目撃談・遭遇事件・観測会を、都道府県別に一覧で紹介。",
-               f"{BASE}p/index.html", f'<h1>都道府県別 UFOスポット一覧</h1><p>全国{len(d["spots"])}件を、都道府県ごとにまとめました（{e(d.get("reviewedAt", today))} 更新）。</p><nav>{links}</nav>')
+               f"{BASE}p/", f'<h1>都道府県別 UFOスポット一覧</h1><p>全国{len(d["spots"])}件を、都道府県ごとにまとめました（{e(d.get("reviewedAt", today))} 更新）。</p><nav>{links}</nav>')
     open(os.path.join(ROOT, "p", "index.html"), "w", encoding="utf-8").write(idx)
-    urls = [(BASE, "1.0"), (f"{BASE}p/index.html", "0.9")] + [(f"{BASE}p/{slug}.html", "0.8") for _, slug, _ in made]
+    urls = [(BASE, "1.0"), (f"{BASE}p/", "0.9")] + [(f"{BASE}p/{slug}.html", "0.8") for _, slug, _ in made]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f"<url><loc>{u}</loc><lastmod>{today}</lastmod><priority>{p}</priority></url>\n" for u, p in urls) + "</urlset>\n"
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(sm)
