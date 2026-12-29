@@ -11,6 +11,8 @@ const day=[2000+2,'07','19'].join('-');
    const p=await browser.newPage({viewport:{width:360,height:740}});
    await p.route('**/*',r=>{
     const u=new URL(r.request().url());
+    if(u.host==='local.invalid'&&['/page-view.js','/page-view.html'].includes(u.pathname))
+      return r.fulfill({path:path.join(__dirname,'..',u.pathname)});
     if(u.host==='local.invalid')return r.fulfill({contentType:'text/html',body:source.replace('<html lang="ja"','<html lang="'+lang+'"')});
     const file=libs.find(x=>u.host==='cdnjs.cloudflare.com'&&u.pathname.includes('/'+x.split('/')[0]+'/'));
     if(file)return r.fulfill({path:path.join(process.env.SEKIWAKE_LIBS,file)});
