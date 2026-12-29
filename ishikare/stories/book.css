@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f6;color:#282337;font:1rem/1.85 "Yu Mincho","Hiragino Mincho ProN",serif;overflow-wrap:anywhere}
+header,main,footer{max-width:1080px;margin:auto;padding:0 5%}
+header,footer,nav{display:flex;gap:.6rem 1rem;align-items:center;flex-wrap:wrap;justify-content:space-between}
+header{min-height:5rem;border-bottom:1px solid #dcd5ce}
+header a:first-child{font-size:1.35rem;letter-spacing:.14em}
+a{color:#58416e;text-underline-offset:.3em;text-decoration-thickness:1px;display:inline-flex;align-items:center;min-height:44px}
+a:focus-visible{outline:3px solid #914726;outline-offset:4px}
+h1,h2,b{font-weight:500;line-height:1.35;margin:.25em 0}
+h1{font-size:clamp(1.8rem,5vw,3rem);letter-spacing:.07em}
+h2{font-size:1.7rem;margin-top:2em}
+small,.id,dt,footer{font: .9rem/1.7 system-ui,sans-serif;color:#62576a}
+.id{letter-spacing:.13em;margin:0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.7rem 1.25rem}
+.card{display:block;text-decoration:none}
+.card:hover b{text-decoration:underline}
+img{display:block;max-width:100%;width:100%;height:auto;background:#efece9}
+.card b{display:block;font-size:1.28rem}
+.card img{margin-bottom:.6rem}
+.hero{padding:2.6rem 0 1rem}
+.story{display:grid;grid-template-columns:1fr 1.15fr;gap:6%;align-items:center;padding:3.25rem 0}
+blockquote{margin:1.5rem 0;color:#574069;font-size:1.22rem}
+dl{display:grid;grid-template-columns:5rem auto;border-top:1px solid #dcd5ce;padding-top:1rem}
+dd{margin:0}
+nav,footer{margin-top:2rem;border-top:1px solid #dcd5ce;padding-block:1rem}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.story{display:block;padding:1.6rem 0}.story img{margin:0 auto 1.45rem;max-width:24rem}header{gap:.3rem}header a:first-child{font-size:1.13rem}}

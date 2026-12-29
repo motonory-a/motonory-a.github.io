@@ -19,7 +19,7 @@ const {chromium}=require('playwright');
     assert.equal(data,0);assert.equal(await p.locator('.card').count(),0);
     await p.reload();await p.click('#ag .yes');
   }
-  const card=p.locator('.card').first();
+  const card=p.locator(name==='ishikare'?'.card .profile':'.card').first();
   await card.waitFor({timeout:4500});
   assert.equal(data,1);
   await p.evaluate(k=>{
