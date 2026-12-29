@@ -4,6 +4,17 @@ const {chromium}=require('playwright'),fs=require('node:fs'),zlib=require('node:
 const cases=require('./birthday_cases.json'),dir=process.env.DIR||__dirname+'/..';
 const html=Object.fromEntries(['index.html','find-en.html'].map(f=>[f,fs.readFileSync(dir+'/'+f,'utf8')]));
 const base='https://test.invalid/enkai/',dates=[...cases.report50,...cases.extra],names=[...dates.map(d=>'Rin '+d),...cases.keep];
+// The site also requests the local, isolated analytics loader. Never serve the main HTML as JS.
+function serve(r, pages){
+  const url = r.request().url().split(/[?#]/)[0];
+  if(!url.startsWith(base))return r.abort();
+  const file=url.slice(base.length)||'index.html';
+  if(['page-view.js','page-view.html'].includes(file)){
+    const path=dir+'/'+file;
+    return fs.existsSync(path)?r.fulfill({path}):r.abort();
+  }
+  return Object.hasOwn(pages,file)?r.fulfill({contentType:'text/html',body:pages[file]}):r.abort();
+}
 const decode=u=>{const h=u.split('#s=')[1],b=Buffer.from(h.slice(1),'base64url');return JSON.parse(h[0]==='z'?zlib.inflateRawSync(b):b)};
 let pass=0,fail=0;
 const check=(t,ok,d='')=>{ok?pass++:(fail++,console.log('FAIL',t,d))};
@@ -14,7 +25,7 @@ const guard=f=>html[f].split('// share-guard:start')[1]?.split('// share-guard:e
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
   const open=async(url,ev)=>{
     const p=await browser.newPage();p.setDefaultTimeout(8000);
-    await p.route('**/*',r=>{const u=r.request().url().split(/[?#]/)[0];return u.startsWith(base)?r.fulfill({contentType:'text/html',body:html[u.slice(base.length)||'index.html']}):r.abort()});
+    await p.route('**/*',r=>serve(r,html));
     if(ev)await p.addInitScript(e=>localStorage.setItem('enkai-seating-v2',JSON.stringify({cur:'e',events:{e},book:{}})),ev);
     await p.goto(url);return p;
   };
@@ -34,7 +45,7 @@ const guard=f=>html[f].split('// share-guard:start')[1]?.split('// share-guard:e
       // 正規表現の後読みが使えない古いブラウザのまね。画面は動き、日付は出ない
       check('後読みを直書きしない '+f,!/[^\w'`]\/[^\/\n'`]*\(\?<[!=]/.test(guard(f)||''));
       const w=await browser.newPage(),errors=[];w.on('pageerror',e=>errors.push(e.message));
-      await w.route('**/*',r=>r.request().url().startsWith(base)?r.fulfill({contentType:'text/html',body:html[f]}):r.abort());
+      await w.route('**/*',r=>serve(r,html));
       await w.addInitScript(()=>{const R=RegExp;window.RegExp=new Proxy(R,{construct(t,a){if(String(a[0]).includes('(?<'))throw new SyntaxError('old');return Reflect.construct(t,a)}})});
       await w.goto(base+f+'#s=u'+Buffer.from(JSON.stringify({t:'会',d:'12月30日(水)',s:[['1卓',[...names.slice(0,dates.length),'佐藤 花子']]]})).toString('base64url'));
       const wl=w.locator((f==='index.html'?'#vAll':'#all')+' li');await wl.first().waitFor();const got=await wl.allTextContents();
