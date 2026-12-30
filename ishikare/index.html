@@ -65,8 +65,17 @@ button.card{display:block;padding:0;text-align:left;color:inherit;font:inherit;o
 .bh h3{min-width:0}
 .x{min-width:44px;min-height:44px}
 @media(max-width:480px){nav.gnav a{white-space:normal;min-width:0;overflow-wrap:anywhere;text-align:center}}
-</style></head><body>
-<div class="kv"><img src="i/kv_logo.webp" srcset="i/kv_logo-810.webp 810w, i/kv_logo.webp 900w" sizes="(max-width:405px) 100vw, 900px" alt="いしかれ〜天然石彼氏〜"></div>
+</style><style>
+/* A11Y-1033 */
+:focus-visible{outline:3px solid #163e72;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+h1.kv{margin-block:0}.chip{min-height:44px}
+.chips{scroll-padding:6px}.chip:focus-visible{outline-offset:-3px}
+.chip[aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}
+.gnav a{min-width:0;overflow-wrap:anywhere}
+@media(max-width:480px){.gnav{flex-wrap:wrap}.tools{position:static}}
+</style>
+</head><body><main>
+<h1 class="kv"><img src="i/kv_logo.webp" srcset="i/kv_logo-810.webp 810w, i/kv_logo.webp 900w" sizes="(max-width:405px) 100vw, 900px" alt="いしかれ〜天然石彼氏〜"></h1>
 <div class="lead"><p>天然石が、彼になった。<br>好きな石から、街で働く369人の仕事や性格をのぞいてみませんか。</p></div>
 <nav class="gnav"><a href="#zukan">369人の図鑑を見る</a><a href="#world">街の物語を読む</a></nav>
 <section class="world" id="world">
@@ -89,13 +98,14 @@ button.card{display:block;padding:0;text-align:left;color:inherit;font:inherit;o
 <div class="lead" id="zukan"><h2>369人の彼氏図鑑</h2>
 <p>たとえば「水晶」で検索。気になる彼を選ぶと、仕事や性格、意外な一面が読めます。</p>
 </div>
-<div class="tools"><div class="row"><input id="q" aria-label="名前・よみ・石の名前でさがす" placeholder="名前・よみ・石の名前で検索"><span class="count" id="cnt"></span></div>
+<div class="tools"><div class="row"><input id="q" aria-label="名前・よみ・石の名前でさがす" placeholder="名前・よみ・石の名前で検索"><span role="status" class="count" id="cnt"></span></div>
 <div class="chips" id="chips"></div></div>
 
 <p id="offlineNote" role="status" hidden>通信が切れています。図鑑の文字は読めます。画像は接続後に再読み込みしてください。</p>
 <div class="grid" id="grid"></div>
 <dialog class="modal" aria-labelledby="mt" id="m"><div class="box"><div class="bh"><h3 id="mt"></h3><button class="x" aria-label="閉じる" autofocus onclick="closeM()">×</button></div>
 <div class="tabs" id="tabs"></div><div class="pv" id="pv"></div><dl id="dl"></dl></div></dialog>
+</main>
 <footer>いしかれ〜天然石彼氏〜 ／ いしけん！〜天然石研究部〜と同じ街の物語<br>公式Instagram(準備中)<div style="text-align:center;overflow-wrap:anywhere;padding:.6rem;font-size:1rem;color:#584868">リュウライド株式会社<br>お問い合わせ　<a style="color:inherit;text-decoration:underline;display:inline-block;line-height:1.6;padding-block:.6rem;max-width:100%" href="mailto:info@ryuride.co.jp">info@ryuride.co.jp</a></div><details id="site-privacy" style="position:relative;max-width:40rem;margin:1rem auto;padding:0 1rem;text-align:left;line-height:1.75;font-size:1rem;overflow-wrap:anywhere"><summary style="cursor:pointer;padding:.7rem 0">このサイトでの情報の扱い</summary>
   <p>この図鑑は、掲載データと画像を同じサイトから読み込みます。図鑑の絞り込みはブラウザ内で行い、そのために検索語を外部サービスへ送りません。</p>
   <p>ページや画像を読み込むと配信元にIPアドレスなどが伝わります。別のサイトへのリンクを開くと、その移動先にも接続します。</p>
@@ -107,7 +117,7 @@ let D=[],FAMS=[];const IMG=n=>{const p="i/"+String(n).padStart(3,"0");return {bu
 const pal=['#9b84c9','#c98aa8','#7fa8c9','#8fbf9f','#c9a46a','#a38fc0','#6fb1b0','#c97f7f','#8a9ac9','#b39a7a'];
 let fam='すべて';
 const chips=document.getElementById('chips');
-function init(){['すべて',...FAMS].forEach(f=>{const b=document.createElement('button');b.className='chip'+(f===fam?' on':'');b.textContent=f;b.onclick=()=>{fam=f;[...chips.children].forEach(c=>c.classList.toggle('on',c.textContent===f));draw()};chips.appendChild(b)});
+function init(){['すべて',...FAMS].forEach(f=>{const b=document.createElement('button');b.setAttribute('aria-pressed',String(f===fam));b.className='chip'+(f===fam?' on':'');b.textContent=f;b.onclick=()=>{fam=f;for(const item of chips.children)item.setAttribute("aria-pressed",String(item===b));[...chips.children].forEach(c=>c.classList.toggle('on',c.textContent===f));draw()};chips.appendChild(b)});
 document.getElementById('q').oninput=draw;draw()}
 function draw(){const q=document.getElementById('q').value.trim();const g=document.getElementById('grid');g.innerHTML='';
  const list=D.filter(x=>(fam==='すべて'||x.fam===fam)&&(!q||(x.name+x.yomi+x.stone).includes(q)));
