@@ -74,17 +74,19 @@ function talk(person) {
   start(name+'と話す',[stone,age+'歳',job].join('　'));
   const log = el('div','','log'), actions = el('div','','actions');
   const prompt = el('p','話しかける言葉を選んでください。','note');
+  const leave = button('終了する', finish, 'exit-inline');
   function exchange(topic, i) {
     prompt.textContent = i === 0 ? 'もうひと言、返してみましょう。' : 'この会話はここまでです。';
     const reply = el('p',topic[i+1]);
     reply.prepend(el('small',name+'（AI・見本）'));
     const mine = el('p',topic[i],'mine');
     mine.prepend(el('small','あなた'));
-    log.append(mine,reply);
+    log.append(mine,reply,leave);
     actions.replaceChildren(i === 0
       ? button(topic[2],()=>exchange(topic,2),'primary')
       : button('別の話題で話す',()=>talk(person),'primary'));
     focusOn(reply);
+    if (leave.getClientRects().length) leave.scrollIntoView({block:'nearest'});
   }
   for (const topic of topics) actions.append(button(topic[0],()=>exchange(topic,0)));
   room.append(log,prompt,actions,button('6人に戻る',choose,'back'));
@@ -95,6 +97,7 @@ get('enter').onclick = () => {
   room.hidden = exit.hidden = false;
   choose();
 };
-exit.onclick = () => { end(); focusOn(gate.querySelector('h1')); };
+function finish() { end(); focusOn(gate.querySelector('h1')); }
+exit.onclick = finish;
 window.addEventListener('pagehide',end);
 window.addEventListener('pageshow',event=>{ if(event.persisted) end(); });

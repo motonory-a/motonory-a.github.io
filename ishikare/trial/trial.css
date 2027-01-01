@@ -37,3 +37,5 @@ button:hover{border-color:var(--accent);box-shadow:0 3px 12px #3a22521a}
 .back{background:transparent;text-decoration:underline;border:0}
 @media(max-width:440px){.people{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}.person{padding:.6rem}.person small,.person span{font-size:.8rem}}
 @media(min-height:511px){header{position:sticky;top:0}h1,.log p{scroll-margin-top:7rem}}
+.exit-inline{display:none}
+@media(max-height:510px){.exit-inline{display:block;margin:0 0 .75rem auto;scroll-margin-bottom:.5rem}}
