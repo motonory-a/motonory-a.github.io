@@ -34,7 +34,7 @@ button:hover{border-color:var(--accent);box-shadow:0 3px 12px #3a22521a}
 .log p{background:#fff;margin:0 0 .8rem;padding:.65rem 1rem;width:fit-content;max-width:94%;border:1px solid var(--line);border-radius:0 1rem 1rem 1rem}
 .log .mine{background:#eae1f6;margin-left:auto;border-radius:1rem 0 1rem 1rem}
 .actions{display:grid;gap:.55rem;margin:1rem 0}
-.back{background:transparent;text-decoration:underline;border:0}
+.back,.support-action{background:transparent;text-decoration:underline;border:0}
 @media(max-width:440px){.people{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}.person{padding:.6rem}.person small,.person span{font-size:.8rem}}
 @media(min-height:511px){header{position:sticky;top:0}h1,.log p{scroll-margin-top:7rem}}
 .exit-inline{display:none}

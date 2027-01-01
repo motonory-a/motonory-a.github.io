@@ -58,6 +58,31 @@ function start(title, label) {
   window.scrollTo(0,0);
   focusOn(h);
 }
+function minorExit() {
+  const b=button('18歳未満です。体験を終了する',finish,'support-action');
+  b.id='minor';
+  return b;
+}
+function helpMenu() {
+  // 会話を破棄してから、キャラクターと区別した固定の案内を表示する。
+  start('困っていることはありますか？','会話を終了しました。ここからは案内のみです。');
+  const options=el('div','','actions');
+  for(const [kind,title,advice] of [
+    ['body','体調や体のこと','ここでは診断はできません。心配な症状は医療機関に相談してください。急に具合が悪くなったら、近くの人に助けを求めてください。'],
+    ['money','お金や契約のこと','その場で契約や送金をせず、消費生活センターなどの専門窓口に相談してください。暗証番号は人に教えないでください。'],
+    ['trouble','怖いことやつらいこと','危険を感じたら、まず安全な場所へ移ってください。ひとりで抱えず、信頼できる人や地域の相談窓口に話してみてください。'],
+  ]){
+    const b=button(title,()=>{
+      start(title,'体験版からのご案内');
+      const leave=button('案内を閉じる',finish,'primary');
+      leave.id='leave-help';
+      room.append(el('p',advice,'note'),leave);
+    });
+    b.dataset.help=kind;
+    options.append(b);
+  }
+  room.append(options,button('案内を閉じる',finish,'back'));
+}
 function choose() {
   start('誰と話しますか？','基本の6人');
   const list = el('div','','people');
@@ -67,7 +92,7 @@ function choose() {
     card.append(el('span',stone),el('span',name,'name'),el('span',yomi+'・'+age+'歳'),el('small',job));
     list.append(card);
   }
-  room.append(list);
+  room.append(list,minorExit());
 }
 function talk(person) {
   const [name,,stone,age,job,topics] = person;
@@ -89,7 +114,9 @@ function talk(person) {
     if (leave.getClientRects().length) leave.scrollIntoView({block:'nearest'});
   }
   for (const topic of topics) actions.append(button(topic[0],()=>exchange(topic,0)));
-  room.append(log,prompt,actions,button('6人に戻る',choose,'back'));
+  const help=button('困ったときの案内を見る（会話を終了）',helpMenu,'support-action');
+  help.id='help';
+  room.append(log,prompt,actions,button('6人に戻る',choose,'back'),help,minorExit());
 }
 get('enter').disabled = false;
 get('enter').onclick = () => {
