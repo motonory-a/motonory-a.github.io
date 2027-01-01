@@ -4,7 +4,7 @@
   if (!dataset) return;
   const spots = dataset.spots;
   const categoryMap = Object.fromEntries(dataset.categories.map(x => [x.id,x.label]));
-  const statusMap = {official:'自治体・公式の記録',press:'取材・報道あり',archive:'民間資料・研究記録',unverified:'真偽不明（あやしい話）'};
+  const statusMap = {official:'公式ページに掲載（現象の証明ではありません）',press:'取材・報道あり',archive:'民間資料・研究記録',unverified:'裏付け未確認'};
   const kindSymbols = {observe:'✦',event:'◉',case:'◈',legend:'◇',facility:'⌂',phenomenon:'✧',rumor:'？'};
   const state = {category:'all',search:'',visitOnly:false,hideUnverified:false,view:'map',userLocation:null};
   let map = null;
@@ -16,6 +16,7 @@
   const escapeAttr = escapeHtml;
   const openExternal = (url,label) => `<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)} ↗</a>`;
   const hasCoordinates = spot => Number.isFinite(spot.lat) && Number.isFinite(spot.lng);
+  const canVisit = spot => spot.visit==='public' && spot.kind==='facility';
   const googleMapsUrl = spot => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.mapSearchQuery || spot.address.replace(/（[^）]*）/g,'').trim())}`;
 
   function showToast(message){const toast=$('#toast');toast.textContent=message;toast.classList.add('is-visible');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove('is-visible'),3000)}
@@ -23,7 +24,7 @@
   function getFiltered() {
     const query=state.search.toLocaleLowerCase('ja').trim();
     let result=spots.filter(spot => (state.category==='all'||spot.kind===state.category)
-      &&(!state.visitOnly||spot.visit==='public')&&(!state.hideUnverified||spot.status!=='unverified')
+      &&(!state.visitOnly||canVisit(spot))&&(!state.hideUnverified||spot.status!=='unverified')
       &&(!query||[spot.name,spot.pref,spot.city,spot.lead,spot.era,spot.story].join(' ').toLocaleLowerCase('ja').includes(query)));
     if(state.userLocation) result.sort((a,b)=>distance(state.userLocation,a)-distance(state.userLocation,b));
     else result.sort((a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured)));
@@ -60,7 +61,7 @@
   function renderRegionOnly(visible){
     const areaSpots=visible.filter(spot=>!hasCoordinates(spot)&&!spot.area);
     $('#map-region-list').innerHTML=areaSpots.length
-      ? `<div class="region-panel"><h3>⌖ 地域単位で表示するスポット（${areaSpots.length}件）</h3><p>正確な地点を確認していないため、地図上にピンは置いていません。</p><div class="region-cards">${areaSpots.map(spot=>`<article class="region-card"><strong>${escapeHtml(spot.name)}</strong><span>${escapeHtml(spot.pref)} ${escapeHtml(spot.city)}</span><div><button type="button" data-open-spot="${escapeAttr(spot.id)}">詳細を見る</button>${openExternal(googleMapsUrl(spot),'Googleマップで地域を検索')}</div></article>`).join('')}</div></div>`
+      ? `<div class="region-panel"><h3>⌖ 地域単位で表示するスポット（${areaSpots.length}件）</h3><p>正確な地点を確認していないため、地図上にピンは置いていません。</p><div class="region-cards">${areaSpots.map(spot=>`<article class="region-card"><strong>${escapeHtml(spot.name)}</strong><span>${escapeHtml(spot.pref)} ${escapeHtml(spot.city)}</span><div><button type="button" data-open-spot="${escapeAttr(spot.id)}">詳細を見る</button>${canVisit(spot)?openExternal(googleMapsUrl(spot),'Googleマップで施設を検索'):''}</div></article>`).join('')}</div></div>`
       : '';
   }
 
@@ -123,7 +124,7 @@
     $('#dialog-address').textContent=spot.address;
     $('#dialog-region-note').hidden=hasCoordinates(spot);
     $('#dialog-region-note').textContent=hasCoordinates(spot)?'':'正確な場所は確かめられていません。地図では点線の円で「このあたり」の目安を示しています。';
-    $('#dialog-links').innerHTML=spot.sources.map(s=>openExternal(s[1],s[0])).join('')+`<a class="map-link" href="${escapeAttr(googleMapsUrl(spot))}" target="_blank" rel="noopener noreferrer">地図アプリで地域を確認 ↗</a>`;
+    $('#dialog-links').innerHTML=spot.sources.map(s=>openExternal(s[1],s[0])).join('')+(canVisit(spot)?`<a class="map-link" href="${escapeAttr(googleMapsUrl(spot))}" target="_blank" rel="noopener noreferrer">地図アプリで施設を確認 ↗</a>`:'');
     $('#spot-dialog').showModal();
   }
 
