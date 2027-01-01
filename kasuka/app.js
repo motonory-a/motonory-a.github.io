@@ -18,7 +18,13 @@
     route: store.get('route', []), here: null, heat: false, zcat: 'すべて', zi: 0, jtab: 'went'
   };
   const isFuku = s => s.side === '縁起';
-  const isIrei = s => s.category === '慰霊の地';
+  const isIrei = s => s.category === '慰霊の地' || s.category === '地域の記録';
+  function sources(s) {
+    const urls = (s.sources || []).filter(u => /^https:\/\//.test(u));
+    if (!urls.length) return '<p class="d-src">出典未確認。内容の裏付けを確認できていません。</p>';
+    const label = s.sourceScope ? '公式案内（' + esc(s.sourceScope) + '。伝承の裏付けは未確認）' : '参考資料';
+    return `<p class="d-src" style="overflow-wrap:anywhere">${label}　${urls.map(u => `<a href="${esc(u)}" target="_blank" rel="noreferrer nofollow">${esc(host(u))} ↗</a>`).join(' ／ ')}</p>`;
+  }
 
   // ---------- SVG ----------
   const FLAME = '<path class="flame" d="M11 1C13 6 18 9 18 16a7 7 0 01-14 0c0-3 1.5-5 3-6.5 0 2.5 1 4 2.5 4.5C9 10 9.5 5 11 1z" fill="currentColor"/>';
@@ -30,6 +36,7 @@
     return `<svg viewBox="0 0 22 29" style="--b:${b}px" aria-hidden="true"><g class="glow">${isFuku(s) ? BELL : FLAME}</g>${isFuku(s) ? BELL : FLAME}<circle cx="11" cy="27" r="2" fill="currentColor" opacity=".7"/></svg>`;
   };
   const lvHtml = s => {
+    if (s.category === '地域の記録') return '<span class="lbl irei">地域の記録</span>';
     if (isIrei(s)) return '<span class="lbl irei">祈りの場</span><span class="lv-txt irei">怖さの度合いはつけていません</span>';
     const fu = isFuku(s);
     const one = on => fu ? `<svg viewBox="0 0 22 22" class="${on ? 'on' : ''}">${BELL}</svg>` : `<svg viewBox="0 0 22 29" class="${on ? 'on' : ''}">${FLAME}</svg>`;
@@ -44,6 +51,17 @@
   const TILE = 'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png';
   const ATTR = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>';
   function mkTiles(m) { return L.tileLayer(TILE, { attribution: ATTR, maxZoom: 18, maxNativeZoom: 18, minZoom: 5, className: 'gsi' }).addTo(m); }
+async function readLocal(url, packed) {
+  if (packed && typeof DecompressionStream === 'function') {
+    try {
+      const r = await fetch(packed, {cache:'no-cache'});
+      if (r.ok) return await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+    } catch (_) { /* Old cache or interrupted transfer. Retry with plain JSON. */ }
+  }
+  const r = await fetch(url, {cache:'no-cache'});
+  if (!r.ok) throw Error('data unavailable');
+  return r.json();
+}
   function initMap() {
     map = L.map('map', { zoomControl: false, minZoom: 4, maxZoom: 17, worldCopyJump: false }).setView([36.3, 137.5], 5);
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
@@ -116,12 +134,12 @@
       <p class="d-where"><span>${esc(s.pref || '')}${esc(s.city || '')}</span><span>／ ${esc(s.category)}${s.type ? '・' + esc(s.type) : ''}</span><span class="lbl">${esc(s.precision)}</span></p>
       ${hasAddr ? `<p class="d-addr">${esc(s.address)}</p>` : ''}
       <div class="d-meta">${lvHtml(s)}</div>
-      <p class="d-help">度合いは編集部の目安です。座標は概略位置を含みます。</p>
+      <p class="d-help">${isIrei(s) ? '' : '度合いは編集部の目安です。'}座標は概略位置を含みます。</p>
       <section class="d-sec"><h3>${isIrei(s) ? 'この地の記憶' : fu ? '福を招く言い伝え' : '伝わる物語'} <span class="lbl">${esc(s.truth)}</span></h3>
         <p class="d-story">${esc(story)}</p>
-        <p class="d-help">伝承の紹介です。超常現象を確認したものではありません。</p></section>
-      ${s.history ? `<section class="d-sec"><h3>この土地の歴史</h3><p class="d-hist">${esc(s.history)}</p>
-        ${s.sources && s.sources.length ? `<p class="d-src">資料:${s.sources.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(host(u))} ↗</a>`).join('')}</p>` : ''}</section>` : (s.sources && s.sources.length ? `<p class="d-src">資料:${s.sources.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(host(u))} ↗</a>`).join('')}</p>` : '')}
+        <p class="d-help">${isIrei(s) ? '近隣の暮らしと関係者の気持ちを尊重してください。' : '伝承の紹介です。超常現象を確認したものではありません。'}</p></section>
+      ${s.history ? `<section class="d-sec"><h3>この土地の歴史</h3><p class="d-hist">${esc(s.history)}</p></section>` : ''}
+      ${sources(s)}
       ${cautionText(s) ? `<p class="warn">${esc(cautionText(s))}</p>` : ''}
       ${/悲しい出来事/.test(story + (s.history || '')) ? `<p class="d-help">つらい気持ちを抱えているときは、ひとりで抱えずに相談を。<a href="https://www.mhlw.go.jp/mamorouyokokoro/" target="_blank" rel="noopener">まもろうよ こころ(厚生労働省)↗</a></p>` : ''}
       <div class="d-actions">
@@ -133,7 +151,7 @@
         <button data-act="map">地図で見る</button>
       </div>
       <p class="d-count">この端末での記録 ― 行った ${S.went.has(s.id) ? 1 : 0}/ 気になる ${S.want.has(s.id) ? 1 : 0}/ ${fu ? '感謝' : '合掌'} ${S.gassho.has(s.id) ? 1 : 0}</p>
-      <section class="d-sec"><h3>動画で見る</h3><p class="d-video"><a href="${yt}" target="_blank" rel="noopener">YouTubeで「${esc(s.name)}」を探す ↗</a></p></section>
+      ${isIrei(s) ? '' : `<section class="d-sec"><h3>動画で見る</h3><p class="d-video"><a href="${yt}" target="_blank" rel="noopener">YouTubeで「${esc(s.name)}」を探す ↗</a></p></section>`}
       <p class="d-src"><a data-map-read href="https://motonory-a.github.io/ufo/" rel="noreferrer" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px">空の目撃談を「UFOミステリーマップ」で読む</a></p>`;
     $('#drawer').dataset.id = s.id;
     if (!$('#drawer').classList.contains('open')) lastFocus = document.activeElement;
@@ -278,6 +296,7 @@
       <div class="z-body"><p class="z-tate" aria-hidden="true">${TATE[s.category] || '記憶を繙く'}</p>
       <div><span class="lbl">${esc(s.precision)}</span> <span class="lbl">${esc(s.truth)}</span>
       <p>${esc(s.legend || '')}</p>${s.history ? `<p class="z-hist">${esc(s.history)}</p>` : ''}
+      ${sources(s)}
       <button class="btn-link" data-open="${esc(s.id)}" type="button">この物語を詳しく読む ↗</button></div></div>`;
       p.classList.remove('turn');
     }, 180);
@@ -309,11 +328,11 @@
   async function boot() {
     initMap();
     $('#modeBtn').textContent = document.documentElement.dataset.mode === 'light' ? '暗くする' : '明るくする';
-    try { S.all = await (await fetch('data/spots.json', { cache: 'no-cache' })).json(); } catch (e) { $('#count').textContent = 'データを読み込めませんでした'; return; }
+    try { S.all = await readLocal('data/spots.json?v=1125', 'data/spots.bin?v=1125'); } catch (e) { $('#count').textContent = 'データを読み込めませんでした'; return; }
     S.all.forEach(s => S.byId.set(s.id, s));
     const types = [...new Set(S.all.map(s => s.type).filter(Boolean))];
     $('#typeChips').innerHTML = types.map(t => `<button data-type="${esc(t)}" aria-pressed="false" type="button">${esc(t)}</button>`).join('');
-    const cats = ['慰霊の地', '心霊スポット', '呪いの伝承', '呪物', '怪異・妖怪伝承', '都市伝説', '座敷童', '福の伝承', '縁起物'];
+    const cats = ['慰霊の地', '地域の記録', '心霊スポット', '呪いの伝承', '呪物', '怪異・妖怪伝承', '都市伝説', '座敷童', '福の伝承', '縁起物'];
     $('#catChips').innerHTML = cats.map(t => `<button data-cat="${t}" aria-pressed="false" type="button">${t}</button>`).join('');
     $('#prefSel').innerHTML = '<option value="">全国</option>' + PREFS.map(p => `<option>${p}</option>`).join('');
     render(); renderRoute(); renderJournal();
