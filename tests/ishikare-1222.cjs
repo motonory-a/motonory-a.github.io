@@ -7,6 +7,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',r=>{
+    const asset=new URL(r.request().url());
+    if(asset.origin==='https://test.invalid' && /^\/(?:ishikare\/)?i\/(004|124|079|006|140|196)[bf]\.webp$/.test(asset.pathname) && !asset.search)
+      return r.fulfill({path:path.join(__dirname,'../ishikare/i',path.basename(asset.pathname))});
     const u=new URL(r.request().url());
     if(u.origin!=='https://test.invalid'||!['/index.html','/trial.js','/trial.css'].includes(u.pathname)){
       errors.push(u.href);return r.abort();
@@ -52,13 +55,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
         tap('#leave-help');check(!q('#room').textContent,'help retained');
         result.help++;
       }
-      for(let n=0;n<200;n++){
+      for(let n=0;n<120;n++){
         enter(i);
+        if(n>=112)tap('#help');
         const btn=q('[data-prompt="'+(n+1)+'"]');
-        check(btn.textContent===prompts[n],'wrong prompt');
+        check(btn.textContent===prompts[n].text,'wrong prompt');
         btn.click();
         check(q('#room').textContent.includes(person.answers[n]),'wrong answer');
-        if([60,96,164,167,185,192,196,200].includes(n+1))check(!q('.log,.actions,.library,#help'),'stop');
+        if([28,44,60,100,104,108,112,113,114,115,116,117,118,119,120].includes(n+1))check(!q('.log,.actions,.library,#help'),'stop');
         unique.add(person.answers[n]);result.normal++;quit();
       }
     });
@@ -66,7 +70,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     return {...result,unique:unique.size};
   });
   console.log(stats);
-  assert.deepEqual(stats,{stories:42,help:240,normal:1200,unique:1200});
+  assert.deepEqual(stats,{stories:42,help:240,normal:720,unique:720});
   assert.deepEqual(errors,[]);
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

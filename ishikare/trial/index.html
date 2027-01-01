@@ -5,25 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
 <title>いしかれ｜6人と話す・会話体験版</title>
 <link rel="stylesheet" href="trial.css">
 <script src="trial.js" defer></script>
 </head>
 <body>
-<header><div><strong>いしかれ</strong><span>AIキャラクター・固定の返事</span></div>
+<header><div><strong id="title">いしかれ</strong><span id="meta">AIキャラクター・固定の返事</span></div>
 <button type="button" id="exit" hidden>終了する</button></header>
 <main>
 <section id="gate">
+<div id="last"></div>
 <p class="label">会話体験版　／　18歳以上限定</p>
 <h1 tabindex="-1">今日、誰と話そう。</h1>
 <p>消防士の大河、陶芸家の岩根、天文台の璃人。街で働く6人から、ひとりを選んでみてください。</p>
 <p class="note">相手は架空のAIキャラクターです。体験版では選んだ言葉に、あらかじめ用意した返事が届きます。実際のAIや人にはつながりません。</p>
-<p>会話は送信・保存しません。「終了する」でいつでも会話を消して、この画面に戻れます。</p>
+<p>会話は送信・保存しません。「おわる」でいつでも会話を消して、この画面に戻れます。</p>
+<p class="done">会話は残りません。</p>
 <button id="enter" class="primary" type="button" disabled>18歳以上です。6人を見る</button>
 <noscript>体験にはJavaScriptが必要です。</noscript>
-<a href="../">18歳未満の方・体験しない方は図鑑へ</a>
+<a id="return" href="../">18歳未満の方・体験しない方は図鑑へ</a>
 </section>
 <section id="room" hidden></section>
 </main>
+<footer>18歳以上　／　AIキャラクターの会話見本・選択式</footer>
 </body></html>
