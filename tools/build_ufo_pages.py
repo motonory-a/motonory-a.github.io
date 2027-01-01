@@ -14,7 +14,7 @@ PREFS = [("北海道","hokkaido"),("青森県","aomori"),("岩手県","iwate"),(
  ("和歌山県","wakayama"),("鳥取県","tottori"),("島根県","shimane"),("岡山県","okayama"),("広島県","hiroshima"),("山口県","yamaguchi"),("徳島県","tokushima"),
  ("香川県","kagawa"),("愛媛県","ehime"),("高知県","kochi"),("福岡県","fukuoka"),("佐賀県","saga"),("長崎県","nagasaki"),("熊本県","kumamoto"),
  ("大分県","oita"),("宮崎県","miyazaki"),("鹿児島県","kagoshima"),("沖縄県","okinawa")]
-STATUS = {"official": "公式情報あり", "press": "報道あり", "archive": "記録あり", "unverified": "真偽不明"}
+STATUS = {"official": "公式ページに掲載（現象の証明ではありません）", "press": "報道あり", "archive": "記録あり", "unverified": "裏付け未確認"}
 e = html.escape
 
 def load():
@@ -63,7 +63,7 @@ def main():
         made.append((pref, slug, len(spots)))
     links = "".join(f'<a href="{slug}.html">{e(pref)}（{n}）</a>' for pref, slug, n in made)
     idx = page("都道府県別 UFOスポット一覧｜日本全国UFOミステリーマップ", f"全国{len(d['spots'])}件のUFO目撃談・遭遇事件・観測会を、都道府県別に一覧で紹介。",
-               f"{BASE}p/index.html", f'<h1>都道府県別 UFOスポット一覧</h1><p>全国{len(d["spots"])}件を、都道府県ごとにまとめました（{e(d.get("reviewedAt", today))} 更新）。</p><nav>{links}</nav>')
+               f"{BASE}p/index.html", f'<h1>都道府県別 UFOスポット一覧</h1><p>全国{len(d["spots"])}件を、都道府県ごとにまとめました（{e(d.get("reviewedAt", today))} 収録時点）。営業状況は各施設の最新案内をご確認ください。</p><nav>{links}</nav>')
     open(os.path.join(ROOT, "p", "index.html"), "w", encoding="utf-8").write(idx)
     urls = [(BASE, "1.0"), (f"{BASE}p/index.html", "0.9")] + [(f"{BASE}p/{slug}.html", "0.8") for _, slug, _ in made]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
