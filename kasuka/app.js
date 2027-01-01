@@ -73,7 +73,7 @@ async function readLocal(url, packed) {
       showCoverageOnHover: false, maxClusterRadius: 50, chunkedLoading: true,
       iconCreateFunction: c => {
         const ms = c.getAllChildMarkers(); const fu = ms.filter(m => isFuku(m.options.spot)).length;
-        const k = fu === ms.length ? 'fuku' : fu === 0 ? 'kyofu' : 'mix'; const n = c.getChildCount();
+        const k = fu === ms.length ? 'fuku' : fu === 0 && !ms.some(m => isIrei(m.options.spot)) ? 'kyofu' : 'mix'; const n = c.getChildCount();
         const z = n < 10 ? 34 : n < 100 ? 42 : 52;
         return L.divIcon({ html: `<div class="cl ${k}" style="width:${z}px;height:${z}px">${n}</div>`, className: '', iconSize: [z, z] });
       }
@@ -93,7 +93,7 @@ async function readLocal(url, packed) {
   function filtered() {
     const q = S.q.trim();
     return S.all.filter(s =>
-      (S.side === 'すべて' || s.side === S.side) &&
+      (S.side === 'すべて' || (!isIrei(s) && s.side === S.side)) &&
       (!S.types.size || S.types.has(s.type)) && (!S.cats.size || S.cats.has(s.category)) &&
       s.level >= S.minLevel && (!S.pref || s.pref === S.pref) &&
       (!q || [s.name, s.name_kana, s.pref, s.city, s.legend, s.category, s.type, (s.tags || []).join(' ')].join(' ').includes(q)));
@@ -117,7 +117,7 @@ async function readLocal(url, packed) {
   }
   function drawHeat(list) {
     if (heatLayer) map.removeLayer(heatLayer);
-    const g = {}; list.forEach(s => { if (s.lat == null) return; const k = `${Math.round(s.lat * 2) / 2},${Math.round(s.lng * 2) / 2}`; g[k] = (g[k] || 0) + 1; });
+    const g = {}; list.forEach(s => { if (isIrei(s) || s.lat == null) return; const k = `${Math.round(s.lat * 2) / 2},${Math.round(s.lng * 2) / 2}`; g[k] = (g[k] || 0) + 1; });
     heatLayer = L.layerGroup(Object.entries(g).map(([k, n]) => { const [a, b] = k.split(',').map(Number); return L.circle([a, b], { radius: 16000 + n * 2200, stroke: false, fillColor: S.side === '縁起' ? css('--gold') : css('--oni'), fillOpacity: Math.min(.04 + n * .018, .3), interactive: false }); })).addTo(map);
   }
 
@@ -209,9 +209,9 @@ async function readLocal(url, packed) {
   function renderNear() {
     if (!S.here) return;
     const [la, ln] = S.here;
-    const near = filtered().filter(s => s.lat != null).map(s => [s, dist(la, ln, s.lat, s.lng)]).sort((a, b) => a[1] - b[1]).slice(0, 15);
+    const near = filtered().filter(s => !isIrei(s) && s.lat != null && s.lng != null).map(s => [s, dist(la, ln, s.lat, s.lng)]).sort((a, b) => a[1] - b[1]).slice(0, 15);
     $('#near').innerHTML = near.map(([s, km]) => `<button class="near-item ${isFuku(s) ? 'fuku' : ''}" data-open="${esc(s.id)}" type="button"><span class="n-km">約${km < 10 ? km.toFixed(1) : Math.round(km)}km ・ ${esc(s.city || s.pref || '')}</span><span class="n-name">${esc(s.name)}</span><span class="n-ex">${esc((s.legend || '').slice(0, 50))}</span></button>`).join('') || '<p class="empty">近くに該当する場所がありません。</p>';
-    $('#nearNote').innerHTML = '現在地から近い順です。<br>位置は保存せず、送信もしません。';
+    $('#nearNote').innerHTML = '現在地から近い順です。地域の記録と慰霊の地は近い順に含めません。<br>位置は保存せず、送信もしません。';
   }
   function locate() {
     if (!navigator.geolocation) { toast('この端末では現在地が使えません'); return; }
@@ -328,7 +328,7 @@ async function readLocal(url, packed) {
   async function boot() {
     initMap();
     $('#modeBtn').textContent = document.documentElement.dataset.mode === 'light' ? '暗くする' : '明るくする';
-    try { S.all = await readLocal('data/spots.json?v=1125', 'data/spots.bin?v=1125'); } catch (e) { $('#count').textContent = 'データを読み込めませんでした'; return; }
+    try { S.all = await readLocal('data/spots.json?v=1186', 'data/spots.bin?v=1186'); } catch (e) { $('#count').textContent = 'データを読み込めませんでした'; return; }
     S.all.forEach(s => S.byId.set(s.id, s));
     const types = [...new Set(S.all.map(s => s.type).filter(Boolean))];
     $('#typeChips').innerHTML = types.map(t => `<button data-type="${esc(t)}" aria-pressed="false" type="button">${esc(t)}</button>`).join('');
@@ -346,12 +346,26 @@ async function readLocal(url, packed) {
       const rm = e.target.closest('[data-rm]'); if (rm) { S.route.splice(+rm.dataset.rm, 1); store.set('route', S.route); renderRoute(); return; }
       const jb = e.target.closest('[data-j]'); if (jb) { S.jtab = jb.dataset.j; renderJournal(); return; }
     });
-    $$('[data-side]').forEach(b => b.addEventListener('click', () => {
-      S.side = b.dataset.side; $$('[data-side]').forEach(x => x.setAttribute('aria-selected', x === b));
+    $$('button[data-side]').forEach(b => b.addEventListener('click', () => {
+      S.side = b.dataset.side;
+      if (S.side !== 'すべて') {
+        $$('[data-cat]').filter(x => isIrei({category:x.dataset.cat})).forEach(x => {
+          S.cats.delete(x.dataset.cat); x.setAttribute('aria-pressed', 'false');
+        });
+      }
+      $$('button[data-side]').forEach(x => x.setAttribute('aria-selected', x === b));
       document.documentElement.dataset.side = S.side; $('#tonight').dataset.id = ''; render();
     }));
     $('#typeChips').addEventListener('click', e => { const b = e.target.closest('[data-type]'); if (!b) return; const t = b.dataset.type; S.types.has(t) ? S.types.delete(t) : S.types.add(t); b.setAttribute('aria-pressed', S.types.has(t)); render(); });
-    $('#catChips').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; const t = b.dataset.cat; S.cats.has(t) ? S.cats.delete(t) : S.cats.add(t); b.setAttribute('aria-pressed', S.cats.has(t)); render(); });
+    $('#catChips').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; const t = b.dataset.cat;
+      S.cats.has(t) ? S.cats.delete(t) : S.cats.add(t);
+      b.setAttribute('aria-pressed', S.cats.has(t));
+      // 記録の明示選択は、怖さや福の度合いで絞らない。
+      if (S.cats.has(t) && isIrei({category:t})) {
+        S.minLevel = 1; $('#levelSel').value = '1';
+        $('button[data-side="すべて"]').click();
+      } else render();
+    });
     $('#levelSel').addEventListener('change', e => { S.minLevel = +e.target.value; render(); });
     $('#prefSel').addEventListener('change', e => { S.pref = e.target.value; render(); const f = filtered().filter(s => s.lat != null); if (f.length) map.fitBounds(f.map(s => [s.lat, s.lng]), { maxZoom: 10, padding: [30, 30] }); else map.setView([36.3, 137.5], 5); });
     let t; $('#q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { S.q = e.target.value; render(); }, 250); });
