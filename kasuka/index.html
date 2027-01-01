@@ -41,7 +41,7 @@
       <p class="eyebrow">恐れと、祈りのあいだを歩く。</p>
       <h1>その場所には、<br>まだ、物語がある。</h1>
       <p class="hero-lead">土地に残る記憶と、不思議な言い伝え。<br>青い灯りと金の灯りを、静かにたどる。</p>
-      <button class="btn-main" data-locate type="button">近くの心霊スポットを探す <span aria-hidden="true">↗</span></button>
+      <button class="btn-main" data-locate type="button">近くの地域の物語を読む <span aria-hidden="true">↗</span></button>
     </div>
     <p class="hero-tate" aria-hidden="true">怖さの先に、手を合わせる。</p>
     <p class="hero-note">風景はイメージです</p>
@@ -81,6 +81,7 @@
   <div class="wrap">
     <section class="tonight" id="tonight" aria-live="polite"></section>
 
+    <details id="readingOnly" hidden></details>
     <section class="near-sec">
       <div class="sec-head"><h2>あなたの近く</h2><p id="nearNote">位置情報を許可すると、近い順に並びます。<br>位置はこの端末の中だけで使います。</p></div>
       <div id="near" class="near"><button class="btn-sub" data-locate type="button">現在地から探す</button></div>
@@ -90,10 +91,9 @@
       <div class="sec-head"><h2>帰ってきたら</h2><p>怖さのあとは、<br>心を整えて。</p></div>
       <div class="after-cols">
         <div><h3>家に入る前に</h3><p>玄関の外で肩を軽く払い、手と口をすすいで、ひと息。窓を開けて風を通し、塩をひとつまみ。昔からの、心を切り替えるための習わしです。</p></div>
-        <div><h3>手を合わせた場所を思う</h3><p>怖い噂の裏には、多くの場合、亡くなった方や土地の歴史があります。「どうか安らかに」と思い出してあげることも、供養のひとつです。</p></div>
+        <div><h3>手を合わせた場所を思う</h3><p>土地の歴史に思いを寄せ、故人を静かにしのびましょう。</p></div>
         <div><h3>気になることが残ったら</h3>
           <ul class="link-list">
-            <li><a href="https://kojigen.base.shop/" target="_blank" rel="noopener">お清めミストと魔除けの天然石 ― 高次元SHOP ↗</a></li>
             <li><a href="https://lin.ee/wHX3skr3" target="_blank" rel="noopener">アッキーのLINE公式で相談する ↗</a></li>
             <li><a href="https://www.youtube.com/@nigihayahi03/videos" target="_blank" rel="noopener">YouTube アッキーの『ニギハヤヒと俺日記』 ↗</a></li>
           </ul></div>
@@ -124,7 +124,7 @@
   <div class="wrap page-head">
     <p class="eyebrow">ひとりでも、仲間とでも。</p>
     <h2 class="page-title">めぐる道</h2>
-    <p class="page-lead">肝試しルートを、土地の物語を知る旅へ。</p>
+    <p class="page-lead">保存した話を読み返す。</p>
     <p class="warn">線は地点を結ぶ目安です。通行できる道や所要時間を示すものではありません。</p>
     <div class="route-cols">
       <div>
@@ -188,6 +188,6 @@
 
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/leaflet.markercluster.js"></script>
-<script src="app.js?v=read196"></script>
+<script src="app.js?v=read196-1220"></script>
 </body>
 </html>
