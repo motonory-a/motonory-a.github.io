@@ -18,7 +18,13 @@
     route: store.get('route', []), here: null, heat: false, zcat: 'すべて', zi: 0, jtab: 'went'
   };
   const isFuku = s => s.side === '縁起';
-  const isIrei = s => s.category === '慰霊の地';
+  const isIrei = s => s.category === '慰霊の地' || s.category === '地域の記録';
+  function sources(s) {
+    const urls = (s.sources || []).filter(u => /^https:\/\//.test(u));
+    if (!urls.length) return '<p class="d-src">出典未確認。内容の裏付けを確認できていません。</p>';
+    const label = s.sourceScope ? '公式案内（' + esc(s.sourceScope) + '。伝承の裏付けは未確認）' : '参考資料';
+    return `<p class="d-src" style="overflow-wrap:anywhere">${label}　${urls.map(u => `<a href="${esc(u)}" target="_blank" rel="noreferrer nofollow">${esc(host(u))} ↗</a>`).join(' ／ ')}</p>`;
+  }
 
   // ---------- SVG ----------
   const FLAME = '<path class="flame" d="M11 1C13 6 18 9 18 16a7 7 0 01-14 0c0-3 1.5-5 3-6.5 0 2.5 1 4 2.5 4.5C9 10 9.5 5 11 1z" fill="currentColor"/>';
@@ -30,6 +36,7 @@
     return `<svg viewBox="0 0 22 29" style="--b:${b}px" aria-hidden="true"><g class="glow">${isFuku(s) ? BELL : FLAME}</g>${isFuku(s) ? BELL : FLAME}<circle cx="11" cy="27" r="2" fill="currentColor" opacity=".7"/></svg>`;
   };
   const lvHtml = s => {
+    if (s.category === '地域の記録') return '<span class="lbl irei">地域の記録</span>';
     if (isIrei(s)) return '<span class="lbl irei">祈りの場</span><span class="lv-txt irei">怖さの度合いはつけていません</span>';
     const fu = isFuku(s);
     const one = on => fu ? `<svg viewBox="0 0 22 22" class="${on ? 'on' : ''}">${BELL}</svg>` : `<svg viewBox="0 0 22 29" class="${on ? 'on' : ''}">${FLAME}</svg>`;
@@ -44,6 +51,17 @@
   const TILE = 'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png';
   const ATTR = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>';
   function mkTiles(m) { return L.tileLayer(TILE, { attribution: ATTR, maxZoom: 18, maxNativeZoom: 18, minZoom: 5, className: 'gsi' }).addTo(m); }
+async function readLocal(url, packed) {
+  if (packed && typeof DecompressionStream === 'function') {
+    try {
+      const r = await fetch(packed, {cache:'no-cache'});
+      if (r.ok) return await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+    } catch (_) { /* Old cache or interrupted transfer. Retry with plain JSON. */ }
+  }
+  const r = await fetch(url, {cache:'no-cache'});
+  if (!r.ok) throw Error('data unavailable');
+  return r.json();
+}
   function initMap() {
     map = L.map('map', { zoomControl: false, minZoom: 4, maxZoom: 17, worldCopyJump: false }).setView([36.3, 137.5], 5);
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
@@ -55,7 +73,7 @@
       showCoverageOnHover: false, maxClusterRadius: 50, chunkedLoading: true,
       iconCreateFunction: c => {
         const ms = c.getAllChildMarkers(); const fu = ms.filter(m => isFuku(m.options.spot)).length;
-        const k = fu === ms.length ? 'fuku' : fu === 0 ? 'kyofu' : 'mix'; const n = c.getChildCount();
+        const k = fu === ms.length ? 'fuku' : fu === 0 && !ms.some(m => isIrei(m.options.spot)) ? 'kyofu' : 'mix'; const n = c.getChildCount();
         const z = n < 10 ? 34 : n < 100 ? 42 : 52;
         return L.divIcon({ html: `<div class="cl ${k}" style="width:${z}px;height:${z}px">${n}</div>`, className: '', iconSize: [z, z] });
       }
@@ -75,7 +93,7 @@
   function filtered() {
     const q = S.q.trim();
     return S.all.filter(s =>
-      (S.side === 'すべて' || s.side === S.side) &&
+      (S.side === 'すべて' || (!isIrei(s) && s.side === S.side)) &&
       (!S.types.size || S.types.has(s.type)) && (!S.cats.size || S.cats.has(s.category)) &&
       s.level >= S.minLevel && (!S.pref || s.pref === S.pref) &&
       (!q || [s.name, s.name_kana, s.pref, s.city, s.legend, s.category, s.type, (s.tags || []).join(' ')].join(' ').includes(q)));
@@ -99,7 +117,7 @@
   }
   function drawHeat(list) {
     if (heatLayer) map.removeLayer(heatLayer);
-    const g = {}; list.forEach(s => { if (s.lat == null) return; const k = `${Math.round(s.lat * 2) / 2},${Math.round(s.lng * 2) / 2}`; g[k] = (g[k] || 0) + 1; });
+    const g = {}; list.forEach(s => { if (isIrei(s) || s.lat == null) return; const k = `${Math.round(s.lat * 2) / 2},${Math.round(s.lng * 2) / 2}`; g[k] = (g[k] || 0) + 1; });
     heatLayer = L.layerGroup(Object.entries(g).map(([k, n]) => { const [a, b] = k.split(',').map(Number); return L.circle([a, b], { radius: 16000 + n * 2200, stroke: false, fillColor: S.side === '縁起' ? css('--gold') : css('--oni'), fillOpacity: Math.min(.04 + n * .018, .3), interactive: false }); })).addTo(map);
   }
 
@@ -116,12 +134,12 @@
       <p class="d-where"><span>${esc(s.pref || '')}${esc(s.city || '')}</span><span>／ ${esc(s.category)}${s.type ? '・' + esc(s.type) : ''}</span><span class="lbl">${esc(s.precision)}</span></p>
       ${hasAddr ? `<p class="d-addr">${esc(s.address)}</p>` : ''}
       <div class="d-meta">${lvHtml(s)}</div>
-      <p class="d-help">度合いは編集部の目安です。座標は概略位置を含みます。</p>
+      <p class="d-help">${isIrei(s) ? '' : '度合いは編集部の目安です。'}座標は概略位置を含みます。</p>
       <section class="d-sec"><h3>${isIrei(s) ? 'この地の記憶' : fu ? '福を招く言い伝え' : '伝わる物語'} <span class="lbl">${esc(s.truth)}</span></h3>
         <p class="d-story">${esc(story)}</p>
-        <p class="d-help">伝承の紹介です。超常現象を確認したものではありません。</p></section>
-      ${s.history ? `<section class="d-sec"><h3>この土地の歴史</h3><p class="d-hist">${esc(s.history)}</p>
-        ${s.sources && s.sources.length ? `<p class="d-src">資料:${s.sources.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(host(u))} ↗</a>`).join('')}</p>` : ''}</section>` : (s.sources && s.sources.length ? `<p class="d-src">資料:${s.sources.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(host(u))} ↗</a>`).join('')}</p>` : '')}
+        <p class="d-help">${isIrei(s) ? '近隣の暮らしと関係者の気持ちを尊重してください。' : '伝承の紹介です。超常現象を確認したものではありません。'}</p></section>
+      ${s.history ? `<section class="d-sec"><h3>この土地の歴史</h3><p class="d-hist">${esc(s.history)}</p></section>` : ''}
+      ${sources(s)}
       ${cautionText(s) ? `<p class="warn">${esc(cautionText(s))}</p>` : ''}
       ${/悲しい出来事/.test(story + (s.history || '')) ? `<p class="d-help">つらい気持ちを抱えているときは、ひとりで抱えずに相談を。<a href="https://www.mhlw.go.jp/mamorouyokokoro/" target="_blank" rel="noopener">まもろうよ こころ(厚生労働省)↗</a></p>` : ''}
       <div class="d-actions">
@@ -133,7 +151,7 @@
         <button data-act="map">地図で見る</button>
       </div>
       <p class="d-count">この端末での記録 ― 行った ${S.went.has(s.id) ? 1 : 0}/ 気になる ${S.want.has(s.id) ? 1 : 0}/ ${fu ? '感謝' : '合掌'} ${S.gassho.has(s.id) ? 1 : 0}</p>
-      <section class="d-sec"><h3>動画で見る</h3><p class="d-video"><a href="${yt}" target="_blank" rel="noopener">YouTubeで「${esc(s.name)}」を探す ↗</a></p></section>
+      ${isIrei(s) ? '' : `<section class="d-sec"><h3>動画で見る</h3><p class="d-video"><a href="${yt}" target="_blank" rel="noopener">YouTubeで「${esc(s.name)}」を探す ↗</a></p></section>`}
       <p class="d-src"><a data-map-read href="https://motonory-a.github.io/ufo/" rel="noreferrer" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px">空の目撃談を「UFOミステリーマップ」で読む</a></p>`;
     $('#drawer').dataset.id = s.id;
     if (!$('#drawer').classList.contains('open')) lastFocus = document.activeElement;
@@ -191,9 +209,9 @@
   function renderNear() {
     if (!S.here) return;
     const [la, ln] = S.here;
-    const near = filtered().filter(s => s.lat != null).map(s => [s, dist(la, ln, s.lat, s.lng)]).sort((a, b) => a[1] - b[1]).slice(0, 15);
+    const near = filtered().filter(s => !isIrei(s) && s.lat != null && s.lng != null).map(s => [s, dist(la, ln, s.lat, s.lng)]).sort((a, b) => a[1] - b[1]).slice(0, 15);
     $('#near').innerHTML = near.map(([s, km]) => `<button class="near-item ${isFuku(s) ? 'fuku' : ''}" data-open="${esc(s.id)}" type="button"><span class="n-km">約${km < 10 ? km.toFixed(1) : Math.round(km)}km ・ ${esc(s.city || s.pref || '')}</span><span class="n-name">${esc(s.name)}</span><span class="n-ex">${esc((s.legend || '').slice(0, 50))}</span></button>`).join('') || '<p class="empty">近くに該当する場所がありません。</p>';
-    $('#nearNote').innerHTML = '現在地から近い順です。<br>位置は保存せず、送信もしません。';
+    $('#nearNote').innerHTML = '現在地から近い順です。地域の記録と慰霊の地は近い順に含めません。<br>位置は保存せず、送信もしません。';
   }
   function locate() {
     if (!navigator.geolocation) { toast('この端末では現在地が使えません'); return; }
@@ -278,6 +296,7 @@
       <div class="z-body"><p class="z-tate" aria-hidden="true">${TATE[s.category] || '記憶を繙く'}</p>
       <div><span class="lbl">${esc(s.precision)}</span> <span class="lbl">${esc(s.truth)}</span>
       <p>${esc(s.legend || '')}</p>${s.history ? `<p class="z-hist">${esc(s.history)}</p>` : ''}
+      ${sources(s)}
       <button class="btn-link" data-open="${esc(s.id)}" type="button">この物語を詳しく読む ↗</button></div></div>`;
       p.classList.remove('turn');
     }, 180);
@@ -309,11 +328,11 @@
   async function boot() {
     initMap();
     $('#modeBtn').textContent = document.documentElement.dataset.mode === 'light' ? '暗くする' : '明るくする';
-    try { S.all = await (await fetch('data/spots.json', { cache: 'no-cache' })).json(); } catch (e) { $('#count').textContent = 'データを読み込めませんでした'; return; }
+    try { S.all = await readLocal('data/spots.json?v=1186', 'data/spots.bin?v=1186'); } catch (e) { $('#count').textContent = 'データを読み込めませんでした'; return; }
     S.all.forEach(s => S.byId.set(s.id, s));
     const types = [...new Set(S.all.map(s => s.type).filter(Boolean))];
     $('#typeChips').innerHTML = types.map(t => `<button data-type="${esc(t)}" aria-pressed="false" type="button">${esc(t)}</button>`).join('');
-    const cats = ['慰霊の地', '心霊スポット', '呪いの伝承', '呪物', '怪異・妖怪伝承', '都市伝説', '座敷童', '福の伝承', '縁起物'];
+    const cats = ['慰霊の地', '地域の記録', '心霊スポット', '呪いの伝承', '呪物', '怪異・妖怪伝承', '都市伝説', '座敷童', '福の伝承', '縁起物'];
     $('#catChips').innerHTML = cats.map(t => `<button data-cat="${t}" aria-pressed="false" type="button">${t}</button>`).join('');
     $('#prefSel').innerHTML = '<option value="">全国</option>' + PREFS.map(p => `<option>${p}</option>`).join('');
     render(); renderRoute(); renderJournal();
@@ -327,12 +346,26 @@
       const rm = e.target.closest('[data-rm]'); if (rm) { S.route.splice(+rm.dataset.rm, 1); store.set('route', S.route); renderRoute(); return; }
       const jb = e.target.closest('[data-j]'); if (jb) { S.jtab = jb.dataset.j; renderJournal(); return; }
     });
-    $$('[data-side]').forEach(b => b.addEventListener('click', () => {
-      S.side = b.dataset.side; $$('[data-side]').forEach(x => x.setAttribute('aria-selected', x === b));
+    $$('button[data-side]').forEach(b => b.addEventListener('click', () => {
+      S.side = b.dataset.side;
+      if (S.side !== 'すべて') {
+        $$('[data-cat]').filter(x => isIrei({category:x.dataset.cat})).forEach(x => {
+          S.cats.delete(x.dataset.cat); x.setAttribute('aria-pressed', 'false');
+        });
+      }
+      $$('button[data-side]').forEach(x => x.setAttribute('aria-selected', x === b));
       document.documentElement.dataset.side = S.side; $('#tonight').dataset.id = ''; render();
     }));
     $('#typeChips').addEventListener('click', e => { const b = e.target.closest('[data-type]'); if (!b) return; const t = b.dataset.type; S.types.has(t) ? S.types.delete(t) : S.types.add(t); b.setAttribute('aria-pressed', S.types.has(t)); render(); });
-    $('#catChips').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; const t = b.dataset.cat; S.cats.has(t) ? S.cats.delete(t) : S.cats.add(t); b.setAttribute('aria-pressed', S.cats.has(t)); render(); });
+    $('#catChips').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; const t = b.dataset.cat;
+      S.cats.has(t) ? S.cats.delete(t) : S.cats.add(t);
+      b.setAttribute('aria-pressed', S.cats.has(t));
+      // 記録の明示選択は、怖さや福の度合いで絞らない。
+      if (S.cats.has(t) && isIrei({category:t})) {
+        S.minLevel = 1; $('#levelSel').value = '1';
+        $('button[data-side="すべて"]').click();
+      } else render();
+    });
     $('#levelSel').addEventListener('change', e => { S.minLevel = +e.target.value; render(); });
     $('#prefSel').addEventListener('change', e => { S.pref = e.target.value; render(); const f = filtered().filter(s => s.lat != null); if (f.length) map.fitBounds(f.map(s => [s.lat, s.lng]), { maxZoom: 10, padding: [30, 30] }); else map.setView([36.3, 137.5], 5); });
     let t; $('#q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { S.q = e.target.value; render(); }, 250); });
