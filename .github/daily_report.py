@@ -72,28 +72,35 @@ class Content(HTMLParser):
             self.blocks[-1] += data
 
 
+# 期間表現だけ終点を使う。年が省略されたときは直前の開始日を基準にする。
+RANGE_END = re.compile(
+    r'\s*(?:から|[～〜~–—])\s*(?:(20\d\d)[年/.-])?(\d{1,2})[月/.-](\d{1,2})日?(?!\d)'
+)
+
+
 def expired(blocks, today):
     stale = set()
     for block in blocks:
-        for clause in re.split('[。！？]',block):
+        for clause in re.split(r'[。！？]|(?<=まで)[、,]|(?<=まで)\s+', block):
             if not NOTICE.search(clause):
                 continue
-            dates = []
-            for match in DATE.findall(clause):
+            consumed = 0
+            for match in DATE.finditer(clause):
+                if match.start() < consumed:
+                    continue
+                end = RANGE_END.match(clause, match.end())
+                if end:
+                    consumed = end.end()
                 try:
-                    dates.append(date(*map(int,match)))
+                    due = date(*map(int, match.groups()))
+                    if end:
+                        year, month, day = end.groups()
+                        y = int(year) if year else due.year + (int(month) < due.month)
+                        due = date(y, int(month), int(day))
                 except ValueError:
                     continue
-            if dates:
-                # Resolve a shortened end date such as 2026/12/28〜1/5.
-                for m,d in re.findall(r'[〜～~][ ]*(\d{1,2})[月/.](\d{1,2})(?!\d)',clause):
-                    start=dates[0]
-                    try:
-                        dates.append(date(start.year+(int(m)<start.month),int(m),int(d)))
-                    except ValueError:
-                        pass
-            if dates and max(dates)<today:
-                stale.add(max(dates))
+                if due < today:
+                    stale.add(due)
     return stale
 
 
@@ -192,18 +199,35 @@ def report(entries,today,**opts):
     return '\n'.join(lines)+'\n'
 
 
-def save(root,now,body):
+def require_share(root):
+    if not (root/'00_報告').is_dir() or not any((root/d).is_dir() for d in ('00_Codex宛て','00_Codex宛て指示')):
+        raise RuntimeError('AI共有のマウントと00_報告を確認してください')
+
+
+def save(root,now,body,shared=False):
     folder = root/'00_報告'
-    folder.mkdir(parents=True,exist_ok=True)
+    if shared:
+        require_share(root)
+    else:
+        folder.mkdir(parents=True,exist_ok=True)
     out=folder/(now.strftime('%Y-%m-%d_%H%M%S_%f')+'_サイト日次点検.md')
     with out.open('x',encoding='utf8') as f:
         f.write(body)
+    if out.read_text(encoding='utf8') != body:
+        raise IOError('保存後の読戻し不一致')
     return out
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--root',type=Path,required=True,help='AI共有のマウント先、または作業用の親ディレクトリ')
-    root=parser.parse_args().root
+    parser.add_argument('--shared',action='store_true',help='既設の共有フォルダ限定。未接続時にローカルへ代替保存しない')
+    args=parser.parse_args()
+    root=args.root
+    if args.shared:
+        require_share(root)
     now=datetime.now(JST)
-    print(save(root,now,report(sites(),now.date())))
+    body=report(sites(),now.date())
+    if args.shared:
+        require_share(root)
+    print(save(root,now,body,shared=args.shared))

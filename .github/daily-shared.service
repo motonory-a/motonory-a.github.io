@@ -1,0 +1,12 @@
+[Unit]
+Description=公開サイトの点検結果を既設のAI共有に記録
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/motonory-a.github.io
+EnvironmentFile=%h/.config/daily-shared.conf
+ExecStart=/usr/bin/python3 -B .github/daily_report.py --shared --root ${AI_SHARED_ROOT}
+TimeoutStartSec=480
+NoNewPrivileges=true
+UMask=0077

@@ -1,0 +1,9 @@
+[Unit]
+Description=日本時間6時17分の点検
+
+[Timer]
+OnCalendar=*-*-* 06:17:00 Asia/Tokyo
+Persistent=true
+
+[Install]
+WantedBy=timers.target

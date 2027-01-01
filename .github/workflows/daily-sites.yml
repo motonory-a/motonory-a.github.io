@@ -10,7 +10,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   check:
-    if: github.repository == 'motonory-a/motonory-a.github.io' && github.event.repository.private == false && github.ref == 'refs/heads/main'
+    # 共有先での日次実行へ移行したら、同時実行しない。
+    if: vars.DAILY_SHARED != 'enabled' && github.repository == 'motonory-a/motonory-a.github.io' && github.event.repository.private == false && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
