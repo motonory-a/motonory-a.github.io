@@ -8,6 +8,9 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),path
  p.setDefaultTimeout(3000);
  const base='https://local.test/';
  await p.route('**/*',r=>{
+    const asset=new URL(r.request().url());
+    if(asset.origin==='https://local.test' && /^\/(?:ishikare\/)?i\/(004|124|079|006|140|196)[bf]\.webp$/.test(asset.pathname) && !asset.search)
+      return r.fulfill({path:path.join(__dirname,'../ishikare/i',path.basename(asset.pathname))});
    const f=r.request().url().slice(base.length)||'index.html';
    if(!r.request().url().startsWith(base)||!['index.html','trial.js','trial.css'].includes(f)){
      requests.push(f);return r.abort()

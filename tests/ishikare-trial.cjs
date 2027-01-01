@@ -17,6 +17,9 @@ assert.match(fs.readFileSync(path.join(folder,'index.html'),'utf8'),/href="trial
       const errors=[], requests=[];
       page.on('pageerror',e=>errors.push(e.message));
       await page.route('**/*',route=>{
+    const asset=new URL(route.request().url());
+    if(asset.origin==='https://local.test' && /^\/(?:ishikare\/)?i\/(004|124|079|006|140|196)[bf]\.webp$/.test(asset.pathname) && !asset.search)
+      return route.fulfill({path:path.join(__dirname,'../ishikare/i',path.basename(asset.pathname))});
         const url=route.request().url(), file=url.startsWith(root)&&files.get(url.slice(root.length));
         if (!file) { errors.push(url); return route.abort(); }
         requests.push(file);
