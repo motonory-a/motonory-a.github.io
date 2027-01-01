@@ -39,3 +39,8 @@ button:hover{border-color:var(--accent);box-shadow:0 3px 12px #3a22521a}
 @media(min-height:511px){header{position:sticky;top:0}h1,.log p{scroll-margin-top:7rem}}
 .exit-inline{display:none}
 @media(max-height:510px){.exit-inline{display:block;margin:0 0 .75rem auto;scroll-margin-bottom:.5rem}}
+.library summary{cursor:pointer;min-height:44px;padding:.6rem .25rem;border-top:1px solid var(--line)}
+.choices{display:grid;gap:.5rem;padding:.35rem 0 1rem}
+.choices button,.guidance{overflow-wrap:anywhere;text-align:left}
+#room .note{margin-block:.6rem}
+#room .guidance{font-size:1.12rem;line-height:1.8}
