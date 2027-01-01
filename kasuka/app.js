@@ -193,10 +193,11 @@
     const [la, ln] = S.here;
     const near = filtered().filter(s => s.lat != null).map(s => [s, dist(la, ln, s.lat, s.lng)]).sort((a, b) => a[1] - b[1]).slice(0, 15);
     $('#near').innerHTML = near.map(([s, km]) => `<button class="near-item ${isFuku(s) ? 'fuku' : ''}" data-open="${esc(s.id)}" type="button"><span class="n-km">約${km < 10 ? km.toFixed(1) : Math.round(km)}km ・ ${esc(s.city || s.pref || '')}</span><span class="n-name">${esc(s.name)}</span><span class="n-ex">${esc((s.legend || '').slice(0, 50))}</span></button>`).join('') || '<p class="empty">近くに該当する場所がありません。</p>';
-    $('#nearNote').innerHTML = '現在地から近い順です。<br>位置は保存せず、送信もしません。';
+    $('#nearNote').innerHTML = '現在地から近い順です。<br>現在地の座標は保存しません。地図の表示範囲に応じて国土地理院に地図画像をリクエストします。';
   }
   function locate() {
     if (!navigator.geolocation) { toast('この端末では現在地が使えません'); return; }
+    if (!window.confirm('現在地からの距離を端末内で計算します。座標はページを開いている間だけ使い、保存しません。地図を表示すると、国土地理院に表示範囲と縮尺に対応する地図画像の番号が送られます。現在地を使いますか？')) return;
     toast('現在地を確かめています…');
     navigator.geolocation.getCurrentPosition(p => {
       S.here = [p.coords.latitude, p.coords.longitude]; go('map');
