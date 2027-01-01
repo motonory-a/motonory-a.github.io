@@ -124,8 +124,8 @@ footer{text-align:center;padding:30px;color:var(--sub);font-size:12px;border-top
 function agOk(){try{localStorage.setItem('ishikano_age_ok','1')}catch(e){}document.getElementById('ag').classList.add('off');document.documentElement.style.overflow='';document.dispatchEvent(new Event('catalog-ready'))}
 function agNg(){document.getElementById('agq').textContent='申し訳ありません。18歳未満の方はご覧いただけません。';document.getElementById('agbtn').style.display='none'}
 </script>
-<div class="kv"><h1>いしかの<span class="sub">〜天然石彼女〜</span></h1><p>369シリーズ 第三弾</p></div>
-<nav class="gnav"><a href="#world">世界観</a><a href="#zukan">彼女図鑑</a></nav>
+<div id="catalog-body"><div class="kv"><h1>いしかの<span class="sub">〜天然石彼女〜</span></h1><p>369シリーズ 第三弾</p></div>
+<nav class="gnav"><a href="#world">世界観</a><a href="#zukan">彼女図鑑</a><a href="#app">アプリ</a></nav>
 <section class="world" id="world">
 <h2>世界観・ストーリー</h2><p class="en">THE STORY</p>
 <div class="wcard"><h3>石が、彼女になった街</h3>
@@ -136,11 +136,15 @@ function agNg(){document.getElementById('agq').textContent='申し訳ありま�
 <p>ふと立ち寄ったお店で、笑いかけてくれた彼女。何度も会ううちに、恋人にだけ見せる顔が少しずつ見えてきます。<br>恋は7つの段階で深まっていきます。前に話したことを覚えていて、続きを話してくれる。あなただけの彼女との時間です。</p>
 <div class="lv"><div><b>Lv.1</b>気になる人</div><div><b>Lv.2</b>また会いたい人</div><div><b>Lv.3</b>気を許せる人</div><div><b>Lv.4</b>特別な人</div><div><b>Lv.5</b>揺れる心</div><div><b>Lv.6</b>恋人</div><div><b>Lv.7</b>唯一無二</div></div>
 <div class="whisper">「ねえ、もうちょっとだけ……月が隠れるまで」<small>── ムーンストーンの彼女・月乃</small></div>
-<p style="margin-top:14px;text-align:center"><span class="soon">恋愛アプリは近日公開</span></p></div>
+</div>
+<div class="wcard" id="app"><h3>アプリ「いしかの〜天然石彼女〜」</h3>
+<p>図鑑で気になった人と、アプリで会話を楽しめます。登場人物は全員成人の架空のキャラクターです。会話の相手はAIです。18歳以上の方が対象です。</p>
+<!-- stores --><span class="soon">配信の準備中です</span><!-- /stores -->
+<p><a href="terms.html">利用規約</a> ／ <a href="privacy.html">プライバシー</a> ／ <a href="tokushoho.html">特定商取引法に基づく表示</a> ／ <a href="contact.html">お問い合わせ</a></p></div>
 <div class="wcard"><h3>同じ街の、ほかの物語</h3>
 <p><a href="https://motonory-a.github.io/ishiken369/" style="color:var(--accent)">いしけん！〜天然石研究部〜</a>　／　<a href="https://motonory-a.github.io/ishikare/" style="color:var(--accent)">いしかれ〜天然石彼氏〜</a></p></div>
 </section>
-<div class="lead" id="zukan"><h2>369人の彼女図鑑</h2>
+<div class="lead" id="zukan"><h2>369人の彼女図鑑</h2><nav aria-label="主役12人の紹介">主役の紹介　<a href="characters/001/">緋咲</a> ／ <a href="characters/002/">桜良</a> ／ <a href="characters/003/">茜音</a> ／ <a href="characters/004/">陽菜乃</a> ／ <a href="characters/005/">翠里</a> ／ <a href="characters/006/">瑠璃子</a> ／ <a href="characters/007/">紫乃</a> ／ <a href="characters/008/">月乃</a> ／ <a href="characters/009/">黒江</a> ／ <a href="characters/367/">天音</a> ／ <a href="characters/368/">千尋</a> ／ <a href="characters/369/">結愛</a></nav><p><a href="characters/">369人の紹介を読む</a></p>
 <p>天然石が、彼女になった。<br>369人の名前や石から、出会いの物語を探してみてください。</p></div>
 <div class="tools"><div class="row"><input id="q" placeholder="名前・よみ・石の名前でさがす"><span class="count" id="cnt"></span></div>
 <div class="chips" id="chips"></div></div>
@@ -156,7 +160,13 @@ function agNg(){document.getElementById('agq').textContent='申し訳ありま�
 <div class="faq-links"><a href="#world">世界観を読む</a><a href="#zukan">彼女図鑑へ</a><a href="#q">名前や石で探す</a></div>
 </section>
 <footer>いしかの〜天然石彼女〜 ／ 369シリーズ 第三弾<br>運営:リュウライド株式会社<div style="text-align:center;overflow-wrap:anywhere;padding:.6rem;font-size:1rem;color:#705963">お問い合わせ　<a style="color:inherit;text-decoration:underline;display:inline-block;line-height:1.6;padding-block:.6rem;max-width:100%" href="mailto:info@ryuride.co.jp">info@ryuride.co.jp</a></div></footer>
+</div>
 <script>
+const content=document.getElementById('catalog-body');
+if(!document.getElementById('ag').classList.contains('off')){
+  content.inert=true;
+  document.addEventListener('catalog-ready',()=>{content.inert=false},{once:true});
+}
 let D=[],FAMS=[];const IMG=n=>n>=10&&n<=366?null:({main:"i/"+String(n).padStart(3,"0")+".webp"});
 const COL={'赤':'#b8384e','桃':'#e48aa8','橙':'#e08a4a','黄':'#d9b53a','緑':'#4f9a6e','青':'#3d5fa8','紫':'#8a5bb0','白':'#b9c3d1','黒':'#3a3640','天・地・人':'#c9a46a'};
 let fam='すべて';
@@ -172,7 +182,7 @@ function draw(){const q=document.getElementById('q').value.trim();const g=docume
 function openM(x){const im=IMG(x.n);document.getElementById('mt').innerHTML=x.name+'<small>'+x.yomi+'／'+x.stone+'</small>';
  const tabs=document.getElementById('tabs');tabs.innerHTML='';const pv=document.getElementById('pv');
  const kinds=[['main','']];tabs.style.display='none';
- const show=k=>{[...tabs.children].forEach(t=>t.classList.toggle('on',t.dataset.k===k));if(!im){pv.innerHTML='<div class="noimg">絵はまもなく公開</div>';return}pv.innerHTML='<img src="'+im[k]+'" alt="'+x.name+'" onerror="this.outerHTML=\'<div class=noimg>絵はまもなく公開</div>\'">'};
+ const show=k=>{[...tabs.children].forEach(t=>t.classList.toggle('on',t.dataset.k===k));if(!im){pv.innerHTML='<div class="noimg">イラストは未掲載です</div>';return}pv.innerHTML='<img src="'+im[k]+'" alt="'+x.name+'" onerror="this.outerHTML=\'<div class=noimg>イラストは未掲載です</div>\'">'};
  kinds.forEach(([k,l])=>{const t=document.createElement('button');t.className='tab';t.dataset.k=k;t.textContent=l;t.onclick=()=>show(k);tabs.appendChild(t)});show('main');
  const row=(a,b)=>b?'<dt>'+a+'</dt><dd>'+b+'</dd>':'';
  document.getElementById('dl').innerHTML='<div class="quote">'+x.kuse+'</div>'+row('No.',String(x.n).padStart(3,'0'))+row('石',x.stone+'('+x.fam+')')+row('年齢',x.age+'歳')+row('身長',x.height)+row('仕事',x.job)+row('タイプ',x.type)+row('性格',x.pers)+row('恋人にだけ',x.gap)+row('好きなこと',x.like)+row('身につけた石',x.acc)+row('出会い',x.story);
